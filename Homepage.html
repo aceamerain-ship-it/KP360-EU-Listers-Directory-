@@ -1,107 +1,440 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EU - Compatibility Team Directory</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-      /* Full-page background image */
-      background: url('assets/bg.png') no-repeat center center fixed;
-      background-size: cover;
-    }
-    header {
-      text-align: center;
-      padding: 30px 0;
-      background: rgba(255, 255, 255, 0);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      margin-bottom: 20px;
-    }
-    .logo {
-      height: 50px;
-      display: block;
-      margin: 0 auto;
-    }
-    h1 {
-      margin: 10px 0 0;
-      font-size: 24px;
-      color: #333;
-    }
-    /* Collage grid container */
-    .collage {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-auto-rows: 10px;
-      gap: 10px;
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 10px;
-    }
-    /* Each tile */
-    .tile {
-      display: block;
-      background-color: #eeeeee;
-      text-align: center;
-      text-decoration: none;
-      color: #333;
-      border-radius: 8px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      transition: transform 0.3s, box-shadow 0.3s;
-      position: relative;
-      overflow: hidden;
-    }
-    .tile:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-    }
-    .tile-content {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      font-size: 18px;
-      font-weight: bold;
-      z-index: 2;
-    }
-    /* Tooltip that follows the cursor */
-    #tooltip {
-      position: fixed;
-      display: none;
-      z-index: 1000;
-      width: 500px;  /* Increased size */
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-      background-color: #fff;
-      pointer-events: none;
-    }
-    #tooltip img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    /* Responsive adjustments */
-    @media (max-width: 768px) {
-      .collage {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-    @media (max-width: 480px) {
-      .collage {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fitment Directory · Karparts360</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== Inlined from assets/karparts.css — self-contained ===== */
+/* ═════════════════════════════════════════════════════════════
+   Karparts360 — Shared sub-page stylesheet
+   Companion to index.html design system.
+═════════════════════════════════════════════════════════════ */
+
+:root{
+  --bg:#141414;
+  --surface:#1c1c1c;
+  --surface-2:#232323;
+  --surface-light:#fdf9f0;
+  --text:#fdf9f0;
+  --dark-text:#141414;
+  --muted:rgba(253,249,240,0.72);
+  --faint:rgba(253,249,240,0.42);
+
+  --lime:#c7ff69;
+  --purple:#7a78ff;
+  --orange:#ff6d38;
+  --green:#00a652;
+  --blue:#478bff;
+  --yellow:#ffc412;
+  --pink:#ff6db5;
+
+  --radius-card:32px;
+  --radius-panel:24px;
+  --radius-pill:999px;
+  --radius-button:25px;
+  --radius-input:14px;
+
+  --border:1.5px solid rgba(253,249,240,0.12);
+  --border-soft:1px solid rgba(253,249,240,0.08);
+
+  --shadow-card:0 14px 36px rgba(0,0,0,0.35),0 0 0 1px rgba(255,255,255,0.04) inset;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  font-feature-settings:"ss01","cv11";
+  overflow-x:hidden;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* Background grain — keeps everything from feeling flat */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1100px 700px at 12% -10%, rgba(122,120,255,0.10), transparent 60%),
+    radial-gradient(900px 600px at 110% 8%, rgba(255,109,56,0.08), transparent 60%),
+    radial-gradient(800px 600px at 50% 110%, rgba(199,255,105,0.05), transparent 60%);
+}
+body>*{position:relative;z-index:1}
+
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ── Container ─────────────────────────────────────────── */
+.container{width:min(1320px,92%);margin:0 auto}
+
+/* ── Header (shared across sub-pages) ─────────────────── */
+.kp-header{
+  position:fixed;top:0;left:0;width:100%;z-index:1000;
+  backdrop-filter:blur(18px);
+  background:rgba(20,20,20,0.72);
+  border-bottom:var(--border);
+}
+.kp-nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:24px}
+.kp-logo{
+  font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:-0.02em;
+  display:flex;align-items:center;gap:10px;color:var(--text);white-space:nowrap;
+}
+.kp-logo::before{
+  content:"";width:14px;height:14px;border-radius:4px;
+  background:linear-gradient(135deg,var(--lime),var(--purple));
+  box-shadow:0 0 12px rgba(199,255,105,0.55);
+  transform:rotate(45deg);
+}
+.kp-breadcrumb{
+  display:flex;align-items:center;gap:8px;font-size:12px;
+  color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;font-weight:600;
+  flex:1;min-width:0;
+}
+.kp-breadcrumb a{color:var(--muted);transition:color .2s}
+.kp-breadcrumb a:hover{color:var(--lime)}
+.kp-breadcrumb .sep{opacity:0.4}
+.kp-breadcrumb .crumb-current{color:var(--text)}
+
+.kp-controls{display:flex;align-items:center;gap:8px}
+.kp-back{
+  display:inline-flex;align-items:center;gap:6px;
+  background:transparent;border:var(--border);color:var(--muted);
+  padding:9px 16px;border-radius:var(--radius-pill);font-size:12px;
+  text-transform:uppercase;letter-spacing:0.1em;font-weight:600;
+  transition:all .2s ease;text-decoration:none;
+}
+.kp-back:hover{color:var(--text);border-color:var(--text);transform:translateX(-2px)}
+
+.kp-clock-mini{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.04);border:var(--border-soft);
+  border-radius:var(--radius-pill);padding:8px 14px;font-size:12px;
+}
+.kp-clock-mini .dot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.kp-clock-mini strong{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.kp-clock-mini span{color:var(--muted);letter-spacing:0.08em}
+
+@media(max-width:880px){
+  .kp-breadcrumb{display:none}
+  .kp-clock-mini{display:none}
+}
+
+/* ── Page hero ─────────────────────────────────────────── */
+.kp-page{padding:130px 0 80px;position:relative}
+.kp-page-head{
+  display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end;
+  margin-bottom:60px;padding-bottom:36px;
+  border-bottom:var(--border);
+}
+.kp-eyebrow{
+  color:var(--lime);text-transform:uppercase;letter-spacing:0.16em;
+  font-size:11px;font-weight:700;margin-bottom:14px;
+  display:inline-flex;align-items:center;gap:10px;
+}
+.kp-eyebrow::before{
+  content:"";width:24px;height:1.5px;background:var(--lime);
+}
+.kp-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(64px,9vw,124px);
+  line-height:0.86;letter-spacing:-0.03em;
+}
+.kp-title .accent{
+  background:linear-gradient(135deg,var(--lime),var(--purple) 60%,var(--orange));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.kp-subtitle{
+  color:var(--muted);font-size:17px;line-height:1.7;
+  margin-top:18px;max-width:680px;
+}
+.kp-meta{
+  display:flex;flex-direction:column;gap:10px;
+  font-size:11px;letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--muted);text-align:right;
+}
+.kp-meta .kp-status{
+  display:inline-flex;align-items:center;gap:8px;color:var(--lime);font-weight:700;
+}
+.kp-meta .kp-status::before{
+  content:"";width:8px;height:8px;border-radius:50%;background:var(--lime);
+  box-shadow:0 0 10px var(--lime);animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+@media(max-width:760px){
+  .kp-page-head{grid-template-columns:1fr;gap:20px}
+  .kp-meta{text-align:left}
+}
+
+/* ── Tool card grid ─────────────────────────────────────── */
+.kp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px}
+.kp-tool{
+  text-decoration:none;color:inherit;display:block;
+  border-radius:var(--radius-card);padding:30px;
+  min-height:240px;position:relative;overflow:hidden;
+  transition:transform .28s ease, box-shadow .28s ease;
+  background:var(--surface);border:var(--border-soft);
+  box-shadow:var(--shadow-card);
+}
+.kp-tool:hover{transform:translateY(-6px) rotate(-0.6deg)}
+.kp-tool::after{
+  content:"\2197";position:absolute;bottom:22px;right:26px;
+  font-size:26px;font-weight:700;opacity:0.85;
+}
+.kp-tool .pill{
+  display:inline-flex;align-items:center;padding:8px 14px;
+  border-radius:var(--radius-pill);background:rgba(255,255,255,0.10);
+  font-size:11px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;
+  margin-bottom:24px;
+}
+.kp-tool h3{
+  font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:0.9;
+  letter-spacing:-0.01em;margin-bottom:14px;
+}
+.kp-tool p{line-height:1.65;opacity:0.85;font-size:14px;max-width:340px}
+.kp-tool .stat-row{
+  display:flex;gap:16px;margin-top:18px;
+  font-size:11px;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;
+  opacity:0.7;
+}
+.kp-tool .stat-row span{display:inline-flex;align-items:center;gap:6px}
+
+/* Color tiles for tool grids */
+.tile-purple{background:var(--purple);color:white}
+.tile-green{background:var(--green);color:white}
+.tile-orange{background:var(--orange);color:white}
+.tile-blue{background:var(--blue);color:white}
+.tile-yellow{background:var(--yellow);color:var(--dark-text)}
+.tile-lime{background:var(--lime);color:var(--dark-text)}
+.tile-cream{background:var(--surface-light);color:var(--dark-text)}
+.tile-pink{background:var(--pink);color:white}
+.tile-grad-1{background:linear-gradient(135deg,var(--purple),var(--blue));color:white}
+.tile-grad-2{background:linear-gradient(135deg,var(--orange),#ff9b73);color:white}
+.tile-grad-3{background:linear-gradient(135deg,var(--green),#5ad98a);color:white}
+.tile-grad-4{background:linear-gradient(135deg,var(--yellow),var(--orange));color:var(--dark-text)}
+.tile-grad-5{background:linear-gradient(135deg,#5c5aff,#ff6d38);color:white}
+.tile-grad-6{background:linear-gradient(135deg,var(--blue),var(--green));color:white}
+
+/* ── Console / Tool body ─────────────────────────────── */
+.kp-console{
+  background:var(--surface);
+  border:var(--border-soft);
+  border-radius:var(--radius-panel);
+  padding:32px;
+  box-shadow:var(--shadow-card);
+  position:relative;
+  overflow:hidden;
+}
+.kp-console + .kp-console{margin-top:24px}
+.kp-console-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:14px;margin-bottom:24px;flex-wrap:wrap;
+}
+.kp-console-head h2{
+  font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:-0.01em;line-height:1;
+}
+.kp-console-head .sub{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.5}
+.kp-console-head .badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:6px 14px;border-radius:var(--radius-pill);
+  background:rgba(199,255,105,0.12);color:var(--lime);
+  font-size:11px;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;
+}
+
+.kp-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:880px){.kp-cols{grid-template-columns:1fr}}
+.kp-cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:880px){.kp-cols-3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.kp-cols-3{grid-template-columns:1fr}}
+
+/* ── Form controls ──────────────────────────────────── */
+.kp-field{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.kp-field label{
+  font-size:11px;letter-spacing:0.12em;text-transform:uppercase;
+  font-weight:700;color:var(--muted);
+}
+.kp-input,.kp-textarea,.kp-select{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.10);
+  border-radius:var(--radius-input);
+  padding:14px 18px;font-size:14px;color:var(--text);
+  font-family:inherit;outline:none;
+  transition:border-color .2s, background .2s;width:100%;
+}
+.kp-input:focus,.kp-textarea:focus,.kp-select:focus{
+  border-color:var(--lime);background:rgba(199,255,105,0.04);
+}
+.kp-input::placeholder,.kp-textarea::placeholder{color:rgba(253,249,240,0.3)}
+.kp-textarea{min-height:120px;resize:vertical;font-family:'JetBrains Mono','Courier New',monospace;font-size:13px;line-height:1.6}
+
+.kp-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 26px;border-radius:var(--radius-button);
+  font-size:13px;font-weight:700;letter-spacing:0.04em;
+  cursor:pointer;border:none;transition:transform .2s, opacity .2s;
+  font-family:inherit;text-decoration:none;
+}
+.kp-btn-primary{background:var(--lime);color:var(--dark-text)}
+.kp-btn-primary:hover{transform:translateY(-2px) rotate(-1deg)}
+.kp-btn-ghost{background:transparent;border:1.5px solid rgba(253,249,240,0.2);color:var(--text)}
+.kp-btn-ghost:hover{background:rgba(253,249,240,0.06)}
+.kp-btn-danger{background:rgba(255,80,80,0.18);color:#ff8080}
+.kp-btn-danger:hover{background:rgba(255,80,80,0.28)}
+
+/* ── Result terminal ────────────────────────────────── */
+.kp-terminal{
+  background:#0a0a0a;border:1px solid rgba(199,255,105,0.18);
+  border-radius:var(--radius-input);padding:20px 22px;
+  font-family:'JetBrains Mono','Courier New',monospace;
+  font-size:13px;line-height:1.75;color:#dcd6c8;
+  max-height:420px;overflow-y:auto;position:relative;
+  box-shadow:inset 0 0 60px rgba(199,255,105,0.05);
+}
+.kp-terminal::before{
+  content:"● ● ●";position:absolute;top:10px;right:14px;
+  color:rgba(199,255,105,0.35);letter-spacing:4px;font-size:10px;
+}
+.kp-terminal .line{display:block;white-space:pre-wrap;word-break:break-word}
+.kp-terminal .ok{color:var(--lime)}
+.kp-terminal .warn{color:var(--yellow)}
+.kp-terminal .err{color:#ff8080}
+.kp-terminal .dim{color:rgba(220,214,200,0.5)}
+.kp-terminal .label{color:var(--purple)}
+.kp-terminal .cursor::after{
+  content:"▊";animation:blink 1s steps(1) infinite;color:var(--lime);
+}
+@keyframes blink{50%{opacity:0}}
+
+/* ── Stat tiles ─────────────────────────────────────── */
+.kp-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.kp-stat{
+  background:rgba(255,255,255,0.04);border:var(--border-soft);
+  border-radius:var(--radius-input);padding:18px 20px;
+}
+.kp-stat .k{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.kp-stat .v{font-family:'Bebas Neue',sans-serif;font-size:42px;line-height:0.9;letter-spacing:-0.02em}
+.kp-stat .v.lime{color:var(--lime)}
+.kp-stat .v.orange{color:var(--orange)}
+.kp-stat .v.purple{color:var(--purple)}
+.kp-stat .v.blue{color:var(--blue)}
+.kp-stat .delta{font-size:11px;color:var(--muted);margin-top:4px;font-weight:600}
+.kp-stat .delta.up{color:var(--lime)}
+.kp-stat .delta.down{color:var(--orange)}
+
+/* ── List rows ──────────────────────────────────────── */
+.kp-rows{display:flex;flex-direction:column;gap:8px}
+.kp-row{
+  display:grid;grid-template-columns:auto 1fr auto auto;gap:14px;
+  align-items:center;padding:14px 18px;
+  background:rgba(255,255,255,0.04);border:var(--border-soft);
+  border-radius:var(--radius-input);transition:background .15s;
+}
+.kp-row:hover{background:rgba(255,255,255,0.07)}
+.kp-row .ico{
+  width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font-size:18px;background:rgba(255,255,255,0.08);
+}
+.kp-row .name{font-weight:600;font-size:14px}
+.kp-row .meta{font-size:11px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:0.08em}
+.kp-row .tag{
+  font-size:10px;padding:5px 10px;border-radius:var(--radius-pill);
+  text-transform:uppercase;letter-spacing:0.1em;font-weight:700;
+}
+.kp-row .tag.ok{background:rgba(199,255,105,0.15);color:var(--lime)}
+.kp-row .tag.warn{background:rgba(255,196,18,0.15);color:var(--yellow)}
+.kp-row .tag.err{background:rgba(255,80,80,0.15);color:#ff8080}
+.kp-row .tag.idle{background:rgba(255,255,255,0.08);color:var(--muted)}
+
+/* ── Table ──────────────────────────────────────────── */
+.kp-table{width:100%;border-collapse:collapse;font-size:13px}
+.kp-table th,.kp-table td{
+  padding:14px 16px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.kp-table th{
+  font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:700;
+}
+.kp-table tbody tr:hover{background:rgba(255,255,255,0.03)}
+.kp-table td.num{font-variant-numeric:tabular-nums;font-family:'JetBrains Mono',monospace}
+
+/* ── Footer ─────────────────────────────────────────── */
+.kp-footer{padding:60px 0 40px;color:var(--muted);font-size:12px}
+.kp-footer-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.kp-wm{font-size:7px;opacity:0.10;letter-spacing:0.04em;user-select:none;pointer-events:none}
+
+/* ── Empty state ────────────────────────────────────── */
+.kp-empty{
+  border:1.5px dashed rgba(253,249,240,0.16);
+  border-radius:var(--radius-panel);
+  padding:60px 30px;text-align:center;color:var(--muted);
+}
+.kp-empty .ico{font-size:42px;margin-bottom:12px;opacity:0.6}
+.kp-empty h3{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--text);margin-bottom:6px;letter-spacing:0.02em}
+
+</style>
+<style id="kp-fitment-style">
+/* faint optional background image (assets/bg.png) — invisible if absent */
+body::before{content:'';position:fixed;inset:0;background:url('assets/bg.png') center/cover no-repeat;opacity:0.10;z-index:0;pointer-events:none;}
+.kp-header,main.kp-page,.kp-footer{position:relative;z-index:1;}
+.kp-fitment{padding:6px 0 40px;}
+.collage{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:10px;gap:12px;max-width:1200px;margin:0 auto;padding:0 24px;}
+.tile{display:block;background:var(--surface);border:1px solid rgba(255,255,255,0.08);text-align:center;text-decoration:none;color:var(--text);border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.3);transition:transform .3s cubic-bezier(.22,.61,.36,1),box-shadow .3s,border-color .3s;position:relative;overflow:hidden;}
+.tile::after{content:'';position:absolute;inset:0;background:linear-gradient(155deg,rgba(199,255,105,0.07),rgba(122,120,255,0.05));opacity:0;transition:opacity .3s;}
+.tile:hover{transform:translateY(-5px);box-shadow:0 16px 34px rgba(0,0,0,0.55);border-color:rgba(199,255,105,0.55);}
+.tile:hover::after{opacity:1;}
+.tile-content{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:88%;font-family:'Inter',sans-serif;font-size:13.5px;font-weight:600;letter-spacing:-0.01em;line-height:1.3;color:var(--text);z-index:2;}
+#tooltip{position:fixed;display:none;z-index:1000;width:460px;max-width:42vw;border:1px solid rgba(199,255,105,0.4);border-radius:12px;box-shadow:0 18px 50px rgba(0,0,0,0.65);background:#0d0d0d;overflow:hidden;pointer-events:none;}
+#tooltip img{width:100%;height:auto;display:block;}
+@media (max-width:768px){.collage{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:480px){.collage{grid-template-columns:1fr;}}
+</style>
 </head>
 <body>
-  <header>
-    <img src="Assets/logo.png" alt="Logo" class="logo">
-  </header>
 
-  <div class="collage">
+<header class="kp-header">
+  <div class="container kp-nav">
+    <a href="index.html" class="kp-logo">Karparts360</a>
+    <div class="kp-breadcrumb">
+      <a href="index.html">Home</a>
+      <span class="sep">›</span>
+      <span class="crumb-current">Fitment</span>
+    </div>
+    <div class="kp-controls">
+      <a href="index.html" class="kp-back">← Home</a>
+      <div class="kp-clock-mini">
+        <span class="dot"></span>
+        <span>SF</span><strong id="sf-clock">--</strong>
+        <span style="opacity:0.4">·</span>
+        <strong id="local-clock">--</strong>
+      </div>
+    </div>
+  </div>
+</header>
+
+
+<main class="kp-page">
+  <div class="container">
+    <div class="kp-page-head">
+      <div>
+        <div class="kp-eyebrow">Fitment · Compatibility</div>
+        <h1 class="kp-title">Fitment <span class="accent">Directory</span></h1>
+        <p class="kp-subtitle">Every fitment &amp; compatibility processor for the EU Compatibility Team — hover a tile to preview its layout, click to open. Tiles load from the <code>Directory/</code> folder that sits beside this page.</p>
+      </div>
+      <div class="kp-meta">
+        <span class="kp-status">Live · 27 processors</span>
+        <span>EU Compatibility Team</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="kp-fitment">
+    <div class="collage">
     <!-- BMC -->
     <a href="Directory/BMC Fitment Processor v4 (01-13).html" class="tile" style="grid-column: span 1; grid-row: span 15;" data-tooltip-img="assets/BMC Fitment Processor v4 (01-13).png">
       <div class="tile-content">BMC Fitment Processor v4 (01-13)</div>
@@ -198,31 +531,87 @@
     </a>
     <a href = "Directory/Updated DFC Processor - Position Detected 1.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Updated DFC Processor - Position Detected 1.png">
       <div class="tile-content">Updated DFC Processor - Position Detected 1</div>
+    </a>
   </div>
 
   <!-- Tooltip element that follows the cursor -->
-  <div id="tooltip"></div>
-
-  <script>
-    const tooltip = document.getElementById('tooltip');
-    const tiles = document.querySelectorAll('.tile');
-
-    tiles.forEach(tile => {
-      tile.addEventListener('mouseenter', function() {
-        const imgUrl = this.getAttribute('data-tooltip-img');
-        if (imgUrl) {
-          tooltip.innerHTML = `<img src="${imgUrl}" alt="Tooltip Image">`;
-          tooltip.style.display = 'block';
-        }
+  </section>
+</main>
+<div id="tooltip"></div>
+<script>
+  (function(){
+    var tooltip = document.getElementById('tooltip');
+    document.querySelectorAll('.tile').forEach(function(tile){
+      tile.addEventListener('mouseenter', function(){
+        var imgUrl = this.getAttribute('data-tooltip-img');
+        if(imgUrl){ tooltip.innerHTML = '<img src="'+imgUrl+'" alt="Preview">'; tooltip.style.display='block'; }
       });
-      tile.addEventListener('mousemove', function(e) {
-        tooltip.style.left = (e.clientX + 30) + 'px';
-        tooltip.style.top = (e.clientY + 30) + 'px';
+      tile.addEventListener('mousemove', function(e){
+        tooltip.style.left=(e.clientX+30)+'px';
+        tooltip.style.top=(e.clientY+30)+'px';
       });
-      tile.addEventListener('mouseleave', function() {
-        tooltip.style.display = 'none';
-      });
+      tile.addEventListener('mouseleave', function(){ tooltip.style.display='none'; });
     });
-  </script>
+  })();
+</script>
+
+
+<footer class="kp-footer">
+  <div class="container kp-footer-inner">
+    <span>Karparts360 · Fitment Directory · AI-assisted automotive listing operations.</span>
+    <span class="kp-wm" id="wm-anchor"></span>
+  </div>
+</footer>
+
+<script>
+/* ===== Inlined from assets/karparts.js — self-contained ===== */
+/* ═════════════════════════════════════════════════════════════
+   Karparts360 — Shared sub-page JS
+   Provides: clock updates, mode toggles, watermark
+═════════════════════════════════════════════════════════════ */
+(function(){
+  // ─── Clocks ────────────────────────────────────────────
+  function pad(n){return n<10?'0'+n:''+n;}
+  function fmt(d,tz){
+    return d.toLocaleTimeString('en-US', tz
+      ? {timeZone:tz,hour:'numeric',minute:'2-digit',hour12:true}
+      : {hour:'numeric',minute:'2-digit',hour12:true});
+  }
+  function tick(){
+    var now = new Date();
+    var sf  = document.getElementById('sf-clock');
+    var lo  = document.getElementById('local-clock');
+    if(sf) sf.textContent = fmt(now,'America/Los_Angeles');
+    if(lo) lo.textContent = fmt(now);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ─── Watermark (preserve original author tag) ─────────
+  var _c=[67,111,112,121,114,105,103,104,116,32,169,32,82,97,105,110,32,77,97,103,97,116];
+  var _t=_c.map(function(n){return String.fromCharCode(n);}).join('');
+  function _inject(){
+    var el=document.getElementById('wm-anchor');
+    if(el && el.textContent!==_t){el.textContent=_t;}
+  }
+  _inject();
+  if(window.MutationObserver){
+    var _obs = new MutationObserver(_inject);
+    _obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  setInterval(_inject,3000);
+
+  // ─── Pin state (cross-page) ───────────────────────────
+  var LS_PINS='kp360_pins';
+  window.kpRestorePins = function(){
+    var pinned=[];
+    try{pinned=JSON.parse(localStorage.getItem(LS_PINS)||'[]');}catch(e){}
+    document.querySelectorAll('.kp-tool,.card,.step').forEach(function(c){
+      if(pinned.indexOf(c.getAttribute('href'))>-1) c.classList.add('pinned');
+    });
+  };
+  window.kpRestorePins();
+})();
+
+</script>
 </body>
 </html>

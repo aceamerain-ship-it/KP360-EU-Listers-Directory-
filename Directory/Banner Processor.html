@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banner Processor</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #111827;
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    .app {
+      width: min(100%, 980px);
+      margin: 32px auto;
+      padding: 24px 20px 22px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow:
+        0 18px 40px rgba(15, 23, 42, .18),
+        0 0 0 1px rgba(15, 23, 42, .03);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      display: block;
+      max-height: 40px;
+      width: auto;
+      height: auto;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: #020617;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: .8rem;
+      color: #6b7280;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid #e5e7eb;
+      background: linear-gradient(135deg, #111827, #020617);
+      color: #f9fafb;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: .85rem;
+      font-weight: 500;
+      letter-spacing: .02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, .21);
+      transition:
+        background-color .15s ease,
+        transform .1s ease,
+        box-shadow .15s ease,
+        border-color .15s ease,
+        opacity .15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:enabled {
+      background: linear-gradient(135deg, #020617, #020617);
+      border-color: #111827;
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, .32);
+    }
+
+    .btn:active:enabled {
+      transform: translateY(0);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, .25);
+    }
+
+    .btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .bar {
+      display: flex;
+      gap: 18px;
+      align-items: flex-end;
+      margin: 10px 0 18px;
+      flex-wrap: wrap;
+      padding: 14px 16px 16px;
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+
+    .bar label {
+      display: block;
+      font-size: .8rem;
+      color: #6b7280;
+      margin-bottom: 6px;
+      letter-spacing: .02em;
+      text-transform: uppercase;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    #photoInput,
+    #logoInput {
+      display: block;
+      width: 100%;
+      font-size: .85rem;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    #photoInput::-webkit-file-upload-button,
+    #logoInput::-webkit-file-upload-button {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background: #111827;
+      color: #f9fafb;
+      font-size: .8rem;
+      font-weight: 500;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+
+    #qtyInput {
+      width: 120px;
+      padding: 8px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      font: 700 28px/1 Impact, Haettenschweiler, 'Arial Black', sans-serif;
+      text-align: center;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .12);
+    }
+
+    #tiltInput {
+      width: 100px;
+      padding: 8px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      font-size: .85rem;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(148, 163, 184, .12);
+    }
+
+    .canvas-wrap {
+      display: grid;
+      place-items: center;
+      margin-top: 4px;
+      border-radius: 18px;
+      background: #ffffff;
+      padding: 10px;
+      border: 1px dashed #d1d5db;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    .status {
+      margin: 6px 0 10px;
+      font-size: .85rem;
+      color: #6b7280;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid transparent;
+    }
+
+    .status.error {
+      color: #b91c1c;
+      background: #fef2f2;
+      border-color: #fee2e2;
+    }
+
+    .status.success {
+      color: #065f46;
+      background: #ecfdf5;
+      border-color: #bbf7d0;
+    }
+
+    small.muted {
+      color: #9ca3af;
+      font-size: .75rem;
+    }
+
+    .thumbs-wrap {
+      margin-top: 22px;
+    }
+
+    .thumbs-wrap h3 {
+      margin: 0 0 10px;
+      font-size: .95rem;
+      color: #374151;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .thumb-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      align-content: start;
+    }
+
+    .thumb {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 6px;
+      cursor: pointer;
+      background: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition:
+        box-shadow .15s ease,
+        border-color .15s ease,
+        transform .1s ease,
+        background-color .15s ease;
+    }
+
+    .thumb .imgbox {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #f3f4f6;
+    }
+
+    .thumb img {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+      background: #ffffff;
+    }
+
+    .thumb .cap {
+      font-size: .75rem;
+      color: #6b7280;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .thumb:hover {
+      border-color: #111827;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, .12);
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .thumb.active {
+      border-color: #111827;
+      box-shadow: 0 0 0 2px #11182722 inset, 0 10px 20px rgba(15, 23, 42, .16);
+      background: #ffffff;
+    }
+
+    footer {
+      margin-top: 16px;
+      color: #6b7280;
+      font-size: .85rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-top: 1px dashed #e5e7eb;
+      padding-top: 10px;
+    }
+
+    @media (max-width:640px) {
+      .app {
+        margin: 20px auto;
+        padding: 18px 14px 16px;
+        border-radius: 16px;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .row {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .bar {
+        padding: 12px;
+      }
+
+      footer {
+        flex-direction: column;
+      }
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+  </style>
+  <!-- JSZip (loaded on demand) -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script> -->
+</head>
+
+<body>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension
+      Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </div>
+  <div class="app" id="app">
+    <header>
+      <div class="brand">
+        <div class="brand-logo-wrap">
+          <img src="../logo.png" alt="Logo" class="brand-logo">
+        </div>
+      </div>
+      <div class="row">
+        <button id="btnJpg" class="btn" disabled>Download JPG</button>
+        <button id="btnZipJpg" class="btn" disabled>ZIP JPG (Batch)</button>
+      </div>
+    </header>
+
+    <section class="bar">
+      <div class="field">
+        <label for="photoInput">Photos</label>
+        <input id="photoInput" type="file" accept="image/*" multiple />
+        <small class="muted">Tip: you can select multiple, same Qty applies to all.</small>
+      </div>
+
+      <div class="field">
+        <label for="qtyInput">Qty</label>
+        <input id="qtyInput" type="text" value="10" inputmode="numeric" pattern="[0-9]*" maxlength="4" />
+      </div>
+
+      <div class="field">
+        <label for="tiltInput">Tilt (°)</label>
+        <input id="tiltInput" type="number" value="0" step="1" min="-45" max="45" />
+        <small class="muted">Negative = left, positive = right.</small>
+      </div>
+
+      <div class="field">
+        <label for="logoInput">Logo (optional; safest for export)</label>
+        <input id="logoInput" type="file" accept="image/*,.svg" />
+        <small class="muted">If export gets blocked, pick your logo file here.</small>
+      </div>
+    </section>
+
+    <div id="status" class="status"></div>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas" width="0" height="0"></canvas>
+    </div>
+
+    <div class="thumbs-wrap">
+      <h3>All Photos</h3>
+      <div id="thumbs" class="thumb-grid"></div>
+    </div>
+
+    <footer>
+      <span>The logo is placed at the lower-right and baked into the export.</span>
+    </footer>
+  </div>
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">Created by: Justin Perez 2025
+  </footer>
+
+  <script>
+    (function () {
+      const $ = sel => document.querySelector(sel);
+      const photoInput = $('#photoInput');
+      const logoInput = $('#logoInput');
+      const qtyInput = $('#qtyInput');
+      const tiltInput = $('#tiltInput');
+      const canvas = $('#canvas');
+      const ctx = canvas.getContext('2d');
+      const btnJpg = $('#btnJpg');
+      const btnZipJpg = $('#btnZipJpg');
+      const statusEl = $('#status');
+      const thumbsEl = $('#thumbs');
+
+      let files = [];
+      let currentIndex = -1;
+      let photoBitmap = null;
+      let logoBitmap = null;
+      let logoFromFile = false;
+      let lastPhotoName = 'image';
+
+      const LOGO_PATH = 'banner.jpg';
+
+      const QTY_FONT_SCALE = 0.48;
+      const QTY_MAX_WIDTH = 0.56;
+      const QTY_POS_X = 0.38;
+      const QTY_POS_Y = 0.48;
+      const QTY_PIXEL_NUDGE_X = 2;
+
+      const defaultLogoSVG = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='800' viewBox='0 0 800 800'>
+      <defs><filter id='s' x='-10%' y='-10%' width='120%' height='120%'>
+        <feDropShadow dx='0' dy='2' stdDeviation='6' flood-opacity='.45'/>
+      </filter></defs>
+      <circle cx='400' cy='400' r='360' fill='#1f2937' stroke='#f59e0b' stroke-width='80'/>
+      <text x='540' y='465' text-anchor='middle' font-family='Impact, Haettenschweiler, Arial Black, sans-serif' font-size='180' font-weight='700' fill='#ffffff' filter='url(#s)'>pcs</text>
+    </svg>`;
+      const defaultLogoURL = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(defaultLogoSVG);
+
+      function setStatus(msg, type = '') {
+        if (!statusEl) return;
+        statusEl.textContent = msg || '';
+        statusEl.className = 'status' + (type ? (' ' + type) : '');
+      }
+
+      function enableSingles(enabled) {
+        if (btnJpg) btnJpg.disabled = !enabled;
+      }
+
+      function enableBatch(enabled) {
+        if (btnZipJpg) btnZipJpg.disabled = !enabled;
+      }
+
+      function enableAll(enabled) {
+        [btnJpg, btnZipJpg].forEach(b => {
+          if (b) b.disabled = !enabled;
+        });
+      }
+
+      function blobToDataURL(blob) {
+        return new Promise((res, rej) => {
+          const fr = new FileReader();
+          fr.onload = () => res(fr.result);
+          fr.onerror = rej;
+          fr.readAsDataURL(blob);
+        });
+      }
+
+      async function decodeImage(src) {
+        if (src instanceof Blob) {
+          if (window.createImageBitmap) {
+            try { return await createImageBitmap(src, { imageOrientation: 'from-image', premultiplyAlpha: 'premultiply' }); }
+            catch (e) { }
+          }
+          const dataUrl = await blobToDataURL(src);
+          return decodeImage(dataUrl);
+        }
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.decoding = 'async';
+          img.loading = 'eager';
+          img.onload = () => resolve(img);
+          img.onerror = (e) => reject(e);
+          img.src = src;
+        });
+      }
+
+      function srcDims(imgLike) {
+        const w = imgLike.width || imgLike.naturalWidth || 0;
+        const h = imgLike.height || imgLike.naturalHeight || 0;
+        return { w, h };
+      }
+
+      async function ensureLogo() {
+        if (logoBitmap) return;
+        try {
+          logoBitmap = await decodeImage(LOGO_PATH);
+          logoFromFile = false;
+          setStatus('Loaded logo: ' + LOGO_PATH, 'success');
+        } catch (e) {
+          try {
+            logoBitmap = await decodeImage(defaultLogoURL);
+            logoFromFile = false;
+            setStatus('Using fallback logo (could not find ' + LOGO_PATH + ').', 'error');
+          } catch (e2) {
+            setStatus('Failed to load logo. Place ' + LOGO_PATH + ' next to this HTML or pick a logo file.', 'error');
+          }
+        }
+      }
+
+      function getTiltDeg() {
+        if (!tiltInput) return 0;
+        const v = parseFloat(tiltInput.value);
+        if (Number.isNaN(v)) return 0;
+        return Math.max(-90, Math.min(90, v));
+      }
+
+      function draw() {
+        try {
+          if (!photoBitmap || !logoBitmap) { enableSingles(false); return; }
+
+          const dims = srcDims(photoBitmap);
+          const W = dims.w;
+          const H = dims.h;
+          if (!W || !H) { setStatus('Invalid photo dimensions.', 'error'); enableSingles(false); return; }
+
+          canvas.width = W;
+          canvas.height = H;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, W, H);
+
+          const tiltDeg = getTiltDeg();
+          const angle = tiltDeg * Math.PI / 180;
+
+          if (tiltDeg) {
+            ctx.save();
+            ctx.translate(W / 2, H / 2);
+            ctx.rotate(angle);
+            ctx.drawImage(photoBitmap, -W / 2, -H / 2, W, H);
+            ctx.restore();
+          } else {
+            ctx.drawImage(photoBitmap, 0, 0, W, H);
+          }
+
+          const sizePct = 24, marginPct = 4, opacityPct = 100;
+          const logoOrig = srcDims(logoBitmap);
+          const logoW = Math.round(W * sizePct / 100);
+          const logoH = Math.round(logoOrig.h * (logoW / Math.max(1, logoOrig.w)));
+          const margin = Math.round(W * marginPct / 100);
+          const x = Math.max(0, W - logoW - margin);
+          const y = Math.max(0, H - logoH - margin);
+
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, Math.max(0.1, opacityPct / 100));
+          ctx.drawImage(logoBitmap, x, y, logoW, logoH);
+          ctx.restore();
+
+          const qty = (qtyInput && qtyInput.value || '').trim();
+          if (qty) {
+            ctx.save();
+            let fontSize = Math.round(logoW * QTY_FONT_SCALE);
+            ctx.font = `bold ${fontSize}px Impact, Haettenschweiler, 'Arial Black', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const maxW = logoW * QTY_MAX_WIDTH;
+            let w = ctx.measureText(qty).width;
+            if (w > maxW) {
+              fontSize = Math.max(10, Math.floor(fontSize * (maxW / w)));
+              ctx.font = `bold ${fontSize}px Impact, Haettenschweiler, 'Arial Black', sans-serif`;
+            }
+            ctx.fillStyle = '#ffffff';
+            const tx = x + logoW * QTY_POS_X + QTY_PIXEL_NUDGE_X;
+            const ty = y + logoH * QTY_POS_Y;
+            ctx.fillText(qty, tx, ty);
+            ctx.restore();
+          }
+
+          enableSingles(true);
+        } catch (e) {
+          setStatus('Rendering error: ' + (e && e.message ? e.message : e), 'error');
+          enableSingles(false);
+        }
+      }
+
+      function canvasIsTainted() {
+        if (!canvas.width || !canvas.height) return false;
+        try { ctx.getImageData(0, 0, 1, 1); return false; }
+        catch { return true; }
+      }
+
+      async function setPhotoFromFile(file) {
+        if (!file) return;
+        lastPhotoName = (file.name || 'image').replace(/\.[^/.]+$/, '');
+        photoBitmap = await decodeImage(file);
+        if (!logoBitmap) await ensureLogo();
+        draw();
+      }
+
+      function toBlobAsync(kind) {
+        return new Promise((resolve, reject) => {
+          if (canvasIsTainted()) {
+            const tip = logoFromFile
+              ? 'Serve this page via http(s) instead of file://.'
+              : 'Pick your logo in the "Logo (optional)" field or serve via http(s).';
+            return reject(new Error('Canvas is tainted by cross-origin data. ' + tip));
+          }
+          const k = (kind || 'jpg').toLowerCase();
+          const mime = k === 'jpg' ? 'image/jpeg' : 'image/png';
+          const quality = k === 'jpg' ? 0.92 : 1;
+          try {
+            canvas.toBlob(b => b ? resolve(b) : reject(new Error('Export failed')), mime, quality);
+          } catch (e) { reject(e); }
+        });
+      }
+
+      function downloadBlob(blob, filename) {
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = URL.createObjectURL(blob);
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      }
+
+      function download(kind) {
+        if (!canvas.width || !canvas.height) return;
+        const ext = (kind || 'JPG').toUpperCase();
+        toBlobAsync(ext)
+          .then(blob => downloadBlob(blob, `${lastPhotoName}.${ext}`))
+          .catch(err => setStatus(err.message, 'error'));
+      }
+
+      function clearThumbs() { thumbsEl.innerHTML = ''; }
+
+      async function renderThumb(file, index) {
+        const card = document.createElement('div');
+        card.className = 'thumb';
+        const imgBox = document.createElement('div');
+        imgBox.className = 'imgbox';
+        const img = document.createElement('img');
+        const cap = document.createElement('div');
+        cap.className = 'cap';
+        cap.textContent = file.name || `image_${index + 1}`;
+        imgBox.appendChild(img);
+        card.appendChild(imgBox);
+        card.appendChild(cap);
+        thumbsEl.appendChild(card);
+
+        card.addEventListener('click', async () => {
+          [...thumbsEl.querySelectorAll('.thumb')].forEach((el, i) => el.classList.toggle('active', i === index));
+          currentIndex = index;
+          await setPhotoFromFile(file);
+        });
+
+        try {
+          const bmp = await decodeImage(file);
+          const d = srcDims(bmp);
+          const maxW = 600;
+          const scale = Math.min(1, maxW / Math.max(1, d.w));
+          const tW = Math.max(1, Math.round(d.w * scale));
+          const tH = Math.max(1, Math.round(d.h * scale));
+          const tcan = document.createElement('canvas');
+          const tctx = tcan.getContext('2d');
+          tcan.width = tW;
+          tcan.height = tH;
+
+          tctx.clearRect(0, 0, tW, tH);
+          tctx.fillStyle = '#ffffff';
+          tctx.fillRect(0, 0, tW, tH);
+
+          const tiltDeg = getTiltDeg();
+          const angle = tiltDeg * Math.PI / 180;
+
+          if (tiltDeg) {
+            tctx.save();
+            tctx.translate(tW / 2, tH / 2);
+            tctx.rotate(angle);
+            tctx.drawImage(bmp, -tW / 2, -tH / 2, tW, tH);
+            tctx.restore();
+          } else {
+            tctx.drawImage(bmp, 0, 0, tW, tH);
+          }
+
+          await ensureLogo();
+          if (logoBitmap) {
+            const sizePct = 24, marginPct = 4, opacityPct = 100;
+            const logoOrig = srcDims(logoBitmap);
+            const logoW = Math.round(tW * sizePct / 100);
+            const logoH = Math.round(logoOrig.h * (logoW / Math.max(1, logoOrig.w)));
+            const margin = Math.round(tW * marginPct / 100);
+            const x = Math.max(0, tW - logoW - margin);
+            const y = Math.max(0, tH - logoH - margin);
+            tctx.save();
+            tctx.globalAlpha = Math.min(1, Math.max(0.1, opacityPct / 100));
+            tctx.drawImage(logoBitmap, x, y, logoW, logoH);
+            tctx.restore();
+
+            const qty = (qtyInput && qtyInput.value || '').trim();
+            if (qty) {
+              tctx.save();
+              let fontSize = Math.round(logoW * QTY_FONT_SCALE);
+              tctx.font = `bold ${fontSize}px Impact, Haettenschweiler, 'Arial Black', sans-serif`;
+              tctx.textAlign = 'center';
+              tctx.textBaseline = 'middle';
+              const maxW2 = logoW * QTY_MAX_WIDTH;
+              let w = tctx.measureText(qty).width;
+              if (w > maxW2) {
+                fontSize = Math.max(10, Math.floor(fontSize * (maxW2 / w)));
+                tctx.font = `bold ${fontSize}px Impact, Haettenschweiler, 'Arial Black', sans-serif`;
+              }
+              tctx.fillStyle = '#ffffff';
+              const tx = x + logoW * QTY_POS_X + QTY_PIXEL_NUDGE_X;
+              const ty = y + logoH * QTY_POS_Y;
+              tctx.fillText(qty, tx, ty);
+              tctx.restore();
+            }
+          }
+
+          try {
+            img.src = tcan.toDataURL('image/jpeg', 0.8);
+          } catch {
+            img.src = URL.createObjectURL(file);
+          }
+        } catch {
+          img.alt = 'Preview failed';
+        }
+
+        if (index === 0) card.classList.add('active');
+      }
+
+      async function renderAllThumbs() {
+        clearThumbs();
+        if (!files.length) return;
+        for (let i = 0; i < files.length; i++) await renderThumb(files[i], i);
+        if (currentIndex < 0) {
+          currentIndex = 0;
+          await setPhotoFromFile(files[0]);
+        }
+      }
+
+      function anyFilesSelected() { return files.length > 0; }
+
+      async function ensureJSZip() {
+        if (window.JSZip) return window.JSZip;
+        await new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+          s.onload = res;
+          s.onerror = () => rej(new Error('Could not load JSZip (ZIP export unavailable).'));
+          document.head.appendChild(s);
+        });
+        return window.JSZip;
+      }
+
+      async function processBatch(kind, asZip = true) {
+        if (!anyFilesSelected()) { setStatus('Select one or more photos first.', 'error'); return; }
+        enableAll(false);
+        setStatus('Processing…');
+
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const dateStr = `${yyyy}-${mm}-${dd}`;
+
+        let useZip = asZip;
+        let zip = null;
+        if (asZip) {
+          try { const JSZip = await ensureJSZip(); zip = new JSZip(); }
+          catch { setStatus('ZIP library unavailable — downloading each file instead.', 'error'); useZip = false; }
+        }
+
+        try {
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            setStatus(`Processing ${i + 1} of ${files.length}: ${f.name}`);
+            await setPhotoFromFile(f);
+
+            let blob;
+            try {
+              blob = await toBlobAsync(kind);
+            } catch (err) {
+              setStatus(`Export blocked on "${f.name}": ${err.message}`, 'error');
+              enableAll(true);
+              return;
+            }
+
+            const base = (f.name || `image_${i + 1}`).replace(/\.[^/.]+$/, '');
+            const ext = (kind || 'JPG').toUpperCase();
+            const outName = `${base}.${ext}`;
+            if (useZip) zip.file(outName, blob);
+            else { downloadBlob(blob, outName); await new Promise(r => setTimeout(r, 50)); }
+          }
+
+          if (useZip && zip) {
+            setStatus('Zipping files…');
+            const zipBlob = await zip.generateAsync({ type: 'blob' });
+            downloadBlob(zipBlob, `Banner - ${dateStr}.zip`);
+          }
+          setStatus('Done.', 'success');
+        } finally {
+          enableAll(true);
+        }
+      }
+
+      photoInput.addEventListener('change', async (e) => {
+        files = Array.from(e.target.files || []).filter(f => f.type.startsWith('image/'));
+        enableBatch(!!files.length);
+        enableSingles(false);
+        if (files.length) {
+          setStatus(`Loaded ${files.length} file(s).`);
+          currentIndex = -1;
+          await renderAllThumbs();
+        } else {
+          setStatus('');
+          clearThumbs();
+          currentIndex = -1;
+        }
+      });
+
+      logoInput.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          logoBitmap = await decodeImage(f);
+          logoFromFile = true;
+          setStatus('Using uploaded logo (safe for export).', 'success');
+          if (photoBitmap) draw();
+          if (files.length) await renderAllThumbs();
+        } catch {
+          setStatus('Could not load that logo. Try PNG/JPEG/SVG.', 'error');
+        }
+      });
+
+      qtyInput.addEventListener('input', async () => {
+        const v = (qtyInput.value || '').replace(/[^0-9]/g, '').slice(0, 4);
+        if (qtyInput.value !== v) qtyInput.value = v;
+        draw();
+        if (files.length) await renderAllThumbs();
+      });
+
+      if (tiltInput) {
+        tiltInput.addEventListener('input', async () => {
+          draw();
+          if (files.length) await renderAllThumbs();
+        });
+      }
+
+      if (btnJpg) btnJpg.addEventListener('click', () => download('JPG'));
+      if (btnZipJpg) btnZipJpg.addEventListener('click', () => processBatch('JPG', true));
+
+      ['dragover', 'dragenter'].forEach(evt =>
+        window.addEventListener(evt, e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; })
+      );
+      window.addEventListener('drop', async (e) => {
+        e.preventDefault();
+        const fileList = e.dataTransfer?.files;
+        if (!fileList || !fileList.length) return;
+        const imgs = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+        const dt = new DataTransfer();
+        imgs.forEach(f => dt.items.add(f));
+        photoInput.files = dt.files;
+        photoInput.dispatchEvent(new Event('change'));
+      });
+
+      (async () => { await ensureLogo(); })();
+    })();
+  </script>
+</body>
+
+</html>

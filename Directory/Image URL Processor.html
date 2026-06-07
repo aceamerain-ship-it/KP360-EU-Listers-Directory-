@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Excel Rows → 8-Image Cards (.JPG names, ZIP Download)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --muted: #6b7280;
+      --text: #111111;
+      --accent: #f26522;
+      --border: #e5e7eb;
+      --stripe: #ffd7c2;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html,
+    body {
+      height: 100%
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial
+    }
+
+    .site-header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      top: 0;
+      z-index: 10;
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .site-header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      width: 100%
+    }
+
+    .site-header img {
+      height: 15px;
+      display: block
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 12px 0 16px
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px
+    }
+
+    .controls {
+      padding: 16px;
+      display: grid;
+      gap: 12px
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 12px;
+      resize: vertical
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .btn {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer
+    }
+
+    .btn:active {
+      transform: translateY(1px)
+    }
+
+    .btn.secondary {
+      background: #374151;
+      color: #ffffff
+    }
+
+    .muted {
+      color: var(--muted)
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #6b7280
+    }
+
+    .output {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      max-height: 40vh;
+      overflow: auto
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 360px
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .topbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 0
+    }
+
+    .results {
+      margin-top: 18px;
+      display: grid;
+      gap: 22px
+    }
+
+    /* Prominent row cards */
+    .item {
+      position: relative;
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(242, 101, 34, 0.15)
+    }
+
+    .item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+      background: var(--accent);
+      border-top-left-radius: 16px;
+      border-bottom-left-radius: 16px
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding-left: 6px
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .row-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px
+    }
+
+    .base-display {
+      font-weight: 700;
+      color: #111;
+      padding: 4px 8px;
+      background: var(--stripe);
+      border: 1px dashed #fdba74;
+      border-radius: 8px
+    }
+
+    .cells {
+      font-size: 13px;
+      color: #4b5563;
+      word-break: break-word;
+      background: var(--stripe);
+      border: 1px dashed #fdba74;
+      border-radius: 10px;
+      padding: 8px
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px
+    }
+
+    @media (max-width:800px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    .slot {
+      background: #ffffff;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      padding: 8px;
+      display: grid;
+      gap: 6px
+    }
+
+    .thumb {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1/1;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      overflow: hidden;
+      display: grid;
+      place-items: center
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none
+    }
+
+    .thumb .ph {
+      font-size: 11px;
+      color: #9ca3af
+    }
+
+    .url {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: #111;
+      padding: 8px 10px;
+      font-size: 12px
+    }
+
+    .slot-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap
+    }
+
+    .copy {
+      border: 1px solid var(--border);
+      background: #f3f4f6;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .copy:active {
+      transform: translateY(1px)
+    }
+
+    .rowpaste {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    .rowpaste input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: #111;
+      padding: 8px 10px;
+      font-size: 12px
+    }
+
+    .fname {
+      font-size: 12px;
+      color: #111111;
+      background: #fff7f3;
+      border: 1px dashed #fdba74;
+      border-radius: 8px;
+      padding: 6px 8px
+    }
+
+    .zip-progress {
+      font-size: 12px;
+      color: #6b7280
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <img
+        src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+        alt="KarParts360" />
+      <div>
+        <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+        <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+        <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+        <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+        <button class="back-btn" onclick="history.back();">← Back</button>
+        <button class="back-btn" onclick="window.location.href='Product Interchange Checker_v3 1.html';">Next →</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <h1>Paste Excel Rows → 8 Image Slots Per Row (.JPG names, ZIP Download)</h1>
+
+    <div class="card">
+      <div class="controls">
+        <div class="muted">Filenames use: &lt;base&gt;_master_v2.JPG, then &lt;base&gt;_02_v2.JPG …
+          &lt;base&gt;_08_v2.JPG. Blank URLs are ignored.</div>
+        <textarea id="input" placeholder="Example:
+RB-923-900[TAB]Brake Pad Front[TAB]Toyota Camry
+RB-923-901[TAB]Brake Rotor Rear[TAB]Honda Civic"></textarea>
+        <div class="row">
+          <button class="btn" id="gen">Generate</button>
+          <button class="btn secondary" id="clear">Clear</button>
+        </div>
+      </div>
+      <div class="output" id="previewWrap" style="display:none">
+        <div class="muted" style="padding:6px 0 10px">Parsed cells preview</div>
+        <div id="preview"></div>
+      </div>
+    </div>
+
+    <div class="topbar" id="dlAllBar" style="display:none">
+      <div class="row" style="gap:10px;align-items:center">
+        <button class="btn" id="downloadAllZip">Download All (ZIP)</button>
+        <button class="btn" id="downloadAll">Download All (Files)</button>
+        <span class="zip-progress" id="zipProgress"></span>
+      </div>
+      <div class="hint">Tip: If ZIP adds 0 files, the image host likely blocks cross-origin downloads. Try the “Files”
+        button or host the images on a CORS-enabled domain.</div>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"
+    referrerpolicy="no-referrer"></script>
+  <script>
+    const input = document.getElementById('input');
+    const genBtn = document.getElementById('gen');
+    const clearBtn = document.getElementById('clear');
+    const results = document.getElementById('results');
+    const previewWrap = document.getElementById('previewWrap');
+    const preview = document.getElementById('preview');
+    const dlAllBar = document.getElementById('dlAllBar');
+    const downloadAllBtn = document.getElementById('downloadAll');
+    const downloadAllZipBtn = document.getElementById('downloadAllZip');
+    const zipProgress = document.getElementById('zipProgress');
+
+    const nameSuffixes = ['_master_v2', '_02_v2', '_03_v2', '_04_v2', '_05_v2', '_06_v2', '_07_v2', '_08_v2'];
+
+    function parseTSV(text) {
+      return text
+        .split(/\r?\n/)
+        .map(r => r.trim())
+        .filter(r => r.length)
+        .map(r => r.split('\t'));
+    }
+
+    function makeTable(rows) {
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const thtr = document.createElement('tr');
+      const maxCols = Math.max(...rows.map(r => r.length));
+      for (let c = 0; c < maxCols; c++) {
+        const th = document.createElement('th');
+        th.textContent = 'Col ' + (c + 1);
+        thtr.appendChild(th);
+      }
+      thead.appendChild(thtr);
+      table.appendChild(thead);
+      const tbody = document.createElement('tbody');
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        for (let c = 0; c < maxCols; c++) {
+          const td = document.createElement('td');
+          td.textContent = r[c] ?? '';
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      return table;
+    }
+
+    function sanitizeBase(v) {
+      const s = (v || '').toString().trim();
+      return s.replace(/[\\/:*?"<>|]/g, '-');
+    }
+
+    function buildFilename(base, idx) {
+      const suffix = nameSuffixes[idx] || ('_' + String(idx + 1).padStart(2, '0') + '_v2');
+      return sanitizeBase(base) + suffix + '.JPG';
+    }
+
+    async function downloadImage(url, filename) {
+      const res = await fetch(url, { mode: 'cors' });
+      if (!res.ok) throw new Error('Fetch failed: ' + res.status);
+      const blob = await res.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }
+
+    /** Try to obtain image bytes for zipping.
+     * 1) fetch(url) -> blob (best)
+     * 2) Image() + canvas.toBlob() with crossOrigin='anonymous' (works if host allows CORS for images)
+     * Returns Blob or null on failure.
+     */
+    async function getImageBlob(url) {
+      // Attempt direct fetch
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (res.ok) {
+          return await res.blob();
+        }
+      } catch (_) { }
+      // Fallback: canvas route with CORS-enabled images
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        const loaded = new Promise((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('img load error'));
+        });
+        img.src = url;
+        await loaded;
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth || 1024;
+        canvas.height = img.naturalHeight || 1024;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        return await new Promise((resolve, reject) => {
+          canvas.toBlob(b => b ? resolve(b) : reject(new Error('toBlob failed')), 'image/jpeg', 0.95);
+        });
+      } catch (_) {
+        return null; // likely blocked by CORS or load failure
+      }
+    }
+
+    function createRowCard(rowIndex, cells) {
+      const card = document.createElement('div');
+      card.className = 'item';
+
+      const header = document.createElement('div');
+      header.className = 'item-header';
+
+      const headerLeft = document.createElement('div');
+      headerLeft.className = 'header-left';
+
+      const badge = document.createElement('div');
+      badge.className = 'row-badge';
+      badge.textContent = 'Row ' + (rowIndex + 1);
+
+      const title = document.createElement('strong');
+      title.textContent = 'Images';
+
+      const baseDisplay = document.createElement('span');
+      baseDisplay.className = 'base-display';
+      baseDisplay.textContent = (cells[0] || '').trim();
+
+      headerLeft.appendChild(badge);
+      headerLeft.appendChild(title);
+      headerLeft.appendChild(baseDisplay);
+
+      const right = document.createElement('div');
+      right.className = 'rowpaste';
+
+      const baseInput = document.createElement('input');
+      baseInput.type = 'text';
+      baseInput.placeholder = 'Base filename';
+      baseInput.value = cells[0] || '';
+
+      const bulk = document.createElement('input');
+      bulk.type = 'text';
+      bulk.placeholder = 'Paste up to 8 URLs separated by spaces or new lines';
+
+      const apply = document.createElement('button');
+      apply.className = 'copy';
+      apply.textContent = 'Fill All';
+
+      const dlRowBtn = document.createElement('button');
+      dlRowBtn.className = 'copy';
+      dlRowBtn.textContent = 'Download Row';
+
+      const zipRowBtn = document.createElement('button');
+      zipRowBtn.className = 'copy';
+      zipRowBtn.textContent = 'ZIP Row';
+
+      right.appendChild(baseInput);
+      right.appendChild(bulk);
+      right.appendChild(apply);
+      right.appendChild(dlRowBtn);
+      right.appendChild(zipRowBtn);
+
+      header.appendChild(headerLeft);
+      header.appendChild(right);
+
+      const cellsDiv = document.createElement('div');
+      cellsDiv.className = 'cells';
+      cellsDiv.textContent = cells.join(' | ');
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      function makeSlot(idx) {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+
+        const img = document.createElement('img');
+        const ph = document.createElement('div');
+        ph.className = 'ph';
+        ph.textContent = 'Image ' + (idx + 1);
+
+        thumb.appendChild(img);
+        thumb.appendChild(ph);
+
+        const fname = document.createElement('div');
+        fname.className = 'fname';
+        fname.textContent = buildFilename(baseInput.value, idx);
+
+        const url = document.createElement('input');
+        url.className = 'url';
+        url.type = 'url';
+        url.placeholder = 'https://…';
+
+        const tools = document.createElement('div');
+        tools.className = 'slot-row';
+
+        const btnCopy = document.createElement('button');
+        btnCopy.className = 'copy';
+        btnCopy.textContent = 'Copy URL';
+
+        const btnClear = document.createElement('button');
+        btnClear.className = 'copy';
+        btnClear.textContent = 'Clear';
+
+        const btnDL = document.createElement('button');
+        btnDL.className = 'copy';
+        btnDL.textContent = 'Download';
+
+        tools.appendChild(btnCopy);
+        tools.appendChild(btnClear);
+        tools.appendChild(btnDL);
+
+        function refreshFilename() {
+          fname.textContent = buildFilename(baseInput.value, idx);
+          baseDisplay.textContent = (baseInput.value || '').trim();
+        }
+
+        function updatePreview(v) {
+          const trimmed = (v || '').trim();
+          if (!trimmed) {
+            img.style.display = 'none';
+            img.removeAttribute('src');
+            ph.style.display = 'grid';
+            return;
+          }
+          img.onerror = () => { img.style.display = 'none'; ph.style.display = 'grid'; };
+          img.onload = () => { img.style.display = 'block'; ph.style.display = 'none'; };
+          img.src = trimmed;
+        }
+
+        baseInput.addEventListener('input', refreshFilename);
+        url.addEventListener('input', e => updatePreview(e.target.value));
+        btnClear.addEventListener('click', () => { url.value = ''; updatePreview(''); });
+        btnCopy.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(url.value); btnCopy.textContent = 'Copied'; setTimeout(() => btnCopy.textContent = 'Copy URL', 900); } catch { }
+        });
+        btnDL.addEventListener('click', async () => {
+          const u = url.value.trim();
+          if (!u) return;
+          btnDL.textContent = 'Downloading…';
+          btnDL.disabled = true;
+          try {
+            await downloadImage(u, fname.textContent);
+            btnDL.textContent = 'Done';
+          } catch {
+            btnDL.textContent = 'Failed';
+          } finally {
+            setTimeout(() => { btnDL.textContent = 'Download'; btnDL.disabled = false; }, 1000);
+          }
+        });
+
+        thumb.addEventListener('paste', e => {
+          const text = e.clipboardData.getData('text');
+          if (text) {
+            e.preventDefault();
+            url.value = text.trim();
+            updatePreview(url.value);
+          }
+        });
+
+        slot.appendChild(thumb);
+        slot.appendChild(fname);
+        slot.appendChild(url);
+        slot.appendChild(tools);
+        return slot;
+      }
+
+      for (let i = 0; i < 8; i++) grid.appendChild(makeSlot(i));
+
+      apply.addEventListener('click', () => {
+        const urls = bulk.value.split(/\s+|\n+/).filter(Boolean).slice(0, 8);
+        const inputs = grid.querySelectorAll('input.url');
+        inputs.forEach((inp, i) => {
+          inp.value = urls[i] || '';
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+      });
+
+      dlRowBtn.addEventListener('click', async () => {
+        const inputs = Array.from(grid.querySelectorAll('input.url'));
+        for (let i = 0; i < inputs.length; i++) {
+          const u = inputs[i].value.trim();
+          if (!u) continue;
+          const name = buildFilename(baseInput.value, i);
+          dlRowBtn.textContent = 'Downloading ' + (i + 1) + '/8';
+          try { await downloadImage(u, name); } catch { }
+          await new Promise(r => setTimeout(r, 120));
+        }
+        dlRowBtn.textContent = 'Download Row';
+      });
+
+      zipRowBtn.addEventListener('click', async () => {
+        const inputs = Array.from(grid.querySelectorAll('input.url'));
+        const base = sanitizeBase(baseInput.value || ('row_' + (rowIndex + 1)));
+        const zip = new JSZip();
+        let added = 0, tried = 0;
+        zipRowBtn.textContent = 'Preparing…';
+        for (let i = 0; i < inputs.length; i++) {
+          const u = inputs[i].value.trim();
+          if (!u) continue;
+          tried++;
+          const name = buildFilename(base, i);
+          const blob = await getImageBlob(u);
+          if (blob) {
+            zip.file(name, blob);
+            added++;
+            zipRowBtn.textContent = `Added ${added}/${tried}`;
+          }
+        }
+        if (!added) { zipRowBtn.textContent = '0 added (CORS?)'; setTimeout(() => zipRowBtn.textContent = 'ZIP Row', 1600); return; }
+        const blob = await zip.generateAsync({ type: 'blob' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = base + '.zip';
+        document.body.appendChild(a);
+        a.click();
+        URL.revokeObjectURL(a.href);
+        a.remove();
+        zipRowBtn.textContent = 'ZIP Row';
+      });
+
+      card.appendChild(header);
+      card.appendChild(cellsDiv);
+      card.appendChild(grid);
+      return card;
+    }
+
+    genBtn.addEventListener('click', () => {
+      const rows = parseTSV(input.value);
+      results.innerHTML = '';
+      if (!rows.length) {
+        previewWrap.style.display = 'none';
+        dlAllBar.style.display = 'none';
+        return;
+      }
+      preview.innerHTML = '';
+      preview.appendChild(makeTable(rows));
+      previewWrap.style.display = '';
+      rows.forEach((cells, i) => {
+        results.appendChild(createRowCard(i, cells));
+      });
+      dlAllBar.style.display = '';
+    });
+
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      previewWrap.style.display = 'none';
+      preview.innerHTML = '';
+      results.innerHTML = '';
+      dlAllBar.style.display = 'none';
+      zipProgress.textContent = '';
+    });
+
+    downloadAllBtn.addEventListener('click', async () => {
+      const cards = Array.from(document.querySelectorAll('.item'));
+      let done = 0;
+      for (let card of cards) {
+        const baseInput = card.querySelector('.rowpaste input[type="text"]');
+        const urlInputs = Array.from(card.querySelectorAll('input.url'));
+        for (let i = 0; i < urlInputs.length; i++) {
+          const u = urlInputs[i].value.trim();
+          if (!u) { done++; continue; }
+          const name = buildFilename(baseInput.value, i);
+          downloadAllBtn.textContent = 'Downloading ' + done + '/' + (cards.length * 8);
+          try { await downloadImage(u, name); } catch { }
+          done++;
+          await new Promise(r => setTimeout(r, 120));
+        }
+      }
+      downloadAllBtn.textContent = 'Download All (Files)';
+    });
+
+    // ZIP ALL — flat root, improved CORS handling & messaging
+    downloadAllZipBtn.addEventListener('click', async () => {
+      const zip = new JSZip();
+      const cards = Array.from(document.querySelectorAll('.item'));
+      let totalAdded = 0, totalTried = 0;
+      zipProgress.textContent = 'Preparing…';
+      for (let idx = 0; idx < cards.length; idx++) {
+        const card = cards[idx];
+        const baseInput = card.querySelector('.rowpaste input[type="text"]');
+        const base = sanitizeBase(baseInput.value || ('row_' + (idx + 1)));
+        const urlInputs = Array.from(card.querySelectorAll('input.url'));
+        for (let i = 0; i < urlInputs.length; i++) {
+          const u = urlInputs[i].value.trim();
+          if (!u) continue;
+          totalTried++;
+          const name = buildFilename(base, i);
+          const blob = await getImageBlob(u);
+          if (blob) {
+            zip.file(name, blob);
+            totalAdded++;
+            zipProgress.textContent = `Added ${totalAdded}/${totalTried}…`;
+          }
+        }
+      }
+      if (!totalAdded) {
+        zipProgress.textContent = '0 files added. Likely CORS blocked. Try "Download All (Files)".';
+        setTimeout(() => zipProgress.textContent = '', 2600);
+        return;
+      }
+      zipProgress.textContent = 'Zipping…';
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'images_bundle.zip';
+      document.body.appendChild(a);
+      a.click();
+      URL.revokeObjectURL(a.href);
+      a.remove();
+      zipProgress.textContent = `Done (${totalAdded} file${totalAdded !== 1 ? 's' : ''})`;
+      setTimeout(() => zipProgress.textContent = '', 2000);
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Image URL Generator</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			margin: 0;
+			padding: 0;
+			background: #f0f0f0;
+		}
+
+		.header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			padding: 20px 30px 10px 30px;
+			background-color: #D3D3D3;
+		}
+
+		.logo {
+			height: 15px;
+		}
+
+		.page-title {
+			text-align: center;
+			font-size: 24px;
+			color: #333;
+			margin: 20px 0;
+		}
+
+		h3 {
+			color: #333;
+			margin-bottom: 5px;
+		}
+
+		label {
+			font-size: 16px;
+			margin-right: 10px;
+		}
+
+		textarea {
+			width: 100%;
+			padding: 10px;
+			border-radius: 5px;
+			border: 1px solid #ccc;
+			margin-bottom: 20px;
+			box-sizing: border-box;
+			font-size: 14px;
+		}
+
+		button {
+			background-color: #de9b14;
+			border: none;
+			padding: 10px 20px;
+			color: white;
+			font-size: 16px;
+			cursor: pointer;
+			margin-right: 10px;
+			border-radius: 5px;
+		}
+
+		button:disabled {
+			background-color: #ccc;
+			cursor: not-allowed;
+		}
+
+		.line-container {
+			margin-bottom: 20px;
+			border: 1px solid #ccc;
+			padding: 10px;
+			background: #fff;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			position: relative;
+		}
+
+		.image-wrapper {
+			position: relative;
+			display: inline-block;
+		}
+
+		.image-wrapper img {
+			max-width: 150px;
+			max-height: 150px;
+			display: block;
+			border: 1px solid #ccc;
+			padding: 5px;
+			background: #f9f9f9;
+			cursor: move;
+		}
+
+		.delete-btn {
+			position: absolute;
+			top: 10px;
+			right: 5px;
+			background-color: rgba(255, 0, 0, 0.7);
+			color: #fff;
+			border: none;
+			border-radius: 10%;
+			width: 20px;
+			height: 20px;
+			font-size: 16px;
+			line-height: 1px;
+			display: flex;
+			text-align: center;
+			cursor: pointer;
+		}
+
+		.duplicate-btn {
+			position: absolute;
+			top: 10px;
+			left: 5px;
+			background-color: rgba(0, 123, 0, 0.7);
+			color: #fff;
+			border: none;
+			border-radius: 10%;
+			width: 20px;
+			height: 20px;
+			font-size: 16px;
+			line-height: 1px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+		}
+
+		.tab {
+			overflow: hidden;
+			background-color: #333;
+		}
+
+		.tab button {
+			background-color: inherit;
+			border: none;
+			outline: none;
+			cursor: pointer;
+			padding: 14px 16px;
+			color: white;
+			font-size: 16px;
+		}
+
+		.tab button:hover {
+			background-color: #575757;
+		}
+
+		.tab button.active {
+			background-color: #de9b14;
+		}
+
+		.tabcontent {
+			display: none;
+			padding: 20px;
+			background: #fff;
+		}
+
+		.back-btn {
+			background-color: #ffffff00;
+			color: #5f5f5f;
+			border: none;
+			border-radius: 6px;
+			padding: 10px 22px;
+			font-size: 16px;
+			font-weight: bold;
+			cursor: pointer;
+			transition: background 0.2s;
+		}
+
+		.back-btn:hover {
+			background-color: #b4800e;
+		}
+	</style>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+
+<body>
+	<header class="header">
+		<img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+			alt="Logo" class="logo">
+		<button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+		<button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+		<button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+		<button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+		<button class="back-btn" onclick="history.back();">← Back</button>
+		<button class="back-btn" onclick="window.location.href='EU-Image and Canvas Processor.html';">Next →</button>
+	</header>
+
+	<div class="tab">
+		<button class="tablinks" onclick="openTab(event, 'Tab1')" id="defaultOpen">Carparts Image Generator</button>
+		<button class="tablinks" onclick="openTab(event, 'Tab2')">CarID Image Generator</button>
+		<button class="tablinks" onclick="openTab(event, 'Tab3')">GM Image Generator</button>
+	</div>
+
+	<div id="Tab1" class="tabcontent">
+		<h1 class="page-title">Image URL Generator (Carparts)</h1>
+		<label for="brandSelect">Select Brand:</label>
+		<select id="brandSelect">
+			<option value="generic" selected>Generic</option>
+			<option value="acdelco">ACDelco</option>
+			<option value="dorman">Dorman</option>
+			<option value="raybestos">Raybestos</option>
+		</select>
+		<label for="typeSelect1">Select Type:</label>
+		<select id="typeSelect1">
+			<option value="single" selected>Single</option>
+			<option value="set">Set(Pair)</option>
+		</select>
+		<h3>Paste SKU or MPN here</h3>
+		<textarea id="inputArea1" placeholder="Enter data here, one per line..."></textarea>
+		<h3>This Textarea is for Image File Name:<br>Paste "_master.jpg" removing "_master_v2.JPG" for example "PASI-1522_master_v2.JPG" to "PASI-1522"</h3>
+		<textarea id="fileNameBase1" placeholder="Enter file name bases (one per line)"></textarea>
+		<button id="processButton1">Generate URLs &amp; Images</button>
+		<button id="openAllButton1">Open All Images</button>
+		<div id="downloadStatus1"></div>
+		<div id="imageContainer1"></div>
+		<textarea id="resultArea1" placeholder="Generated URLs will appear here..." readonly></textarea>
+	</div>
+
+	<div id="Tab2" class="tabcontent">
+		<h1 class="page-title">Image URL Generator (CarID)</h1>
+		<label for="typeSelect2">Select Type:</label>
+		<select id="typeSelect2">
+			<option value="single" selected>Single</option>
+			<option value="set">Set(Pair)</option>
+		</select>
+		<h3>Paste CarID URL</h3>
+		<textarea id="inputArea2" placeholder="Enter URL(s) here, one per line..."></textarea>
+		<h3>Paste SKU if it has different image name than SKU otherwise leave blank</h3>
+		<textarea id="fileNameBase2" placeholder="Enter file name bases (one per line)"></textarea>
+		<button id="processButton2">Generate URLs &amp; Images</button>
+		<button id="openAllButton2">Open All Images</button>
+		<div id="downloadStatus2"></div>
+		<div id="imageContainer2"></div>
+		<textarea id="resultArea2" placeholder="Generated URLs will appear here..." readonly></textarea>
+	</div>
+
+	<div id="Tab3" class="tabcontent">
+		<h1 class="page-title">Image URL Generator (GM)</h1>
+		<label for="typeSelect3">Select Type:</label>
+		<select id="typeSelect3">
+			<option value="single" selected>Single</option>
+			<option value="set">Set(Pair)</option>
+		</select>
+		<h3>Paste SKU or MPN here</h3>
+		<textarea id="inputArea3" placeholder="Enter data here, one per line..."></textarea>
+		<h3>Paste SKU if it has different image name than SKU otherwise leave blank</h3>
+		<textarea id="fileNameBase3" placeholder="Enter file name bases (one per line)"></textarea>
+		<button id="processButton3">Generate URLs &amp; Images</button>
+		<button id="openAllButton3">Open All Images</button>
+		<div id="downloadStatus3"></div>
+		<div id="imageContainer3"></div>
+		<textarea id="resultArea3" placeholder="Generated URLs will appear here..." readonly></textarea>
+	</div>
+
+	<script>
+		function openTab(evt, tabName) {
+			var i, tabcontent, tablinks;
+			tabcontent = document.getElementsByClassName("tabcontent");
+			for (i = 0; i < tabcontent.length; i++) {
+				tabcontent[i].style.display = "none";
+			}
+			tablinks = document.getElementsByClassName("tablinks");
+			for (i = 0; i < tablinks.length; i++) {
+				tablinks[i].className = tablinks[i].className.replace(" active", "");
+			}
+			document.getElementById(tabName).style.display = "block";
+			evt.currentTarget.className += " active";
+		}
+
+		function attachAutoRemove211(img, updateCallback) {
+			function checkImageSize() {
+				if (img.naturalWidth === 211 && img.naturalHeight === 211) {
+					const wrapper = img.closest('.image-wrapper');
+					if (wrapper) {
+						wrapper.remove();
+						if (typeof updateCallback === 'function') {
+							updateCallback();
+						}
+					}
+				}
+			}
+
+			img.addEventListener('load', checkImageSize);
+
+			if (img.complete) {
+				setTimeout(checkImageSize, 0);
+			}
+		}
+
+		function openAllImagesFromContainer(imageContainerId, statusId, updateCallback) {
+			const statusEl = document.getElementById(statusId);
+			const imageContainer = document.getElementById(imageContainerId);
+			const lineContainers = imageContainer.getElementsByClassName('line-container');
+			let openedCount = 0;
+			let blockedCount = 0;
+
+			if (lineContainers.length === 0) {
+				alert('No images to open.');
+				statusEl.textContent = '';
+				return;
+			}
+
+			Array.from(lineContainers).forEach(container => {
+				const imgs = container.getElementsByTagName('img');
+				Array.from(imgs).forEach(img => {
+					if (img.naturalWidth === 211 && img.naturalHeight === 211) {
+						const wrapper = img.closest('.image-wrapper');
+						if (wrapper) {
+							wrapper.remove();
+							if (typeof updateCallback === 'function') {
+								updateCallback();
+							}
+						}
+						return;
+					}
+
+					const openedWindow = window.open(img.src, '_blank');
+
+					if (openedWindow) {
+						openedCount++;
+					} else {
+						blockedCount++;
+					}
+				});
+			});
+
+			statusEl.textContent = `Opened ${openedCount} image tab(s). Blocked: ${blockedCount}`;
+
+			if (blockedCount > 0) {
+				alert('Some tabs were blocked by the browser. Please allow pop-ups for this page, then click Open All Images again.');
+			}
+		}
+
+		document.getElementById("defaultOpen").click();
+	</script>
+
+	<script>
+		const urlOrder1 = ['_1.jpg', '_7.jpg', '_8.jpg', '_2.jpg', '_3.jpg', '_4.jpg', '_5.jpg', '_6.jpg'];
+		const fileNameSuffixes1Single = ["_master_v2.JPG", "_02_v2.JPG", "_03_v2.JPG", "_04_v2.JPG", "_05_v2.JPG", "_06_v2.JPG", "_07_v2.JPG", "_08_v2.JPG"];
+		const fileNameSuffixes1Set = ["_master_SET_v2.JPG", "_02_SET_v2.JPG", "_03_SET_v2.JPG", "_04_SET_v2.JPG", "_05_SET_v2.JPG", "_06_SET_v2.JPG", "_07_SET_v2.JPG", "_08_SET_v2.JPG"];
+		const baseUrl1 = 'https://cld.partsimg.com/image/upload/d_noimage.jpg/images/';
+		const baseUrlAC = 'https://cld.partsimg.com/image/upload/d_noimage.jpg/images/ac';
+		const baseUrlDM = 'https://cld.partsimg.com/d_noimage.jpg/b_white/e_sharpen,e_auto_brightness,e_auto_contrast/f_auto/q_auto:eco,dpr_auto/w_873,h_873,c_pad/images/rb';
+		const baseUrlRay = 'https://cld.partsimg.com/d_noimage.jpg/b_white/e_sharpen,e_auto_brightness,e_auto_contrast/f_auto/q_auto:eco,dpr_auto/w_873,h_873,c_pad/images/ray';
+
+		function updateGlobalResult1() {
+			const imageContainer = document.getElementById('imageContainer1');
+			let output = '';
+			const lineContainers = imageContainer.getElementsByClassName('line-container');
+			Array.from(lineContainers).forEach(container => {
+				const imgs = container.getElementsByTagName('img');
+				Array.from(imgs).forEach(img => {
+					output += img.src + '\n';
+				});
+			});
+			document.getElementById('resultArea1').value = output.trim();
+		}
+
+		function generateUrls1() {
+			const brand = document.getElementById('brandSelect').value;
+			let selectedBaseUrl;
+			if (brand === "acdelco") {
+				selectedBaseUrl = baseUrlAC;
+			} else if (brand === "dorman") {
+				selectedBaseUrl = baseUrlDM;
+			} else if (brand === "raybestos") {
+				selectedBaseUrl = baseUrlRay;
+			} else {
+				selectedBaseUrl = baseUrl1;
+			}
+
+			const inputLines = document.getElementById('inputArea1').value.trim().split('\n').filter(line => line.trim() !== '');
+			const imageContainer = document.getElementById('imageContainer1');
+			imageContainer.innerHTML = '';
+
+			inputLines.forEach(data => {
+				let cleanedData = data.replace('_master_v2.JPG', '').trim();
+				if (brand === "dorman") {
+					cleanedData = cleanedData.replace(/-/g, '');
+				}
+				const lineContainer = document.createElement('div');
+				lineContainer.className = 'line-container';
+				lineContainer.dataset.base = cleanedData;
+
+				urlOrder1.forEach(suffix => {
+					const url = `${selectedBaseUrl}${cleanedData}${suffix}`;
+
+					const wrapper = document.createElement('div');
+					wrapper.className = 'image-wrapper';
+					const img = document.createElement('img');
+					img.src = url;
+					img.alt = 'Generated Image';
+					img.dataset.base = cleanedData;
+					attachAutoRemove211(img, updateGlobalResult1);
+
+					const deleteBtn = document.createElement('button');
+					deleteBtn.className = 'delete-btn';
+					deleteBtn.textContent = '×';
+					deleteBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						wrapper.remove();
+						updateGlobalResult1();
+					});
+
+					const dupBtn = document.createElement('button');
+					dupBtn.className = 'duplicate-btn';
+					dupBtn.textContent = '+';
+					dupBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						const clone = wrapper.cloneNode(true);
+						wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
+						updateGlobalResult1();
+					});
+
+					wrapper.appendChild(img);
+					wrapper.appendChild(deleteBtn);
+					wrapper.appendChild(dupBtn);
+					lineContainer.appendChild(wrapper);
+				});
+
+				imageContainer.appendChild(lineContainer);
+				Sortable.create(lineContainer, {
+					animation: 150,
+					ghostClass: 'sortable-ghost',
+					onEnd: updateGlobalResult1
+				});
+			});
+
+			updateGlobalResult1();
+		}
+
+		function openAllImages1() {
+			openAllImagesFromContainer('imageContainer1', 'downloadStatus1', updateGlobalResult1);
+		}
+
+		document.getElementById('processButton1').addEventListener('click', generateUrls1);
+		document.getElementById('openAllButton1').addEventListener('click', openAllImages1);
+	</script>
+
+	<script>
+		const urlOrder2 = ['.jpg', '-2.jpg', '-3.jpg', '-4.jpg', '-5.jpg', '-6.jpg', '-7.jpg', '-8.jpg'];
+		const fileNameSuffixes2Single = ["_master_v2.JPG", "_02_v2.JPG", "_03_v2.JPG", "_04_v2.JPG", "_05_v2.JPG", "_06_v2.JPG", "_07_v2.JPG", "_08_v2.JPG"];
+		const fileNameSuffixes2Set = ["_master_SET_v2.JPG", "_02_SET_v2.JPG", "_03_SET_v2.JPG", "_04_SET_v2.JPG", "_05_SET_v2.JPG", "_06_SET_v2.JPG", "_07_SET_v2.JPG", "_08_SET_v2.JPG"];
+		const baseUrl2 = 'https://images.carid.com/';
+
+		function updateGlobalResult2() {
+			const imageContainer = document.getElementById('imageContainer2');
+			let output = '';
+			const lineContainers = imageContainer.getElementsByClassName('line-container');
+			Array.from(lineContainers).forEach(container => {
+				const imgs = container.getElementsByTagName('img');
+				Array.from(imgs).forEach(img => {
+					output += img.src + '\n';
+				});
+			});
+			document.getElementById('resultArea2').value = output.trim();
+		}
+
+		function updateContainerUrls2(container) {
+			const segment = container.querySelector('.segment-select').value;
+			const imgs = container.getElementsByTagName('img');
+			Array.from(imgs).forEach(img => {
+				const brand = img.dataset.brand;
+				const cleanedData = img.dataset.cleaned;
+				const suffix = img.dataset.suffix;
+				const newUrl = `${baseUrl2}${brand}/${segment}/${cleanedData}${suffix}`;
+				img.src = newUrl;
+			});
+		}
+
+		function generateUrls2() {
+			const inputLines = document.getElementById('inputArea2').value.trim().split('\n').filter(line => line.trim() !== '');
+			const imageContainer = document.getElementById('imageContainer2');
+			imageContainer.innerHTML = '';
+
+			inputLines.forEach(urlInput => {
+				const remainder = urlInput.replace("https://www.carid.com/", "");
+				const parts = remainder.split("/");
+				const brand = parts[0];
+				const mpnIndex = remainder.indexOf("mpn-");
+				let cleanedData = "";
+				if (mpnIndex !== -1) {
+					const start = mpnIndex + 4;
+					const end = remainder.indexOf(".html", start);
+					cleanedData = end !== -1 ? remainder.substring(start, end) : remainder.substring(start);
+				}
+				const lineContainer = document.createElement('div');
+				lineContainer.className = 'line-container';
+				lineContainer.dataset.base = cleanedData;
+
+				const select = document.createElement('select');
+				select.className = 'segment-select';
+				const option1 = document.createElement('option');
+				option1.value = 'items';
+				option1.textContent = 'items';
+				const option2 = document.createElement('option');
+				option2.value = 'products';
+				option2.textContent = 'products';
+				select.appendChild(option1);
+				select.appendChild(option2);
+				lineContainer.appendChild(select);
+
+				select.addEventListener('change', () => {
+					updateContainerUrls2(lineContainer);
+					updateGlobalResult2();
+				});
+
+				urlOrder2.forEach(suffix => {
+					const url = `${baseUrl2}${brand}/${select.value}/${cleanedData}${suffix}`;
+					const wrapper = document.createElement('div');
+					wrapper.className = 'image-wrapper';
+					const img = document.createElement('img');
+					img.src = url;
+					img.alt = 'Generated Image';
+					img.dataset.brand = brand;
+					img.dataset.cleaned = cleanedData;
+					img.dataset.suffix = suffix;
+					attachAutoRemove211(img, updateGlobalResult2);
+
+					const deleteBtn = document.createElement('button');
+					deleteBtn.className = 'delete-btn';
+					deleteBtn.textContent = '×';
+					deleteBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						wrapper.remove();
+						updateGlobalResult2();
+					});
+
+					const dupBtn = document.createElement('button');
+					dupBtn.className = 'duplicate-btn';
+					dupBtn.textContent = '+';
+					dupBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						const clone = wrapper.cloneNode(true);
+						wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
+						updateGlobalResult2();
+					});
+
+					wrapper.appendChild(img);
+					wrapper.appendChild(deleteBtn);
+					wrapper.appendChild(dupBtn);
+					lineContainer.appendChild(wrapper);
+				});
+
+				imageContainer.appendChild(lineContainer);
+				Sortable.create(lineContainer, {
+					animation: 150,
+					ghostClass: 'sortable-ghost',
+					onEnd: updateGlobalResult2
+				});
+			});
+
+			updateGlobalResult2();
+		}
+
+		function openAllImages2() {
+			openAllImagesFromContainer('imageContainer2', 'downloadStatus2', updateGlobalResult2);
+		}
+
+		document.getElementById('processButton2').addEventListener('click', generateUrls2);
+		document.getElementById('openAllButton2').addEventListener('click', openAllImages2);
+	</script>
+
+	<script>
+		const urlOrder3 = ['_Primary.jpg?impolicy=resize_image_for_grid_1080', '_Alternate1.jpg?impolicy=resize_image_for_grid_1080', '_Alternate2.jpg?impolicy=resize_image_for_grid_1080'];
+		const fileNameSuffixes3Single = ["_master_v2.JPG", "_02_v2.JPG", "_03_v2.JPG"];
+		const fileNameSuffixes3Set = ["_master_SET_v2.JPG", "_02_SET_v2.JPG", "_03_SET_v2.JPG"];
+		const baseUrl3 = 'https://ecommerce-assets.ext.gm.com/assets/products/images/';
+
+		function updateGlobalResult3() {
+			const imageContainer = document.getElementById('imageContainer3');
+			let output = '';
+			const lineContainers = imageContainer.getElementsByClassName('line-container');
+			Array.from(lineContainers).forEach(container => {
+				const imgs = container.getElementsByTagName('img');
+				Array.from(imgs).forEach(img => {
+					output += img.src + '\n';
+				});
+			});
+			document.getElementById('resultArea3').value = output.trim();
+		}
+
+		function generateUrls3() {
+			const inputLines = document.getElementById('inputArea3').value.trim().split('\n').filter(line => line.trim() !== '');
+			const imageContainer = document.getElementById('imageContainer3');
+			imageContainer.innerHTML = '';
+
+			inputLines.forEach(data => {
+				let cleanedData = data.replace(baseUrl3, '').replace('_Primary.jpg?impolicy=resize_image_for_grid_1080', '').replace('_Alternate1.jpg?impolicy=resize_image_for_grid_1080', '').replace('_Alternate2.jpg?impolicy=resize_image_for_grid_1080', '').trim();
+				const lineContainer = document.createElement('div');
+				lineContainer.className = 'line-container';
+				lineContainer.dataset.base = cleanedData;
+
+				urlOrder3.forEach(suffix => {
+					const url = `${baseUrl3}${cleanedData}${suffix}`;
+
+					const wrapper = document.createElement('div');
+					wrapper.className = 'image-wrapper';
+					const img = document.createElement('img');
+					img.src = url;
+					img.alt = 'Generated Image';
+					img.dataset.base = cleanedData;
+					attachAutoRemove211(img, updateGlobalResult3);
+
+					const deleteBtn = document.createElement('button');
+					deleteBtn.className = 'delete-btn';
+					deleteBtn.textContent = '×';
+					deleteBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						wrapper.remove();
+						updateGlobalResult3();
+					});
+
+					const dupBtn = document.createElement('button');
+					dupBtn.className = 'duplicate-btn';
+					dupBtn.textContent = '+';
+					dupBtn.addEventListener('click', function (e) {
+						e.stopPropagation();
+						const clone = wrapper.cloneNode(true);
+						wrapper.parentNode.insertBefore(clone, wrapper.nextSibling);
+						updateGlobalResult3();
+					});
+
+					wrapper.appendChild(img);
+					wrapper.appendChild(deleteBtn);
+					wrapper.appendChild(dupBtn);
+					lineContainer.appendChild(wrapper);
+				});
+
+				imageContainer.appendChild(lineContainer);
+				Sortable.create(lineContainer, {
+					animation: 150,
+					ghostClass: 'sortable-ghost',
+					onEnd: updateGlobalResult3
+				});
+			});
+
+			updateGlobalResult3();
+		}
+
+		function openAllImages3() {
+			openAllImagesFromContainer('imageContainer3', 'downloadStatus3', updateGlobalResult3);
+		}
+
+		document.getElementById('processButton3').addEventListener('click', generateUrls3);
+		document.getElementById('openAllButton3').addEventListener('click', openAllImages3);
+	</script>
+
+	<footer style="text-align:center; font-size:8px; color:#e7e7e7; margin:20px 0 10px 0;">
+		Created by: Justin Perez 2025.
+	</footer>
+</body>
+
+</html>

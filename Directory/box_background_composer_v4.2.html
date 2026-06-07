@@ -1,0 +1,2766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Karparts360 Bulk Overlay Composer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: Arial, sans-serif; padding:20px; }
+
+    #uploadSection{
+      max-width:1200px; margin:0 auto; padding:30px; background:#f8f9fa;
+      border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    }
+    #uploadSection h2{ margin-bottom:20px; font-size:24px; }
+    .upload-grid{ display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+    .upload-item label{ display:block; font-weight:bold; margin-bottom:8px; font-size:14px; }
+    .upload-item input[type="file"]{
+      display:block; width:100%; padding:10px; border:2px dashed #ccc; border-radius:5px;
+      background:white; cursor:pointer;
+    }
+    .upload-item input[type="file"]:hover{ border-color:#007bff; }
+
+    #controlPanel{
+      position:fixed; top:0; left:0; right:0; background-color:#f5f5f5;
+      padding:8px 15px; border-bottom:2px solid #ddd; z-index:1000;
+      box-shadow:0 2px 8px rgba(0,0,0,0.1);
+      display:none;
+    }
+
+    .control-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+    .control-header-left{ display:flex; align-items:center; gap:10px; }
+    .control-header-right{ display:flex; align-items:center; gap:8px; }
+    .control-header h3{ font-size:13px; margin:0; color:#007bff; }
+
+    .mode-buttons{ display:flex; gap:5px; }
+    .mode-buttons button{
+      padding:4px 12px; font-size:11px; background:#e9ecef; color:#495057;
+      border:1px solid #ccc; border-radius:3px; cursor:pointer;
+    }
+    .mode-buttons button:hover{ background:#dee2e6; }
+    .mode-buttons button.active{ background:#007bff; color:white; border-color:#007bff; }
+
+    .settings-buttons{ display:flex; gap:5px; flex-wrap:wrap; }
+    .settings-buttons button{
+      padding:4px 10px; font-size:11px; background:#6c757d; color:white;
+      border:none; border-radius:3px; cursor:pointer;
+    }
+    .settings-buttons button:hover{ background:#5a6268; }
+    .settings-buttons button.copy-btn{ background:#17a2b8; }
+    .settings-buttons button.copy-btn:hover{ background:#138496; }
+    .settings-buttons button.paste-all-btn{ background:#ffc107; color:#212529; }
+    .settings-buttons button.paste-all-btn:hover{ background:#e0a800; }
+    .settings-buttons button.delete-all-btn{ background:#dc3545; }
+    .settings-buttons button.delete-all-btn:hover{ background:#c82333; }
+
+    .download-btn{
+      padding:4px 12px; font-size:12px; background:#28a745; color:white;
+      border:none; border-radius:3px; cursor:pointer;
+    }
+    .download-btn:hover{ background:#218838; }
+
+    .control-section{ display:none; }
+    .control-section.active{ display:block; }
+
+    .control-row{
+      display:grid;
+      grid-template-columns:auto 1fr 1fr 1fr 1fr 1fr;
+      gap:8px; align-items:center; margin-bottom:5px;
+      padding:5px; background:#f8f9fa; border-radius:3px;
+    }
+    .control-row label.row-title{ font-weight:bold; font-size:10px; min-width:80px; }
+    .control-row input[type="checkbox"]{ margin:0; }
+
+    .control-item{ display:flex; align-items:center; gap:4px; }
+    .control-item label{ font-size:9px; font-weight:600; min-width:60px; }
+    .control-item input[type="range"]{ flex:1; min-width:60px; }
+
+    .control-item .slider-value{ min-width:22px; text-align:center; font-weight:bold; font-size:9px; }
+
+    .control-item input.slider-value{
+      width:64px;
+      min-width:64px;
+      text-align:center;
+      font-weight:bold;
+      font-size:9px;
+      padding:2px 4px;
+      border:1px solid #ccc;
+      border-radius:3px;
+      background:#fff;
+      color:#212529;
+      outline:none;
+    }
+
+    .mode-info{
+      font-size:10px; color:#856404; background:#fff3cd; border:1px solid #ffc107;
+      padding:4px 8px; border-radius:3px; margin-bottom:6px; text-align:center;
+    }
+
+    .zoom-controls{ display:flex; gap:5px; align-items:center; }
+    .zoom-controls button{
+      padding:2px 8px; font-size:10px; background:#6c757d;
+      color:white; border:none; border-radius:2px; cursor:pointer;
+    }
+    .zoom-controls button:hover{ background:#5a6268; }
+    .zoom-controls button.active{ background:#007bff; }
+    .zoom-level{ font-size:10px; font-weight:bold; color:#495057; min-width:40px; text-align:center; }
+
+    #previewArea{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:20px; }
+    body.has-sticky-controls #previewArea{ margin-top:240px; }
+
+    .canvas-container{ position:relative; overflow:hidden; border:2px solid #ccc; border-radius:4px; }
+    .canvas-container.selected{ border-color:red; }
+    .canvas-container.reflection-mode{ border-color:#00acc1; }
+
+    .replace-btn{
+      position:absolute; top:5px; right:5px; background:#dc3545; color:white; border:none;
+      padding:4px 8px; border-radius:3px; font-size:10px; cursor:pointer; z-index:10;
+      opacity:0; transition:opacity 0.2s;
+    }
+    .canvas-container:hover .replace-btn{ opacity:1; }
+    .replace-btn:hover{ background:#c82333; }
+
+    .delete-btn{
+      position:absolute; top:33px; right:5px; background:#6f42c1; color:white; border:none;
+      padding:4px 8px; border-radius:3px; font-size:10px; cursor:pointer; z-index:10;
+      opacity:0; transition:opacity 0.2s;
+    }
+    .canvas-container:hover .delete-btn{ opacity:1; }
+    .delete-btn:hover{ background:#5a32a3; }
+
+    .lock-badge{
+      position:absolute; top:5px; left:5px;
+      display:flex; align-items:center; gap:6px;
+      background:rgba(0,0,0,0.55); color:#fff;
+      padding:4px 6px; border-radius:4px;
+      font-size:10px; font-weight:700; z-index:12;
+      user-select:none;
+    }
+    .lock-badge input{ transform:scale(1.05); }
+
+    .canvas-container.locked{ border-color:#6c757d; }
+    .canvas-container.locked.selected{ border-color:#6c757d; }
+    .canvas-container.locked canvas{ cursor:not-allowed; }
+    .canvas-container.locked .replace-btn{ display:none; }
+    .canvas-container.locked .delete-btn{ display:none; }
+
+    canvas{ cursor:pointer; width:100%; height:auto; display:block; }
+    canvas.zoomed{ cursor:grab; transform-origin:top left; }
+    canvas.zoomed.dragging{ cursor:grabbing; }
+
+    .toast{
+      position:fixed; bottom:20px; right:20px; background:#28a745; color:white;
+      padding:12px 20px; border-radius:5px; font-size:14px; font-weight:600;
+      box-shadow:0 4px 12px rgba(0,0,0,0.3); z-index:2000;
+      opacity:0; transform:translateY(20px); transition:all 0.3s ease;
+    }
+    .toast.show{ opacity:1; transform:translateY(0); }
+
+    .tool-tittle{ text-align:center; margin-bottom:10px; }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .modal-backdrop{
+      position:fixed; top:0; left:0; right:0; bottom:0;
+      background:rgba(0,0,0,0.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:3000;
+      padding:20px;
+    }
+    .modal{
+      width:100%;
+      max-width:520px;
+      background:#fff;
+      border-radius:10px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.35);
+      padding:18px 18px 14px 18px;
+    }
+    .modal h3{
+      margin:0 0 8px 0;
+      font-size:16px;
+      color:#212529;
+    }
+    .modal p{
+      margin:0 0 12px 0;
+      font-size:13px;
+      color:#495057;
+      line-height:1.35;
+    }
+    .modal .danger{
+      color:#dc3545;
+      font-weight:800;
+    }
+    .modal .modal-actions{
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      margin-top:10px;
+    }
+    .modal button{
+      padding:8px 12px;
+      border:none;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:700;
+    }
+    .modal .btn-cancel{ background:#6c757d; color:#fff; }
+    .modal .btn-cancel:hover{ background:#5a6268; }
+    .modal .btn-next{ background:#007bff; color:#fff; }
+    .modal .btn-next:hover{ background:#0069d9; }
+    .modal .btn-back{ background:#6c757d; color:#fff; }
+    .modal .btn-back:hover{ background:#5a6268; }
+    .modal .btn-danger{ background:#dc3545; color:#fff; }
+    .modal .btn-danger:hover{ background:#c82333; }
+    .modal .btn-danger:disabled{
+      background:#f1aeb5;
+      cursor:not-allowed;
+    }
+    .modal input{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #ced4da;
+      border-radius:6px;
+      font-size:13px;
+      outline:none;
+    }
+    .modal input:focus{
+      border-color:#007bff;
+      box-shadow:0 0 0 3px rgba(0,123,255,0.15);
+    }
+
+    .select-mini{
+      width:100%;
+      max-width:120px;
+      padding:4px 6px;
+      border:1px solid #ccc;
+      border-radius:3px;
+      font-size:10px;
+      background:#fff;
+      color:#212529;
+      outline:none;
+    }
+  </style>
+</head>
+<body>
+  <div id="uploadSection">
+    <img src="../logo.png" alt="Company Logo" height="20px" />
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='Product Interchange Checker_v3 1.html';">Next →</button>
+    <h2>Karparts360 Bulk Overlay Composer</h2>
+    <div class="upload-grid">
+      <div class="upload-item">
+        <label for="templateInput">Template Image (Background)</label>
+        <input type="file" id="templateInput" accept="image/*" />
+      </div>
+      <div class="upload-item">
+        <label for="overlayInput">Overlay Images (Multiple)</label>
+        <input type="file" id="overlayInput" accept="image/*" multiple />
+      </div>
+    </div>
+    <p style="color:#666; font-size:13px; margin-top:10px;">
+      Upload a template background image and multiple overlay images to begin.
+    </p>
+  </div>
+
+  <div id="controlPanel">
+    <img src="../logo.png" alt="Company Logo" height="20px" />
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='Product Interchange Checker_v3 1.html';">Next →</button>
+    <h2>Karparts360 Bulk Overlay Composer</h2>
+    <div class="tool-tittle"><h1 style="font-size:18px;">Bulk Overlay Composer V4.1</h1></div>
+
+    <div class="control-header">
+      <div class="control-header-left">
+        <h3 id="editingTitle">Select an image to edit</h3>
+        <div class="mode-buttons">
+          <button id="reflectionModeBtn">Reflection</button>
+          <button id="imageModeBtn" class="active">Image</button>
+        </div>
+
+        <div class="zoom-controls">
+          <button id="zoom100">100%</button>
+          <button id="zoom200">200%</button>
+          <button id="zoom400">400%</button>
+          <span class="zoom-level" id="zoomLevel">100%</span>
+        </div>
+      </div>
+
+      <div class="control-header-right">
+        <div class="settings-buttons">
+          <button id="addMoreBtn" style="background:#17a2b8;">➕ Add More Images</button>
+
+          <button id="undoBtn" style="background:#343a40;">↩️ Undo</button>
+          <button id="redoBtn" style="background:#343a40;">↪️ Redo</button>
+
+          <button id="flipBtn">↔️ Flip Horizontal</button>
+
+          <button id="copyOverlayBtn" class="copy-btn">📋 Copy Overlay</button>
+          <button id="pasteOverlayAllBtn" class="paste-all-btn">📌 Paste Overlay to All</button>
+
+          <button id="deleteAllBtn" class="delete-all-btn">🗑️ Delete All</button>
+        </div>
+        <button class="download-btn" id="downloadBtn">Download All (ZIP)</button>
+      </div>
+    </div>
+
+    <div id="reflectionControls" class="control-section">
+      <div class="mode-info">
+        <span id="reflectionEditTarget">Editing: Reflection (Global)</span>
+        <span> • 🧲 Drag the teal circle to move the reflection up/down (no limits) • ✅ Enable Selection Boxes to cut + move reflection parts • Click a box to select it (Shift+Click for multi) • Arrow keys move selected box(es)</span>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Reflection</label>
+        <div class="control-item">
+          <label>Enable:</label>
+          <input type="checkbox" id="reflectionEnable" checked />
+        </div>
+        <div class="control-item">
+          <label>Height:</label>
+          <input type="range" id="reflectionHeight" min="0.1" max="1" step="0.05" value="0.3" />
+          <input type="number" id="reflectionHeightValue" class="slider-value" value="0.3" min="0.1" max="1" step="0.05" />
+        </div>
+        <div class="control-item">
+          <label>Opacity:</label>
+          <input type="range" id="reflectionOpacity" min="0" max="1" step="0.05" value="0.3" />
+          <input type="number" id="reflectionOpacityValue" class="slider-value" value="0.3" min="0" max="1" step="0.05" />
+        </div>
+        <div class="control-item">
+          <label>Blur:</label>
+          <input type="range" id="reflectionBlur" min="0" max="10" step="1" value="4" />
+          <input type="number" id="reflectionBlurValue" class="slider-value" value="4" min="0" max="10" step="1" />
+        </div>
+        <div class="control-item">
+          <label>Fade:</label>
+          <input type="range" id="fadeScale" min="0" max="1" step="0.05" value="0.5" />
+          <input type="number" id="fadeScaleValue" class="slider-value" value="0.5" min="0" max="1" step="0.05" />
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Fade Dir</label>
+        <div class="control-item" style="grid-column: span 5;">
+          <label>Direction:</label>
+          <select id="fadeDirection" class="select-mini">
+            <option value="down">Down</option>
+            <option value="up">Up</option>
+          </select>
+          <span style="font-size:9px; color:#666;">Down = fade out towards bottom</span>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Select Box</label>
+        <div class="control-item">
+          <label>Enable:</label>
+          <input type="checkbox" id="reflectionSelectEnable" />
+        </div>
+        <div class="control-item" style="grid-column: span 4; justify-content:flex-end; gap:8px;">
+          <button id="deleteSelectedSelectionsBtn" style="padding:4px 10px; font-size:11px; background:#6f42c1; color:white; border:none; border-radius:3px; cursor:pointer;">🗑️ Delete Selected</button>
+          <button id="clearReflectionSelectionsBtn" style="padding:4px 10px; font-size:11px; background:#dc3545; color:white; border:none; border-radius:3px; cursor:pointer;">🧽 Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="imageControls" class="control-section active">
+      <div class="control-row">
+        <label class="row-title">Size</label>
+        <div class="control-item">
+          <label>Scale:</label>
+          <input type="range" id="imageScale" min="10" max="200" value="100" />
+          <input type="number" id="imageScaleValue" class="slider-value" value="100" min="10" max="200" />
+        </div>
+        <div class="control-item" style="grid-column: span 4;">
+          <span style="font-size:9px; color:#666;">Drag to move • Drag corners to resize</span>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Tilt</label>
+        <div class="control-item">
+          <label>Rotate:</label>
+          <input type="range" id="imageRotation" min="-90" max="90" value="0" />
+          <input type="number" id="imageRotationValue" class="slider-value" value="0" min="-90" max="90" />
+        </div>
+        <div class="control-item" style="grid-column: span 4;">
+          <span style="font-size:9px; color:#666;">Rotation applies to item + reflection</span>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Split</label>
+        <div class="control-item">
+          <label>Enable:</label>
+          <input type="checkbox" id="splitEnable" />
+        </div>
+        <div class="control-item">
+          <label>Cut:</label>
+          <input type="range" id="splitCut" min="0" max="100" value="50" />
+          <input type="number" id="splitCutValue" class="slider-value" value="50" min="0" max="100" />
+        </div>
+        <div class="control-item">
+          <label>Offset Y:</label>
+          <input type="range" id="splitOffsetY" min="-300" max="300" value="0" />
+          <input type="number" id="splitOffsetYValue" class="slider-value" value="0" min="-300" max="300" />
+        </div>
+        <div class="control-item" style="grid-column: span 2;">
+          <span style="font-size:9px; color:#666;">Right half moves up/down</span>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Background</label>
+        <div class="control-item">
+          <label>White:</label>
+          <input type="range" id="whiteThreshold" min="0" max="255" value="245" />
+          <input type="number" id="whiteThresholdValue" class="slider-value" value="245" min="0" max="255" />
+        </div>
+        <div class="control-item">
+          <label>Tolerance:</label>
+          <input type="range" id="tolerance" min="0" max="50" value="15" />
+          <input type="number" id="toleranceValue" class="slider-value" value="15" min="0" max="50" />
+        </div>
+        <div class="control-item">
+          <label>Smooth:</label>
+          <input type="range" id="edgeSmoothing" min="0" max="10" value="4" />
+          <input type="number" id="edgeSmoothingValue" class="slider-value" value="4" min="0" max="10" />
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label class="row-title">Edge Refine</label>
+        <div class="control-item">
+          <label>Erode:</label>
+          <input type="range" id="erodeEdge" min="0" max="10" value="1" />
+          <input type="number" id="erodeEdgeValue" class="slider-value" value="1" min="0" max="10" />
+        </div>
+        <div class="control-item">
+          <label>Feather:</label>
+          <input type="range" id="featherEdge" min="0" max="20" value="4" />
+          <input type="number" id="featherEdgeValue" class="slider-value" value="4" min="0" max="20" />
+        </div>
+        <div class="control-item">
+          <label>Alpha Cut:</label>
+          <input type="range" id="alphaCutoff" min="0" max="255" value="70" />
+          <input type="number" id="alphaCutoffValue" class="slider-value" value="70" min="0" max="255" />
+        </div>
+        <div class="control-item">
+          <label>Despeckle:</label>
+          <input type="range" id="despeckle" min="0" max="10" value="2" />
+          <input type="number" id="despeckleValue" class="slider-value" value="2" min="0" max="10" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <br><br><br><br><br>
+  <div id="previewArea"></div>
+
+  <div id="deleteAllModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="deleteAllStep1">
+        <h3>Delete all images?</h3>
+        <p>This will remove <span class="danger">every</span> overlay image from the grid. Your template stays loaded, but the overlays will be gone.</p>
+        <div class="modal-actions">
+          <button id="deleteAllCancel1" class="btn-cancel">Cancel</button>
+          <button id="deleteAllContinue" class="btn-next">Continue</button>
+        </div>
+      </div>
+
+      <div id="deleteAllStep2" style="display:none;">
+        <h3>Final confirmation</h3>
+        <p>Type <span class="danger">DELETE ALL</span> to unlock the button.</p>
+        <input id="deleteAllConfirmInput" type="text" placeholder="DELETE ALL" />
+        <div class="modal-actions">
+          <button id="deleteAllBack" class="btn-back">Back</button>
+          <button id="deleteAllConfirmBtn" class="btn-danger" disabled>Delete All</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const uploadSection = document.getElementById('uploadSection');
+    const templateInput = document.getElementById('templateInput');
+    const overlayInput = document.getElementById('overlayInput');
+    const previewArea = document.getElementById('previewArea');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const controlPanel = document.getElementById('controlPanel');
+    const editingTitle = document.getElementById('editingTitle');
+    const toast = document.getElementById('toast');
+
+    const reflectionModeBtn = document.getElementById('reflectionModeBtn');
+    const imageModeBtn = document.getElementById('imageModeBtn');
+    const reflectionControls = document.getElementById('reflectionControls');
+    const imageControls = document.getElementById('imageControls');
+
+    const copyOverlayBtn = document.getElementById('copyOverlayBtn');
+    const pasteOverlayAllBtn = document.getElementById('pasteOverlayAllBtn');
+
+    const flipBtn = document.getElementById('flipBtn');
+    const addMoreBtn = document.getElementById('addMoreBtn');
+
+    const undoBtn = document.getElementById('undoBtn');
+    const redoBtn = document.getElementById('redoBtn');
+
+    const zoom100 = document.getElementById('zoom100');
+    const zoom200 = document.getElementById('zoom200');
+    const zoom400 = document.getElementById('zoom400');
+    const zoomLevel = document.getElementById('zoomLevel');
+
+    const deleteAllBtn = document.getElementById('deleteAllBtn');
+    const deleteAllModal = document.getElementById('deleteAllModal');
+    const deleteAllStep1 = document.getElementById('deleteAllStep1');
+    const deleteAllStep2 = document.getElementById('deleteAllStep2');
+    const deleteAllCancel1 = document.getElementById('deleteAllCancel1');
+    const deleteAllContinue = document.getElementById('deleteAllContinue');
+    const deleteAllBack = document.getElementById('deleteAllBack');
+    const deleteAllConfirmInput = document.getElementById('deleteAllConfirmInput');
+    const deleteAllConfirmBtn = document.getElementById('deleteAllConfirmBtn');
+
+    const whiteThreshold = document.getElementById('whiteThreshold');
+    const tolerance = document.getElementById('tolerance');
+    const edgeSmoothing = document.getElementById('edgeSmoothing');
+    const erodeEdge = document.getElementById('erodeEdge');
+    const featherEdge = document.getElementById('featherEdge');
+    const alphaCutoff = document.getElementById('alphaCutoff');
+    const despeckle = document.getElementById('despeckle');
+
+    const splitEnable = document.getElementById('splitEnable');
+    const splitCut = document.getElementById('splitCut');
+    const splitOffsetY = document.getElementById('splitOffsetY');
+
+    const imageScale = document.getElementById('imageScale');
+    const imageScaleValue = document.getElementById('imageScaleValue');
+    const imageRotation = document.getElementById('imageRotation');
+    const imageRotationValue = document.getElementById('imageRotationValue');
+
+    const reflectionEnable = document.getElementById('reflectionEnable');
+    const reflectionHeight = document.getElementById('reflectionHeight');
+    const reflectionHeightValue = document.getElementById('reflectionHeightValue');
+    const reflectionOpacity = document.getElementById('reflectionOpacity');
+    const reflectionOpacityValue = document.getElementById('reflectionOpacityValue');
+    const reflectionBlur = document.getElementById('reflectionBlur');
+    const reflectionBlurValue = document.getElementById('reflectionBlurValue');
+    const fadeScale = document.getElementById('fadeScale');
+    const fadeScaleValue = document.getElementById('fadeScaleValue');
+    const fadeDirection = document.getElementById('fadeDirection');
+
+    const reflectionSelectEnable = document.getElementById('reflectionSelectEnable');
+    const deleteSelectedSelectionsBtn = document.getElementById('deleteSelectedSelectionsBtn');
+    const clearReflectionSelectionsBtn = document.getElementById('clearReflectionSelectionsBtn');
+
+    const reflectionEditTarget = document.getElementById('reflectionEditTarget');
+
+    let templateImage = null;
+    let overlays = [];
+    let selectedIndex = null;
+    let isDragging = false;
+    let isResizing = false;
+    let isReflectionMode = false;
+    let draggedReflection = false;
+    let dragOffset = { x: 0, y: 0 };
+    let resizeHandle = null;
+    const handleSize = 20;
+
+    let currentZoom = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    let copiedOverlay = null;
+
+    const HISTORY_LIMIT = 30;
+
+    function cloneSettings(s){ return JSON.parse(JSON.stringify(s)); }
+
+    function clampNumber(v, min, max){
+      const n = parseFloat(v);
+      if(isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function showToast(message){
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    function isOverlayLocked(overlay){
+      return !!overlay.locked;
+    }
+
+    function isEditingSelection(overlay){
+      if(!overlay) return false;
+      if(!isReflectionMode) return false;
+      if(!overlay.settings || !overlay.settings.reflectionSelectEnable) return false;
+      overlay.selectedSelectionIndices = overlay.selectedSelectionIndices || [];
+      return overlay.selectedSelectionIndices.length > 0;
+    }
+
+    function updateReflectionEditTarget(){
+      if(selectedIndex == null){ reflectionEditTarget.textContent = 'Editing: Reflection (Global)'; return; }
+      const o = overlays[selectedIndex];
+      if(!o){ reflectionEditTarget.textContent = 'Editing: Reflection (Global)'; return; }
+      if(isEditingSelection(o)){
+        const n = (o.selectedSelectionIndices || []).length;
+        reflectionEditTarget.textContent = `Editing: Selected Box (${n})`;
+      } else {
+        reflectionEditTarget.textContent = 'Editing: Reflection (Global)';
+      }
+    }
+
+    function snapshotOverlay(overlay){
+      return {
+        x: overlay.x, y: overlay.y,
+        width: overlay.width, height: overlay.height,
+        originalWidth: overlay.originalWidth, originalHeight: overlay.originalHeight,
+        flipped: overlay.flipped,
+        rotation: overlay.rotation,
+        reflectionOffsetY: overlay.reflectionOffsetY,
+        reflectionSelections: overlay.reflectionSelections ? JSON.parse(JSON.stringify(overlay.reflectionSelections)) : [],
+        selectedSelectionIndices: overlay.selectedSelectionIndices ? JSON.parse(JSON.stringify(overlay.selectedSelectionIndices)) : [],
+        settings: cloneSettings(overlay.settings)
+      };
+    }
+
+    function applySnapshot(overlay, snap){
+      overlay.x = snap.x; overlay.y = snap.y;
+      overlay.width = snap.width; overlay.height = snap.height;
+      overlay.originalWidth = snap.originalWidth; overlay.originalHeight = snap.originalHeight;
+      overlay.flipped = snap.flipped;
+      overlay.rotation = snap.rotation ?? 0;
+      overlay.reflectionOffsetY = snap.reflectionOffsetY ?? 0;
+      overlay.reflectionSelections = snap.reflectionSelections ? JSON.parse(JSON.stringify(snap.reflectionSelections)) : [];
+      overlay.selectedSelectionIndices = snap.selectedSelectionIndices ? JSON.parse(JSON.stringify(snap.selectedSelectionIndices)) : [];
+      overlay.settings = cloneSettings(snap.settings);
+
+      overlay.processedCache = null;
+      overlay.cacheKey = null;
+
+      updateControlPanel();
+      overlay.redraw();
+    }
+
+    function ensureHistory(overlay){
+      if(!overlay.history) overlay.history = [];
+      if(overlay.historyIndex == null) overlay.historyIndex = -1;
+    }
+
+    function pushHistory(overlay){
+      ensureHistory(overlay);
+      const snap = snapshotOverlay(overlay);
+
+      overlay.history = overlay.history.slice(0, overlay.historyIndex + 1);
+      overlay.history.push(snap);
+      if(overlay.history.length > HISTORY_LIMIT) overlay.history.shift();
+      overlay.historyIndex = overlay.history.length - 1;
+    }
+
+    function undoOverlay(overlay){
+      ensureHistory(overlay);
+      if(overlay.historyIndex <= 0) return;
+      overlay.historyIndex--;
+      applySnapshot(overlay, overlay.history[overlay.historyIndex]);
+    }
+
+    function redoOverlay(overlay){
+      ensureHistory(overlay);
+      if(overlay.historyIndex >= overlay.history.length - 1) return;
+      overlay.historyIndex++;
+      applySnapshot(overlay, overlay.history[overlay.historyIndex]);
+    }
+
+    function sanitizeFilename(filename){
+      const lastDot = filename.lastIndexOf('.');
+      const name = lastDot > 0 ? filename.substring(0, lastDot) : filename;
+      const sanitized = name.replace(/[^a-z0-9_\-]/gi, '_');
+      return sanitized + '.JPG';
+    }
+
+    function deleteOverlayAtIndex(index){
+      if(index == null || index < 0 || index >= overlays.length) return;
+
+      const overlay = overlays[index];
+
+      if(overlay && overlay.container && overlay.container.parentNode){
+        overlay.container.parentNode.removeChild(overlay.container);
+      }
+
+      overlays.splice(index, 1);
+
+      if(overlays.length === 0){
+        selectedIndex = null;
+        updateControlPanel();
+        setZoom(1);
+        return;
+      }
+
+      if(selectedIndex === index){
+        selectedIndex = Math.max(0, index - 1);
+      } else if(selectedIndex !== null && selectedIndex > index){
+        selectedIndex--;
+      }
+
+      document.querySelectorAll('.canvas-container').forEach(c => {
+        c.classList.remove('selected');
+        c.classList.remove('reflection-mode');
+      });
+
+      if(selectedIndex !== null && overlays[selectedIndex]){
+        overlays[selectedIndex].container.classList.add('selected');
+        if(isReflectionMode) overlays[selectedIndex].container.classList.add('reflection-mode');
+      }
+
+      setZoom(1);
+      updateControlPanel();
+      overlays.forEach(o => o.redraw());
+    }
+
+    function openDeleteAllModal(){
+      if(overlays.length === 0){
+        showToast('⚠ No images to delete');
+        return;
+      }
+      deleteAllStep1.style.display = 'block';
+      deleteAllStep2.style.display = 'none';
+      deleteAllConfirmInput.value = '';
+      deleteAllConfirmBtn.disabled = true;
+      deleteAllModal.style.display = 'flex';
+      deleteAllConfirmInput.blur();
+    }
+
+    function closeDeleteAllModal(){
+      deleteAllModal.style.display = 'none';
+      deleteAllStep1.style.display = 'block';
+      deleteAllStep2.style.display = 'none';
+      deleteAllConfirmInput.value = '';
+      deleteAllConfirmBtn.disabled = true;
+    }
+
+    function performDeleteAllOverlays(){
+      overlays = [];
+      previewArea.innerHTML = '';
+      selectedIndex = null;
+      setZoom(1);
+      updateControlPanel();
+    }
+
+    if(deleteAllBtn){
+      deleteAllBtn.addEventListener('click', () => {
+        openDeleteAllModal();
+      });
+    }
+
+    deleteAllCancel1.addEventListener('click', () => {
+      closeDeleteAllModal();
+    });
+
+    deleteAllContinue.addEventListener('click', () => {
+      deleteAllStep1.style.display = 'none';
+      deleteAllStep2.style.display = 'block';
+      deleteAllConfirmInput.value = '';
+      deleteAllConfirmBtn.disabled = true;
+      deleteAllConfirmInput.focus();
+    });
+
+    deleteAllBack.addEventListener('click', () => {
+      deleteAllStep2.style.display = 'none';
+      deleteAllStep1.style.display = 'block';
+      deleteAllConfirmInput.value = '';
+      deleteAllConfirmBtn.disabled = true;
+    });
+
+    deleteAllConfirmInput.addEventListener('input', (e) => {
+      const v = (e.target.value || '').trim().toUpperCase();
+      deleteAllConfirmBtn.disabled = (v !== 'DELETE ALL');
+    });
+
+    deleteAllConfirmBtn.addEventListener('click', () => {
+      const v = (deleteAllConfirmInput.value || '').trim().toUpperCase();
+      if(v !== 'DELETE ALL') return;
+      const count = overlays.length;
+      performDeleteAllOverlays();
+      closeDeleteAllModal();
+      showToast(`🗑️ Deleted all (${count}) images`);
+    });
+
+    deleteAllModal.addEventListener('click', (e) => {
+      if(e.target === deleteAllModal) closeDeleteAllModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if(deleteAllModal.style.display === 'flex' && e.key === 'Escape'){
+        closeDeleteAllModal();
+      }
+    });
+
+    undoBtn.addEventListener('click', () => {
+      if(selectedIndex == null) return;
+      const o = overlays[selectedIndex];
+      if(isOverlayLocked(o)){
+        showToast('🔒 Locked');
+        return;
+      }
+      undoOverlay(o);
+      showToast('↩️ Undo');
+    });
+
+    redoBtn.addEventListener('click', () => {
+      if(selectedIndex == null) return;
+      const o = overlays[selectedIndex];
+      if(isOverlayLocked(o)){
+        showToast('🔒 Locked');
+        return;
+      }
+      redoOverlay(o);
+      showToast('↪️ Redo');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if(selectedIndex == null) return;
+      const o = overlays[selectedIndex];
+      const isMac = navigator.platform.toUpperCase().includes('MAC');
+      const mod = isMac ? e.metaKey : e.ctrlKey;
+
+      if(mod && !e.shiftKey && e.key.toLowerCase() === 'z'){
+        e.preventDefault();
+        if(isOverlayLocked(o)){
+          showToast('🔒 Locked');
+          return;
+        }
+        undoOverlay(o);
+        showToast('↩️ Undo');
+        return;
+      }
+      if((mod && e.key.toLowerCase() === 'y') || (mod && e.shiftKey && e.key.toLowerCase() === 'z')){
+        e.preventDefault();
+        if(isOverlayLocked(o)){
+          showToast('🔒 Locked');
+          return;
+        }
+        redoOverlay(o);
+        showToast('↪️ Redo');
+        return;
+      }
+    });
+
+    flipBtn.addEventListener('click', () => {
+      if(selectedIndex === null) return;
+      const overlay = overlays[selectedIndex];
+      if(isOverlayLocked(overlay)){
+        showToast('🔒 Locked');
+        return;
+      }
+      pushHistory(overlay);
+      overlay.flipped = !overlay.flipped;
+      overlay.processedCache = null;
+      overlay.cacheKey = null;
+      overlay.redraw();
+      showToast(overlay.flipped ? '✓ Flipped horizontal' : '✓ Flipped back to normal');
+    });
+
+    addMoreBtn.addEventListener('click', () => {
+      if(!templateImage){
+        showToast('⚠ Please upload a template image first!');
+        return;
+      }
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.multiple = true;
+      input.onchange = async (e) => {
+        const files = Array.from(e.target.files);
+        if(files.length > 0){
+          await addOverlayImages(files);
+          showToast(`✓ Added ${files.length} new image(s)!`);
+        }
+      };
+      input.click();
+    });
+
+    copyOverlayBtn.addEventListener('click', () => {
+      if(selectedIndex === null){
+        showToast('⚠ Select an image first!');
+        return;
+      }
+      const o = overlays[selectedIndex];
+      const scalePercent = Math.round((o.width / (o.originalWidth || 1)) * 100);
+      copiedOverlay = {
+        centerXRatio: (o.x + o.width / 2) / o.canvas.width,
+        centerYRatio: (o.y + o.height / 2) / o.canvas.height,
+        scalePercent,
+        rotation: o.rotation || 0,
+        flipped: !!o.flipped,
+        reflectionOffsetYRatio: o.height ? (o.reflectionOffsetY / o.height) : 0,
+        settings: cloneSettings(o.settings)
+      };
+      showToast('✓ Overlay copied!');
+    });
+
+    pasteOverlayAllBtn.addEventListener('click', () => {
+      if(!copiedOverlay){
+        showToast('⚠ No overlay copied!');
+        return;
+      }
+
+      let applied = 0;
+      let skipped = 0;
+
+      overlays.forEach(o => {
+        if(isOverlayLocked(o)){
+          skipped++;
+          return;
+        }
+
+        pushHistory(o);
+
+        const scale = (copiedOverlay.scalePercent || 100) / 100;
+
+        o.width = o.originalWidth * scale;
+        o.height = o.originalHeight * scale;
+
+        const cx = copiedOverlay.centerXRatio * o.canvas.width;
+        const cy = copiedOverlay.centerYRatio * o.canvas.height;
+
+        o.x = cx - o.width / 2;
+        o.y = cy - o.height / 2;
+
+        o.rotation = copiedOverlay.rotation || 0;
+        o.flipped = !!copiedOverlay.flipped;
+
+        o.reflectionOffsetY = (copiedOverlay.reflectionOffsetYRatio || 0) * o.height;
+
+        o.settings = cloneSettings(copiedOverlay.settings);
+
+        o.processedCache = null;
+        o.cacheKey = null;
+
+        o.redraw();
+        applied++;
+      });
+
+      updateControlPanel();
+      if(skipped > 0) showToast(`✓ Overlay pasted to ${applied} images • 🔒 Skipped ${skipped} locked`);
+      else showToast(`✓ Overlay pasted to all ${applied} images!`);
+    });
+
+    function debounce(func, wait){
+      let timeout;
+      return function(...args){
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func(...args), wait);
+      };
+    }
+
+    zoom100.addEventListener('click', () => setZoom(1));
+    zoom200.addEventListener('click', () => setZoom(2));
+    zoom400.addEventListener('click', () => setZoom(4));
+
+    function setZoom(zoom){
+      currentZoom = Math.max(1, Math.min(4, zoom));
+      panX = 0; panY = 0;
+      zoomLevel.textContent = `${Math.round(currentZoom * 100)}%`;
+      [zoom100, zoom200, zoom400].forEach(btn => btn.classList.remove('active'));
+      if(currentZoom === 1) zoom100.classList.add('active');
+      else if(currentZoom === 2) zoom200.classList.add('active');
+      else if(currentZoom === 4) zoom400.classList.add('active');
+      if(selectedIndex !== null) overlays[selectedIndex].updateZoom();
+    }
+
+    reflectionModeBtn.addEventListener('click', () => {
+      isReflectionMode = true;
+      reflectionModeBtn.classList.add('active');
+      imageModeBtn.classList.remove('active');
+      reflectionControls.classList.add('active');
+      imageControls.classList.remove('active');
+      if(selectedIndex !== null){
+        overlays[selectedIndex].container.classList.add('reflection-mode');
+        overlays[selectedIndex].redraw();
+      }
+      updateReflectionEditTarget();
+      if(selectedIndex !== null) syncSlidersToSelectionIfNeeded(overlays[selectedIndex]);
+    });
+
+    imageModeBtn.addEventListener('click', () => {
+      isReflectionMode = false;
+      imageModeBtn.classList.add('active');
+      reflectionModeBtn.classList.remove('active');
+      imageControls.classList.add('active');
+      reflectionControls.classList.remove('active');
+      if(selectedIndex !== null){
+        overlays[selectedIndex].container.classList.remove('reflection-mode');
+        overlays[selectedIndex].redraw();
+      }
+      updateReflectionEditTarget();
+      if(selectedIndex !== null) syncSlidersToSelectionIfNeeded(overlays[selectedIndex]);
+    });
+
+    const debouncedRedraw = debounce(() => {
+      if(selectedIndex !== null) overlays[selectedIndex].redraw();
+    }, 16);
+
+    function applyScaleToSelected(scaleValue, pushHist){
+      if(selectedIndex === null) return;
+      const overlay = overlays[selectedIndex];
+      const v = Math.max(10, Math.min(200, parseInt(scaleValue, 10) || 100));
+      if(pushHist) pushHistory(overlay);
+      const scale = v / 100;
+      overlay.width = overlay.originalWidth * scale;
+      overlay.height = overlay.originalHeight * scale;
+      overlay.redraw();
+    }
+
+    function setControlPanelEnabled(enabled){
+      const panel = document.getElementById('controlPanel');
+      const inputs = panel.querySelectorAll('input, button, select, textarea');
+      inputs.forEach(el => {
+        if(el === downloadBtn) return;
+        if(el === addMoreBtn) return;
+        if(el === zoom100 || el === zoom200 || el === zoom400) return;
+        if(el === reflectionModeBtn || el === imageModeBtn) return;
+        if(el === deleteAllBtn) return;
+        el.disabled = !enabled;
+      });
+      if(selectedIndex !== null){
+        if(!enabled){
+          editingTitle.textContent = `Editing: ${overlays[selectedIndex].originalFilename} (LOCKED)`;
+        } else {
+          editingTitle.textContent = `Editing: ${overlays[selectedIndex].originalFilename}`;
+        }
+      }
+    }
+
+    function applySelectionSliderToSelectedBoxes(overlay){
+      if(!overlay) return false;
+      if(!isEditingSelection(overlay)) return false;
+
+      overlay.reflectionSelections = overlay.reflectionSelections || [];
+      overlay.selectedSelectionIndices = overlay.selectedSelectionIndices || [];
+
+      const ht = clampNumber(reflectionHeight.value, 0.1, 1);
+      const op = clampNumber(reflectionOpacity.value, 0, 1);
+      const bl = Math.round(clampNumber(reflectionBlur.value, 0, 10));
+      const fs = clampNumber(fadeScale.value, 0, 1);
+      const fd = (fadeDirection.value || 'down') === 'up' ? 'up' : 'down';
+
+      overlay.selectedSelectionIndices.forEach(idx => {
+        const s = overlay.reflectionSelections[idx];
+        if(!s) return;
+        s.heightFactor = ht;
+        s.opacity = op;
+        s.blur = bl;
+        s.fadeScale = fs;
+        s.fadeDirection = fd;
+        s._variantCacheKey = null;
+        s._variantCanvas = null;
+      });
+
+      overlay.redraw();
+      updateReflectionEditTarget();
+      return true;
+    }
+
+    function syncSlidersToSelectionIfNeeded(overlay){
+      if(!overlay) return;
+
+      updateReflectionEditTarget();
+
+      if(isEditingSelection(overlay)){
+        const idx = overlay.selectedSelectionIndices[0];
+        overlay.reflectionSelections = overlay.reflectionSelections || [];
+        const s = overlay.reflectionSelections[idx];
+        if(s){
+          const ht = (s.heightFactor == null) ? (overlay.settings.reflectionHeight == null ? 0.3 : overlay.settings.reflectionHeight) : s.heightFactor;
+          const op = (s.opacity == null) ? (overlay.settings.reflectionOpacity == null ? 0.3 : overlay.settings.reflectionOpacity) : s.opacity;
+          const bl = (s.blur == null) ? (overlay.settings.reflectionBlur == null ? 4 : overlay.settings.reflectionBlur) : s.blur;
+          const fs = (s.fadeScale == null) ? (overlay.settings.fadeScale == null ? 0.5 : overlay.settings.fadeScale) : s.fadeScale;
+          const fd = (s.fadeDirection == null) ? (overlay.settings.fadeDirection || 'down') : s.fadeDirection;
+
+          reflectionHeight.value = ht;
+          reflectionHeightValue.value = ht;
+
+          reflectionOpacity.value = op;
+          reflectionOpacityValue.value = op;
+
+          reflectionBlur.value = bl;
+          reflectionBlurValue.value = bl;
+
+          fadeScale.value = fs;
+          fadeScaleValue.value = fs;
+
+          fadeDirection.value = fd;
+
+          document.getElementById('reflectionHeightValue').value = ht;
+          document.getElementById('reflectionOpacityValue').value = op;
+          document.getElementById('reflectionBlurValue').value = bl;
+          document.getElementById('fadeScaleValue').value = fs;
+        }
+      } else {
+        if(overlay.settings){
+          reflectionHeight.value = overlay.settings.reflectionHeight == null ? 0.3 : overlay.settings.reflectionHeight;
+          reflectionHeightValue.value = reflectionHeight.value;
+
+          reflectionOpacity.value = overlay.settings.reflectionOpacity == null ? 0.3 : overlay.settings.reflectionOpacity;
+          reflectionOpacityValue.value = reflectionOpacity.value;
+
+          reflectionBlur.value = overlay.settings.reflectionBlur == null ? 4 : overlay.settings.reflectionBlur;
+          reflectionBlurValue.value = reflectionBlur.value;
+
+          fadeScale.value = overlay.settings.fadeScale == null ? 0.5 : overlay.settings.fadeScale;
+          fadeScaleValue.value = fadeScale.value;
+
+          fadeDirection.value = overlay.settings.fadeDirection || 'down';
+
+          document.getElementById('reflectionHeightValue').value = reflectionHeight.value;
+          document.getElementById('reflectionOpacityValue').value = reflectionOpacity.value;
+          document.getElementById('reflectionBlurValue').value = reflectionBlur.value;
+          document.getElementById('fadeScaleValue').value = fadeScale.value;
+        }
+      }
+    }
+
+    function setupSliderEvents(){
+      const sliders = [
+        {elem: whiteThreshold, display: 'whiteThresholdValue', mode: 'int'},
+        {elem: tolerance, display: 'toleranceValue', mode: 'int'},
+        {elem: edgeSmoothing, display: 'edgeSmoothingValue', mode: 'int'},
+        {elem: erodeEdge, display: 'erodeEdgeValue', mode: 'int'},
+        {elem: featherEdge, display: 'featherEdgeValue', mode: 'int'},
+        {elem: alphaCutoff, display: 'alphaCutoffValue', mode: 'int'},
+        {elem: despeckle, display: 'despeckleValue', mode: 'int'},
+        {elem: splitCut, display: 'splitCutValue', mode: 'int'},
+        {elem: splitOffsetY, display: 'splitOffsetYValue', mode: 'int'},
+        {elem: reflectionHeight, display: 'reflectionHeightValue', mode: 'float'},
+        {elem: reflectionOpacity, display: 'reflectionOpacityValue', mode: 'float'},
+        {elem: reflectionBlur, display: 'reflectionBlurValue', mode: 'float'},
+        {elem: fadeScale, display: 'fadeScaleValue', mode: 'float'}
+      ];
+
+      sliders.forEach(({elem, display, mode}) => {
+        const displayElem = document.getElementById(display);
+
+        if(displayElem && displayElem.tagName === 'INPUT' && displayElem.type === 'number'){
+          displayElem.min = elem.min;
+          displayElem.max = elem.max;
+          if(elem.step) displayElem.step = elem.step;
+          displayElem.value = elem.value;
+
+          elem.addEventListener('input', (e) => {
+            if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+
+            displayElem.value = e.target.value;
+
+            if(selectedIndex !== null && (elem === reflectionHeight || elem === reflectionOpacity || elem === reflectionBlur || elem === fadeScale)){
+              const o = overlays[selectedIndex];
+              if(isEditingSelection(o)){
+                applySelectionSliderToSelectedBoxes(o);
+                return;
+              }
+            }
+
+            debouncedRedraw();
+          });
+
+          elem.addEventListener('change', () => {
+            if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+            if(selectedIndex !== null) pushHistory(overlays[selectedIndex]);
+            if(selectedIndex !== null && (elem === reflectionHeight || elem === reflectionOpacity || elem === reflectionBlur || elem === fadeScale)){
+              const o = overlays[selectedIndex];
+              if(isEditingSelection(o)){
+                applySelectionSliderToSelectedBoxes(o);
+              }
+            }
+          });
+
+          displayElem.addEventListener('input', (e) => {
+            if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+            const min = parseFloat(elem.min);
+            const max = parseFloat(elem.max);
+            const v = (mode === 'float') ? clampNumber(e.target.value, min, max) : Math.round(clampNumber(e.target.value, min, max));
+            e.target.value = v;
+            elem.value = v;
+
+            if(selectedIndex !== null && (elem === reflectionHeight || elem === reflectionOpacity || elem === reflectionBlur || elem === fadeScale)){
+              const o = overlays[selectedIndex];
+              if(isEditingSelection(o)){
+                applySelectionSliderToSelectedBoxes(o);
+                return;
+              }
+            }
+
+            debouncedRedraw();
+          });
+
+          displayElem.addEventListener('change', (e) => {
+            if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+            const min = parseFloat(elem.min);
+            const max = parseFloat(elem.max);
+            const v = (mode === 'float') ? clampNumber(e.target.value, min, max) : Math.round(clampNumber(e.target.value, min, max));
+            e.target.value = v;
+            elem.value = v;
+            if(selectedIndex !== null) pushHistory(overlays[selectedIndex]);
+
+            if(selectedIndex !== null && (elem === reflectionHeight || elem === reflectionOpacity || elem === reflectionBlur || elem === fadeScale)){
+              const o = overlays[selectedIndex];
+              if(isEditingSelection(o)){
+                applySelectionSliderToSelectedBoxes(o);
+                return;
+              }
+            }
+
+            debouncedRedraw();
+          });
+
+          displayElem.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter'){
+              e.preventDefault();
+              displayElem.blur();
+            }
+          });
+        } else {
+          elem.addEventListener('input', (e) => {
+            if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+            if(displayElem) displayElem.textContent = e.target.value;
+            debouncedRedraw();
+          });
+          elem.addEventListener('change', () => {
+            if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+            if(selectedIndex !== null) pushHistory(overlays[selectedIndex]);
+          });
+        }
+      });
+
+      splitEnable.addEventListener('change', () => {
+        if(selectedIndex !== null){
+          if(isOverlayLocked(overlays[selectedIndex])){ showToast('🔒 Locked'); splitEnable.checked = !!overlays[selectedIndex].settings.splitEnable; return; }
+          pushHistory(overlays[selectedIndex]);
+          overlays[selectedIndex].redraw();
+        }
+      });
+
+      reflectionEnable.addEventListener('change', () => {
+        if(selectedIndex !== null){
+          if(isOverlayLocked(overlays[selectedIndex])){ showToast('🔒 Locked'); reflectionEnable.checked = !!overlays[selectedIndex].settings.reflectionEnable; return; }
+          pushHistory(overlays[selectedIndex]);
+          overlays[selectedIndex].redraw();
+        }
+      });
+
+      fadeDirection.addEventListener('change', () => {
+        if(selectedIndex !== null){
+          const o = overlays[selectedIndex];
+          if(isOverlayLocked(o)){ showToast('🔒 Locked'); fadeDirection.value = o.settings.fadeDirection || 'down'; return; }
+          pushHistory(o);
+
+          if(isEditingSelection(o)){
+            applySelectionSliderToSelectedBoxes(o);
+            return;
+          }
+
+          o.redraw();
+        }
+      });
+
+      reflectionSelectEnable.addEventListener('change', () => {
+        if(selectedIndex !== null){
+          const o = overlays[selectedIndex];
+          if(isOverlayLocked(o)){ showToast('🔒 Locked'); reflectionSelectEnable.checked = !!o.settings.reflectionSelectEnable; return; }
+          pushHistory(o);
+          o.settings.reflectionSelectEnable = reflectionSelectEnable.checked;
+          if(!o.settings.reflectionSelectEnable){
+            o.selectedSelectionIndices = [];
+          }
+          syncSlidersToSelectionIfNeeded(o);
+          o.redraw();
+        }
+      });
+
+      deleteSelectedSelectionsBtn.addEventListener('click', () => {
+        if(selectedIndex === null){ showToast('⚠ Select an image first!'); return; }
+        const overlay = overlays[selectedIndex];
+        if(isOverlayLocked(overlay)){ showToast('🔒 Locked'); return; }
+        overlay.reflectionSelections = overlay.reflectionSelections || [];
+        overlay.selectedSelectionIndices = overlay.selectedSelectionIndices || [];
+        if(overlay.selectedSelectionIndices.length === 0){
+          showToast('⚠ No selection selected');
+          return;
+        }
+        pushHistory(overlay);
+        const toDelete = new Set(overlay.selectedSelectionIndices);
+        overlay.reflectionSelections = overlay.reflectionSelections.filter((_, idx) => !toDelete.has(idx));
+        overlay.selectedSelectionIndices = [];
+        syncSlidersToSelectionIfNeeded(overlay);
+        overlay.redraw();
+        showToast('🗑️ Deleted selected');
+      });
+
+      clearReflectionSelectionsBtn.addEventListener('click', () => {
+        if(selectedIndex === null){ showToast('⚠ Select an image first!'); return; }
+        const overlay = overlays[selectedIndex];
+        if(isOverlayLocked(overlay)){ showToast('🔒 Locked'); return; }
+        pushHistory(overlay);
+        overlay.reflectionSelections = [];
+        overlay.selectedSelectionIndices = [];
+        syncSlidersToSelectionIfNeeded(overlay);
+        overlay.redraw();
+        showToast('🧽 Cleared all selections');
+      });
+
+      imageScale.addEventListener('input', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+        const scaleValue = e.target.value;
+        imageScaleValue.value = scaleValue;
+        if(selectedIndex !== null){
+          applyScaleToSelected(scaleValue, false);
+          debouncedRedraw();
+        }
+      });
+
+      imageScale.addEventListener('change', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])){ showToast('🔒 Locked'); imageScale.value = imageScaleValue.value; return; }
+        imageScaleValue.value = e.target.value;
+        if(selectedIndex !== null) pushHistory(overlays[selectedIndex]);
+      });
+
+      imageScaleValue.addEventListener('input', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+        const v = Math.max(10, Math.min(200, parseInt(e.target.value, 10) || 100));
+        imageScale.value = v;
+        if(selectedIndex !== null){
+          applyScaleToSelected(v, false);
+          debouncedRedraw();
+        }
+      });
+
+      imageScaleValue.addEventListener('change', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])){ showToast('🔒 Locked'); return; }
+        const v = Math.max(10, Math.min(200, parseInt(e.target.value, 10) || 100));
+        imageScaleValue.value = v;
+        imageScale.value = v;
+        if(selectedIndex !== null){
+          applyScaleToSelected(v, true);
+          debouncedRedraw();
+        }
+      });
+
+      imageScaleValue.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          imageScaleValue.blur();
+        }
+      });
+
+      imageRotation.addEventListener('input', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+        const val = parseInt(e.target.value, 10);
+        imageRotationValue.value = val;
+        if(selectedIndex !== null){
+          const overlay = overlays[selectedIndex];
+          overlay.rotation = val;
+          debouncedRedraw();
+        }
+      });
+
+      imageRotation.addEventListener('change', () => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])){ showToast('🔒 Locked'); return; }
+        if(selectedIndex !== null) pushHistory(overlays[selectedIndex]);
+      });
+
+      imageRotationValue.addEventListener('input', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])) return;
+        const v = Math.round(clampNumber(e.target.value, -90, 90));
+        e.target.value = v;
+        imageRotation.value = v;
+        if(selectedIndex !== null){
+          const overlay = overlays[selectedIndex];
+          overlay.rotation = v;
+          debouncedRedraw();
+        }
+      });
+
+      imageRotationValue.addEventListener('change', (e) => {
+        if(selectedIndex !== null && isOverlayLocked(overlays[selectedIndex])){ showToast('🔒 Locked'); return; }
+        const v = Math.round(clampNumber(e.target.value, -90, 90));
+        e.target.value = v;
+        imageRotation.value = v;
+        if(selectedIndex !== null){
+          const overlay = overlays[selectedIndex];
+          overlay.rotation = v;
+          pushHistory(overlay);
+          debouncedRedraw();
+        }
+      });
+
+      imageRotationValue.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          imageRotationValue.blur();
+        }
+      });
+    }
+    setupSliderEvents();
+
+    function updateControlPanel(){
+      if(selectedIndex === null){
+        editingTitle.textContent = 'Select an image to edit';
+        updateReflectionEditTarget();
+        return;
+      }
+
+      const overlay = overlays[selectedIndex];
+      if(isOverlayLocked(overlay)) editingTitle.textContent = `Editing: ${overlay.originalFilename} (LOCKED)`;
+      else editingTitle.textContent = `Editing: ${overlay.originalFilename}`;
+
+      if(overlay.settings){
+        whiteThreshold.value = overlay.settings.whiteThreshold;
+        tolerance.value = overlay.settings.tolerance;
+        edgeSmoothing.value = overlay.settings.edgeSmoothing;
+        erodeEdge.value = overlay.settings.erodeEdge;
+        featherEdge.value = overlay.settings.featherEdge;
+        alphaCutoff.value = overlay.settings.alphaCutoff;
+        despeckle.value = overlay.settings.despeckle;
+
+        splitEnable.checked = !!overlay.settings.splitEnable;
+        splitCut.value = overlay.settings.splitCut == null ? 50 : overlay.settings.splitCut;
+        splitOffsetY.value = overlay.settings.splitOffsetY == null ? 0 : overlay.settings.splitOffsetY;
+
+        reflectionEnable.checked = overlay.settings.reflectionEnable !== false;
+        reflectionSelectEnable.checked = !!overlay.settings.reflectionSelectEnable;
+
+        const currentScale = Math.round((overlay.width / overlay.originalWidth) * 100);
+        imageScale.value = currentScale;
+        imageScaleValue.value = currentScale;
+
+        imageRotation.value = overlay.rotation || 0;
+        imageRotationValue.value = overlay.rotation || 0;
+
+        document.getElementById('whiteThresholdValue').value = overlay.settings.whiteThreshold;
+        document.getElementById('toleranceValue').value = overlay.settings.tolerance;
+        document.getElementById('edgeSmoothingValue').value = overlay.settings.edgeSmoothing;
+        document.getElementById('erodeEdgeValue').value = overlay.settings.erodeEdge;
+        document.getElementById('featherEdgeValue').value = overlay.settings.featherEdge;
+        document.getElementById('alphaCutoffValue').value = overlay.settings.alphaCutoff;
+        document.getElementById('despeckleValue').value = overlay.settings.despeckle;
+
+        document.getElementById('splitCutValue').value = splitCut.value;
+        document.getElementById('splitOffsetYValue').value = splitOffsetY.value;
+
+        syncSlidersToSelectionIfNeeded(overlay);
+      }
+
+      setControlPanelEnabled(!isOverlayLocked(overlay));
+      updateReflectionEditTarget();
+    }
+
+    templateInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = function(event){
+        templateImage = new Image();
+        templateImage.onload = function(){
+          overlays = [];
+          previewArea.innerHTML = '';
+          selectedIndex = null;
+          updateControlPanel();
+        };
+        templateImage.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    overlayInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      if(!templateImage){
+        alert("Please upload a template image first.");
+        return;
+      }
+      uploadSection.style.display = 'none';
+      controlPanel.style.display = 'block';
+      document.body.classList.add('has-sticky-controls');
+
+      previewArea.innerHTML = '';
+      overlays = [];
+      selectedIndex = null;
+      updateControlPanel();
+      await addOverlayImages(files);
+    });
+
+    async function addOverlayImages(files){
+      await Promise.all(files.map((file) => {
+        return new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = function(event){
+            const overlayImg = new Image();
+            overlayImg.onload = function(){
+              const container = document.createElement('div');
+              container.className = 'canvas-container';
+
+              const lockBadge = document.createElement('div');
+              lockBadge.className = 'lock-badge';
+              const lockCb = document.createElement('input');
+              lockCb.type = 'checkbox';
+              const lockLabel = document.createElement('span');
+              lockLabel.textContent = 'LOCK';
+              lockBadge.appendChild(lockCb);
+              lockBadge.appendChild(lockLabel);
+              container.appendChild(lockBadge);
+
+              const replaceBtn = document.createElement('button');
+              replaceBtn.className = 'replace-btn';
+              replaceBtn.textContent = '🔄 Replace';
+              replaceBtn.onclick = (e) => {
+                e.stopPropagation();
+                const overlayData = overlays.find(o => o.container === container);
+                if(overlayData && isOverlayLocked(overlayData)){
+                  showToast('🔒 Locked');
+                  return;
+                }
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = (ev) => {
+                  const newFile = ev.target.files[0];
+                  if(newFile){
+                    replaceOverlayImage(overlays.indexOf(overlayData), newFile);
+                  }
+                };
+                input.click();
+              };
+              container.appendChild(replaceBtn);
+
+              const deleteBtn = document.createElement('button');
+              deleteBtn.className = 'delete-btn';
+              deleteBtn.textContent = '🗑️ Delete';
+              deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                const overlayData = overlays.find(o => o.container === container);
+                if(overlayData && isOverlayLocked(overlayData)){
+                  showToast('🔒 Locked');
+                  return;
+                }
+                const idx = overlays.indexOf(overlayData);
+                if(idx < 0) return;
+                deleteOverlayAtIndex(idx);
+                showToast('🗑️ Deleted');
+              };
+              container.appendChild(deleteBtn);
+
+              const canvas = document.createElement('canvas');
+              canvas.width = templateImage.width;
+              canvas.height = templateImage.height;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+              const overlayWidth = Math.min(templateImage.width * 0.6, overlayImg.width);
+              const overlayHeight = (overlayWidth / overlayImg.width) * overlayImg.height;
+
+              const overlayData = {
+                image: overlayImg,
+                canvas, container, ctx,
+                x: Math.max(0, (templateImage.width - overlayWidth) / 2),
+                y: Math.max(0, (templateImage.height - overlayHeight) / 2),
+                width: overlayWidth,
+                height: overlayHeight,
+                originalWidth: overlayWidth,
+                originalHeight: overlayHeight,
+                flipped: false,
+                rotation: 0,
+                originalFilename: file.name,
+                filename: sanitizeFilename(file.name),
+                locked: false,
+                reflectionOffsetY: 0,
+                reflectionSelections: [],
+                selectedSelectionIndices: [],
+
+                settings: {
+                  whiteThreshold: 245,
+                  tolerance: 15,
+                  edgeSmoothing: 4,
+                  erodeEdge: 1,
+                  featherEdge: 4,
+                  alphaCutoff: 70,
+                  despeckle: 2,
+
+                  splitEnable: false,
+                  splitCut: 50,
+                  splitOffsetY: 0,
+
+                  reflectionEnable: true,
+                  reflectionHeight: 0.3,
+                  reflectionOpacity: 0.3,
+                  reflectionBlur: 4,
+                  fadeScale: 0.5,
+                  fadeDirection: 'down',
+
+                  reflectionSelectEnable: false
+                }
+              };
+
+              lockCb.addEventListener('click', (e) => { e.stopPropagation(); });
+              lockCb.addEventListener('change', (e) => {
+                overlayData.locked = !!e.target.checked;
+                if(overlayData.locked){
+                  overlayData.container.classList.add('locked');
+                  if(selectedIndex === overlays.indexOf(overlayData)) updateControlPanel();
+                  showToast('🔒 Locked');
+                } else {
+                  overlayData.container.classList.remove('locked');
+                  if(selectedIndex === overlays.indexOf(overlayData)) updateControlPanel();
+                  showToast('🔓 Unlocked');
+                }
+              });
+
+              overlayData.updateZoom = function(){
+                if(selectedIndex === overlays.indexOf(overlayData)){
+                  if(currentZoom > 1){
+                    canvas.classList.add('zoomed');
+                    canvas.style.transform = `scale(${currentZoom}) translate(${panX}px, ${panY}px)`;
+                  } else {
+                    canvas.classList.remove('zoomed');
+                    canvas.style.transform = '';
+                  }
+                }
+              };
+
+              function boxBlurAlpha(alpha, w, h, radius){
+                if(radius <= 0) return alpha;
+                const out = new Uint8ClampedArray(alpha.length);
+                const r = radius|0;
+
+                const tmp = new Uint8ClampedArray(alpha.length);
+                for(let yy=0; yy<h; yy++){
+                  let sum = 0;
+                  const row = yy*w;
+                  for(let xx=-r; xx<=r; xx++){
+                    const x2 = Math.max(0, Math.min(w-1, xx));
+                    sum += alpha[row + x2];
+                  }
+                  for(let xx=0; xx<w; xx++){
+                    tmp[row + xx] = sum / (2*r + 1);
+                    const x1 = xx - r;
+                    const x3 = xx + r + 1;
+                    sum -= alpha[row + Math.max(0, x1)];
+                    sum += alpha[row + Math.min(w-1, x3)];
+                  }
+                }
+
+                for(let xx=0; xx<w; xx++){
+                  let sum = 0;
+                  for(let yy=-r; yy<=r; yy++){
+                    const y2 = Math.max(0, Math.min(h-1, yy));
+                    sum += tmp[y2*w + xx];
+                  }
+                  for(let yy=0; yy<h; yy++){
+                    out[yy*w + xx] = sum / (2*r + 1);
+                    const y1 = yy - r;
+                    const y3 = yy + r + 1;
+                    sum -= tmp[Math.max(0, y1)*w + xx];
+                    sum += tmp[Math.min(h-1, y3)*w + xx];
+                  }
+                }
+                return out;
+              }
+
+              function applyAlphaFromArray(data, alphaArr){
+                for(let i=0;i<alphaArr.length;i++){
+                  data[i*4 + 3] = alphaArr[i];
+                }
+              }
+
+              function buildProcessedCache(img, settings){
+                const processingKey = `${overlayData.image.src}_${settings.whiteThreshold}_${settings.tolerance}_${settings.edgeSmoothing}_${settings.erodeEdge}_${settings.featherEdge}_${settings.alphaCutoff}_${settings.despeckle}_${overlayData.flipped}`;
+                if(overlayData.processedCache && overlayData.cacheKey === processingKey) return;
+
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = img.width;
+                tempCanvas.height = img.height;
+                const tempCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
+                tempCtx.drawImage(img, 0, 0);
+
+                const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+                const data = imageData.data;
+                const imgWidth = tempCanvas.width;
+                const imgHeight = tempCanvas.height;
+
+                const threshold = settings.whiteThreshold;
+                const toleranceVal = settings.tolerance;
+                const smoothingVal = settings.edgeSmoothing;
+                const erodeVal = settings.erodeEdge;
+                const featherVal = settings.featherEdge;
+                const alphaCutoffVal = settings.alphaCutoff;
+                const despeckleVal = settings.despeckle;
+
+                const isWhitePixel = new Uint8Array(imgWidth * imgHeight);
+                for(let yy=0; yy<imgHeight; yy++){
+                  for(let xx=0; xx<imgWidth; xx++){
+                    const idx = (yy*imgWidth + xx)*4;
+                    const r = data[idx], g = data[idx+1], b = data[idx+2], a = data[idx+3];
+                    if(a === 0) continue;
+                    const luminance = (r+g+b)/3;
+                    const variance = Math.max(Math.abs(r-g), Math.abs(g-b), Math.abs(r-b));
+                    const isWhite = r>=threshold && g>=threshold && b>=threshold;
+                    if(isWhite || (variance < toleranceVal && luminance >= threshold - toleranceVal)){
+                      isWhitePixel[yy*imgWidth + xx] = 1;
+                    }
+                  }
+                }
+
+                const isBackground = new Uint8Array(imgWidth * imgHeight);
+                const qx = new Int32Array(imgWidth * imgHeight);
+                const qy = new Int32Array(imgWidth * imgHeight);
+                let qh = 0, qt = 0;
+
+                function push(xx, yy){
+                  qx[qt] = xx; qy[qt] = yy; qt++;
+                }
+
+                for(let xx=0; xx<imgWidth; xx++){
+                  if(isWhitePixel[xx]){
+                    isBackground[xx] = 1; push(xx, 0);
+                  }
+                  const bIdx = (imgHeight-1)*imgWidth + xx;
+                  if(isWhitePixel[bIdx]){
+                    isBackground[bIdx] = 1; push(xx, imgHeight-1);
+                  }
+                }
+                for(let yy=0; yy<imgHeight; yy++){
+                  const lIdx = yy*imgWidth;
+                  if(isWhitePixel[lIdx]){
+                    isBackground[lIdx] = 1; push(0, yy);
+                  }
+                  const rIdx = yy*imgWidth + (imgWidth-1);
+                  if(isWhitePixel[rIdx]){
+                    isBackground[rIdx] = 1; push(imgWidth-1, yy);
+                  }
+                }
+
+                while(qh < qt){
+                  const cx = qx[qh], cy = qy[qh]; qh++;
+                  const nx1 = cx-1, nx2 = cx+1, ny1 = cy-1, ny2 = cy+1;
+                  if(nx1 >= 0){
+                    const ni = cy*imgWidth + nx1;
+                    if(isWhitePixel[ni] && !isBackground[ni]){ isBackground[ni]=1; push(nx1, cy); }
+                  }
+                  if(nx2 < imgWidth){
+                    const ni = cy*imgWidth + nx2;
+                    if(isWhitePixel[ni] && !isBackground[ni]){ isBackground[ni]=1; push(nx2, cy); }
+                  }
+                  if(ny1 >= 0){
+                    const ni = ny1*imgWidth + cx;
+                    if(isWhitePixel[ni] && !isBackground[ni]){ isBackground[ni]=1; push(cx, ny1); }
+                  }
+                  if(ny2 < imgHeight){
+                    const ni = ny2*imgWidth + cx;
+                    if(isWhitePixel[ni] && !isBackground[ni]){ isBackground[ni]=1; push(cx, ny2); }
+                  }
+                }
+
+                for(let i=0;i<imgWidth*imgHeight;i++){
+                  if(isBackground[i]) data[i*4 + 3] = 0;
+                }
+
+                if(erodeVal > 0){
+                  const alphaCopy = new Uint8ClampedArray(imgWidth * imgHeight);
+                  for(let i=0;i<imgWidth*imgHeight;i++) alphaCopy[i] = data[i*4+3];
+
+                  for(let yy=0;yy<imgHeight;yy++){
+                    for(let xx=0;xx<imgWidth;xx++){
+                      const p = yy*imgWidth + xx;
+                      if(alphaCopy[p] === 0) continue;
+                      let nearTransparent = false;
+                      for(let dy=-erodeVal; dy<=erodeVal && !nearTransparent; dy++){
+                        for(let dx=-erodeVal; dx<=erodeVal && !nearTransparent; dx++){
+                          const nx = xx+dx, ny = yy+dy;
+                          if(nx>=0 && nx<imgWidth && ny>=0 && ny<imgHeight){
+                            if(alphaCopy[ny*imgWidth + nx] === 0) nearTransparent = true;
+                          }
+                        }
+                      }
+                      if(nearTransparent) data[p*4 + 3] = 0;
+                    }
+                  }
+                }
+
+                if(despeckleVal > 0){
+                  const minNeighbors = Math.min(8, despeckleVal * 2);
+                  const alphaCopy = new Uint8ClampedArray(imgWidth * imgHeight);
+                  for(let i=0;i<imgWidth*imgHeight;i++) alphaCopy[i] = data[i*4+3];
+
+                  for(let yy=1;yy<imgHeight-1;yy++){
+                    for(let xx=1;xx<imgWidth-1;xx++){
+                      const p = yy*imgWidth + xx;
+                      if(alphaCopy[p] === 0) continue;
+                      let count = 0;
+                      for(let dy=-1;dy<=1;dy++){
+                        for(let dx=-1;dx<=1;dx++){
+                          if(dx===0 && dy===0) continue;
+                          if(alphaCopy[(yy+dy)*imgWidth + (xx+dx)] > 0) count++;
+                        }
+                      }
+                      if(count < minNeighbors) data[p*4 + 3] = 0;
+                    }
+                  }
+                }
+
+                let alphaArr = new Uint8ClampedArray(imgWidth * imgHeight);
+                for(let i=0;i<imgWidth*imgHeight;i++) alphaArr[i] = data[i*4+3];
+
+                if(smoothingVal > 0){
+                  alphaArr = boxBlurAlpha(alphaArr, imgWidth, imgHeight, smoothingVal);
+                }
+                if(featherVal > 0){
+                  const featherRadius = Math.max(1, Math.round(featherVal / 2));
+                  alphaArr = boxBlurAlpha(alphaArr, imgWidth, imgHeight, featherRadius);
+                }
+                if(alphaCutoffVal > 0){
+                  const cut = Math.min(255, Math.round(alphaCutoffVal * 1.25));
+                  for(let i=0;i<alphaArr.length;i++){
+                    const a = alphaArr[i];
+                    alphaArr[i] = (a < cut) ? 0 : a;
+                  }
+                }
+                applyAlphaFromArray(data, alphaArr);
+
+                tempCtx.putImageData(imageData, 0, 0);
+
+                if(overlayData.flipped){
+                  const flippedCanvas = document.createElement('canvas');
+                  flippedCanvas.width = tempCanvas.width;
+                  flippedCanvas.height = tempCanvas.height;
+                  const flippedCtx = flippedCanvas.getContext('2d');
+                  flippedCtx.translate(flippedCanvas.width, 0);
+                  flippedCtx.scale(-1, 1);
+                  flippedCtx.drawImage(tempCanvas, 0, 0);
+                  tempCtx.clearRect(0, 0, tempCanvas.width, tempCanvas.height);
+                  tempCtx.drawImage(flippedCanvas, 0, 0);
+                }
+
+                overlayData.processedCache = tempCanvas;
+                overlayData.cacheKey = processingKey;
+              }
+
+              function buildReflectionCanvas(cachedCanvas, width, height, settings){
+                const enabled = settings.reflectionEnable !== false;
+                if(!enabled) return null;
+
+                const heightFactor = clampNumber(settings.reflectionHeight == null ? 0.3 : settings.reflectionHeight, 0.1, 1);
+                const opacityFactor = clampNumber(settings.reflectionOpacity == null ? 0.3 : settings.reflectionOpacity, 0, 1);
+                const blurAmount = clampNumber(settings.reflectionBlur == null ? 4 : settings.reflectionBlur, 0, 10);
+                const fadeScaleVal = clampNumber(settings.fadeScale == null ? 0.5 : settings.fadeScale, 0, 1);
+                const fadeDir = (settings.fadeDirection || 'down') === 'up' ? 'up' : 'down';
+
+                const W = Math.max(1, Math.round(width));
+                const H = Math.max(1, Math.round(height));
+                const reflectionH = Math.max(1, Math.round(H * heightFactor));
+
+                const scaled = document.createElement('canvas');
+                scaled.width = W;
+                scaled.height = H;
+                const sctx = scaled.getContext('2d', { willReadFrequently: true });
+                sctx.clearRect(0, 0, W, H);
+                sctx.drawImage(cachedCanvas, 0, 0, W, H);
+
+                const flip = document.createElement('canvas');
+                flip.width = W;
+                flip.height = reflectionH;
+                const fctx = flip.getContext('2d', { willReadFrequently: true });
+                fctx.clearRect(0, 0, W, reflectionH);
+                fctx.save();
+                fctx.scale(1, -1);
+                fctx.drawImage(scaled, 0, H - reflectionH, W, reflectionH, 0, -reflectionH, W, reflectionH);
+                fctx.restore();
+
+                const blurred = document.createElement('canvas');
+                blurred.width = W;
+                blurred.height = reflectionH;
+                const bctx = blurred.getContext('2d', { willReadFrequently: true });
+                bctx.clearRect(0, 0, W, reflectionH);
+                bctx.globalAlpha = 1;
+                bctx.filter = `blur(${blurAmount}px)`;
+                bctx.drawImage(flip, 0, 0);
+                bctx.filter = 'none';
+
+                const mask = document.createElement('canvas');
+                mask.width = W;
+                mask.height = reflectionH;
+                const mctx = mask.getContext('2d');
+                mctx.clearRect(0, 0, W, reflectionH);
+
+                const strength = Math.max(0.0001, Math.min(1, fadeScaleVal));
+                const gamma = 0.55 + (1 - strength) * 2.15;
+
+                for(let y=0; y<reflectionH; y++){
+                  const p = reflectionH <= 1 ? 1 : (y / (reflectionH - 1));
+                  let a;
+                  if(fadeDir === 'down'){
+                    a = Math.pow(1 - p, gamma);
+                  } else {
+                    a = Math.pow(p, gamma);
+                  }
+                  if(a < 0) a = 0;
+                  if(a > 1) a = 1;
+                  mctx.fillStyle = `rgba(0,0,0,${a})`;
+                  mctx.fillRect(0, y, W, 1);
+                }
+
+                const out = document.createElement('canvas');
+                out.width = W;
+                out.height = reflectionH;
+                const octx = out.getContext('2d', { willReadFrequently: true });
+                octx.clearRect(0, 0, W, reflectionH);
+
+                octx.globalAlpha = opacityFactor;
+                octx.drawImage(blurred, 0, 0);
+                octx.globalAlpha = 1;
+                octx.globalCompositeOperation = 'destination-in';
+                octx.drawImage(mask, 0, 0);
+                octx.globalCompositeOperation = 'source-over';
+
+                const final = document.createElement('canvas');
+                final.width = W;
+                final.height = reflectionH;
+                const fx = final.getContext('2d', { willReadFrequently: true });
+                fx.clearRect(0, 0, W, reflectionH);
+
+                const squash = Math.max(0.72, Math.min(1, 0.92 - (heightFactor * 0.10)));
+                fx.save();
+                fx.translate(0, 0);
+                fx.scale(1, squash);
+                fx.drawImage(out, 0, 0);
+                fx.restore();
+
+                return final;
+              }
+
+              function drawOverlayWithReflection(ctx, img, x, y, width, height, settings){
+                if(selectedIndex === overlays.indexOf(overlayData) && !isOverlayLocked(overlayData)){
+                  settings.whiteThreshold = parseInt(whiteThreshold.value, 10);
+                  settings.tolerance = parseInt(tolerance.value, 10);
+                  settings.edgeSmoothing = parseInt(edgeSmoothing.value, 10);
+                  settings.erodeEdge = parseInt(erodeEdge.value, 10);
+                  settings.featherEdge = parseInt(featherEdge.value, 10);
+                  settings.alphaCutoff = parseInt(alphaCutoff.value, 10);
+                  settings.despeckle = parseInt(despeckle.value, 10);
+
+                  settings.splitEnable = splitEnable.checked;
+                  settings.splitCut = parseInt(splitCut.value, 10);
+                  settings.splitOffsetY = parseInt(splitOffsetY.value, 10);
+
+                  settings.reflectionEnable = reflectionEnable.checked;
+
+                  settings.reflectionSelectEnable = reflectionSelectEnable.checked;
+
+                  if(!isEditingSelection(overlayData)){
+                    settings.reflectionHeight = parseFloat(reflectionHeight.value);
+                    settings.reflectionOpacity = parseFloat(reflectionOpacity.value);
+                    settings.reflectionBlur = parseFloat(reflectionBlur.value);
+                    settings.fadeScale = parseFloat(fadeScale.value);
+                    settings.fadeDirection = fadeDirection.value;
+                  }
+                }
+
+                buildProcessedCache(img, settings);
+                const cachedCanvas = overlayData.processedCache;
+
+                const centerX = x + width / 2;
+                const centerY = y + height / 2;
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(((overlayData.rotation || 0) * Math.PI) / 180);
+
+                const localLeft = -width / 2;
+                const localTop = -height / 2;
+
+                ctx.drawImage(cachedCanvas, localLeft, localTop, width, height);
+
+                overlayData._lastReflectionMeta = null;
+                overlayData._reflectionPad = null;
+
+                if(settings.reflectionEnable !== false){
+                  const reflectionCanvasGlobal = buildReflectionCanvas(cachedCanvas, width, height, settings);
+                  if(reflectionCanvasGlobal){
+                    const offY = overlayData.reflectionOffsetY || 0;
+                    const reflectionTop = localTop + height + offY;
+
+                    const baseW = Math.max(1, Math.round(reflectionCanvasGlobal.width));
+                    const baseH = Math.max(1, Math.round(reflectionCanvasGlobal.height));
+
+                    let padL = 0, padR = 0, padT = 0, padB = 0;
+
+                    overlayData.reflectionSelections = overlayData.reflectionSelections || [];
+                    if(overlayData.reflectionSelections.length > 0){
+                      overlayData.reflectionSelections.forEach(sel => {
+                        const sx = Math.round(sel.x || 0);
+                        const sy = Math.round(sel.y || 0);
+                        const sw = Math.round(sel.w || 0);
+                        const sh = Math.round(sel.h || 0);
+                        const dx = Math.round(sel.dx || 0);
+                        const dy = Math.round(sel.dy || 0);
+                        if(sw <= 0 || sh <= 0) return;
+
+                        const destL = sx + dx;
+                        const destT = sy + dy;
+                        const destR = destL + sw;
+                        const destB = destT + sh;
+
+                        if(destL < 0) padL = Math.max(padL, -destL);
+                        if(destT < 0) padT = Math.max(padT, -destT);
+                        if(destR > baseW) padR = Math.max(padR, destR - baseW);
+                        if(destB > baseH) padB = Math.max(padB, destB - baseH);
+                      });
+                    }
+
+                    const compW = baseW + padL + padR;
+                    const compH = baseH + padT + padB;
+
+                    overlayData._lastReflectionMeta = {
+                      localLeft,
+                      reflectionTop,
+                      reflectionW: compW,
+                      reflectionH: compH
+                    };
+                    overlayData._reflectionPad = { padL, padT, baseW, baseH };
+
+                    const base = document.createElement('canvas');
+                    base.width = compW;
+                    base.height = compH;
+                    const bctx = base.getContext('2d', { willReadFrequently: true });
+                    bctx.clearRect(0, 0, compW, compH);
+
+                    const scaledGlobalToBase = document.createElement('canvas');
+                    scaledGlobalToBase.width = baseW;
+                    scaledGlobalToBase.height = baseH;
+                    const sgctx = scaledGlobalToBase.getContext('2d', { willReadFrequently: true });
+                    sgctx.clearRect(0, 0, baseW, baseH);
+                    sgctx.drawImage(reflectionCanvasGlobal, 0, 0, baseW, baseH);
+
+                    bctx.drawImage(scaledGlobalToBase, padL, padT, baseW, baseH);
+
+                    const comp = document.createElement('canvas');
+                    comp.width = compW;
+                    comp.height = compH;
+                    const cctx = comp.getContext('2d', { willReadFrequently: true });
+                    cctx.clearRect(0, 0, compW, compH);
+                    cctx.drawImage(base, 0, 0);
+
+                    overlayData.reflectionSelections.forEach(sel => {
+                      const sx = Math.round(sel.x || 0);
+                      const sy = Math.round(sel.y || 0);
+                      const sw = Math.round(sel.w || 0);
+                      const sh = Math.round(sel.h || 0);
+                      const dx = Math.round(sel.dx || 0);
+                      const dy = Math.round(sel.dy || 0);
+                      if(sw <= 0 || sh <= 0) return;
+
+                      const ht = (sel.heightFactor == null) ? (settings.reflectionHeight == null ? 0.3 : settings.reflectionHeight) : sel.heightFactor;
+                      const op = (sel.opacity == null) ? (settings.reflectionOpacity == null ? 0.3 : settings.reflectionOpacity) : sel.opacity;
+                      const bl = (sel.blur == null) ? (settings.reflectionBlur == null ? 4 : settings.reflectionBlur) : sel.blur;
+                      const fs = (sel.fadeScale == null) ? (settings.fadeScale == null ? 0.5 : settings.fadeScale) : sel.fadeScale;
+                      const fd = (sel.fadeDirection == null) ? (settings.fadeDirection || 'down') : sel.fadeDirection;
+
+                      const variantKey = `${overlayData.cacheKey}_${ht}_${op}_${bl}_${fs}_${fd}`;
+                      if(!sel._variantCanvas || sel._variantCacheKey !== variantKey){
+                        const variantSettings = cloneSettings(settings);
+                        variantSettings.reflectionHeight = ht;
+                        variantSettings.reflectionOpacity = op;
+                        variantSettings.reflectionBlur = bl;
+                        variantSettings.fadeScale = fs;
+                        variantSettings.fadeDirection = fd;
+
+                        const vCanvas = buildReflectionCanvas(cachedCanvas, width, height, variantSettings);
+                        sel._variantCanvas = vCanvas;
+                        sel._variantCacheKey = variantKey;
+                      }
+
+                      const variantCanvas = sel._variantCanvas || reflectionCanvasGlobal;
+
+                      const scaledVariantToBase = document.createElement('canvas');
+                      scaledVariantToBase.width = baseW;
+                      scaledVariantToBase.height = baseH;
+                      const svctx = scaledVariantToBase.getContext('2d', { willReadFrequently: true });
+                      svctx.clearRect(0, 0, baseW, baseH);
+                      svctx.drawImage(variantCanvas, 0, 0, baseW, baseH);
+
+                      const vBase = document.createElement('canvas');
+                      vBase.width = compW;
+                      vBase.height = compH;
+                      const vbctx = vBase.getContext('2d', { willReadFrequently: true });
+                      vbctx.clearRect(0, 0, compW, compH);
+                      vbctx.drawImage(scaledVariantToBase, padL, padT, baseW, baseH);
+
+                      const srcX = padL + sx;
+                      const srcY = padT + sy;
+
+                      const clipX = Math.max(0, Math.min(compW, srcX));
+                      const clipY = Math.max(0, Math.min(compH, srcY));
+                      const clipW = Math.max(0, Math.min(compW - clipX, sw - (clipX - srcX)));
+                      const clipH = Math.max(0, Math.min(compH - clipY, sh - (clipY - srcY)));
+                      if(clipW <= 0 || clipH <= 0) return;
+
+                      const imgData = vbctx.getImageData(clipX, clipY, clipW, clipH);
+
+                      cctx.clearRect(clipX, clipY, clipW, clipH);
+
+                      const destX = padL + sx + dx + (clipX - srcX);
+                      const destY = padT + sy + dy + (clipY - srcY);
+
+                      cctx.putImageData(imgData, destX, destY);
+                    });
+
+                    ctx.drawImage(comp, localLeft - padL, reflectionTop - padT);
+
+                    if(selectedIndex === overlays.indexOf(overlayData) && isReflectionMode && settings.reflectionSelectEnable && !isOverlayLocked(overlayData)){
+                      ctx.save();
+                      ctx.lineWidth = 2;
+
+                      const selectedSet = new Set((overlayData.selectedSelectionIndices || []).map(n => parseInt(n, 10)).filter(n => !isNaN(n)));
+
+                      overlayData.reflectionSelections.forEach((sel, idx) => {
+                        const sx = Math.round(sel.x || 0);
+                        const sy = Math.round(sel.y || 0);
+                        const sw = Math.round(sel.w || 0);
+                        const sh = Math.round(sel.h || 0);
+                        const dx = Math.round(sel.dx || 0);
+                        const dy = Math.round(sel.dy || 0);
+                        if(sw <= 0 || sh <= 0) return;
+
+                        const isSel = selectedSet.has(idx);
+
+                        ctx.setLineDash(isSel ? [] : [6,4]);
+                        ctx.strokeStyle = isSel ? 'rgba(0, 123, 255, 0.98)' : 'rgba(0, 172, 193, 0.95)';
+                        ctx.strokeRect((localLeft - padL) + (padL + sx + dx), (reflectionTop - padT) + (padT + sy + dy), sw, sh);
+                      });
+
+                      if(overlayData._activeSelTemp && overlayData._activeSelTemp.w > 0 && overlayData._activeSelTemp.h > 0){
+                        ctx.setLineDash([3,3]);
+                        ctx.strokeStyle = 'rgba(220, 53, 69, 0.95)';
+                        ctx.strokeRect((localLeft - padL) + (padL + overlayData._activeSelTemp.x), (reflectionTop - padT) + (padT + overlayData._activeSelTemp.y), overlayData._activeSelTemp.w, overlayData._activeSelTemp.h);
+                      }
+
+                      ctx.restore();
+                    }
+                  }
+                }
+
+                ctx.restore();
+              }
+
+              function drawReflectionHandle(ctx, overlay){
+                if(overlay.settings.reflectionEnable === false) return;
+                const cx = overlay.x + overlay.width/2;
+                const cy = overlay.y + overlay.height + (overlay.reflectionOffsetY || 0);
+                ctx.fillStyle = 'rgba(0, 172, 193, 0.85)';
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'center';
+                ctx.fillText('R', cx, cy+4);
+              }
+
+              function getResizeHandles(overlay){
+                return [
+                  { x: overlay.x, y: overlay.y, type: 'nw' },
+                  { x: overlay.x + overlay.width, y: overlay.y, type: 'ne' },
+                  { x: overlay.x, y: overlay.y + overlay.height, type: 'sw' },
+                  { x: overlay.x + overlay.width, y: overlay.y + overlay.height, type: 'se' }
+                ];
+              }
+
+              function drawResizeHandles(ctx, overlay){
+                const handles = getResizeHandles(overlay);
+                ctx.fillStyle = 'rgba(0, 123, 255, 0.7)';
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 2;
+                handles.forEach(h => {
+                  ctx.fillRect(h.x - handleSize/2, h.y - handleSize/2, handleSize, handleSize);
+                  ctx.strokeRect(h.x - handleSize/2, h.y - handleSize/2, handleSize, handleSize);
+                });
+              }
+
+              function drawSplitGuide(ctx, overlay){
+                if(!overlay.settings.splitEnable) return;
+                const pct = Math.max(0, Math.min(100, overlay.settings.splitCut == null ? 50 : overlay.settings.splitCut));
+                const cutX = overlay.x + (pct / 100) * overlay.width;
+                ctx.save();
+                ctx.strokeStyle = 'rgba(220, 53, 69, 0.9)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(cutX, overlay.y);
+                ctx.lineTo(cutX, overlay.y + overlay.height);
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              function getMousePos(e){
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                return { x:(e.clientX - rect.left)*scaleX, y:(e.clientY - rect.top)*scaleY };
+              }
+
+              function isOverOverlay(mp){
+                return mp.x >= overlayData.x && mp.x <= overlayData.x + overlayData.width &&
+                       mp.y >= overlayData.y && mp.y <= overlayData.y + overlayData.height;
+              }
+
+              function isOverReflectionHandle(mp){
+                if(overlayData.settings.reflectionEnable === false) return false;
+                const cx = overlayData.x + overlayData.width/2;
+                const cy = overlayData.y + overlayData.height + (overlayData.reflectionOffsetY || 0);
+                const dx = mp.x - cx, dy = mp.y - cy;
+                return Math.sqrt(dx*dx + dy*dy) < 15;
+              }
+
+              function getHandleAtPosition(mp){
+                if(selectedIndex !== overlays.indexOf(overlayData)) return null;
+                const handles = getResizeHandles(overlayData);
+                for(const h of handles){
+                  const dx = mp.x - h.x, dy = mp.y - h.y;
+                  if(Math.sqrt(dx*dx + dy*dy) < handleSize) return h;
+                }
+                return null;
+              }
+
+              function worldToLocalPoint(mp){
+                const cx = overlayData.x + overlayData.width / 2;
+                const cy = overlayData.y + overlayData.height / 2;
+                const ang = -((overlayData.rotation || 0) * Math.PI) / 180;
+
+                const dx = mp.x - cx;
+                const dy = mp.y - cy;
+
+                const lx = dx * Math.cos(ang) - dy * Math.sin(ang);
+                const ly = dx * Math.sin(ang) + dy * Math.cos(ang);
+
+                return { x: lx, y: ly };
+              }
+
+              function localToReflectionCoords(localPt){
+                const offY = overlayData.reflectionOffsetY || 0;
+                const localLeft = -overlayData.width / 2;
+                const localTop = -overlayData.height / 2;
+                const reflectionTop = localTop + overlayData.height + offY;
+                const rx = localPt.x - localLeft;
+                const ry = localPt.y - reflectionTop;
+                return { x: rx, y: ry };
+              }
+
+              function pointInRect(px, py, x, y, w, h){
+                return px >= x && px <= x + w && py >= y && py <= y + h;
+              }
+
+              function findSelectionAtPoint(rx, ry){
+                overlayData.reflectionSelections = overlayData.reflectionSelections || [];
+                for(let i = overlayData.reflectionSelections.length - 1; i >= 0; i--){
+                  const s = overlayData.reflectionSelections[i];
+                  const sx = (s.x || 0) + (s.dx || 0);
+                  const sy = (s.y || 0) + (s.dy || 0);
+                  const sw = (s.w || 0);
+                  const sh = (s.h || 0);
+                  if(sw <= 0 || sh <= 0) continue;
+                  if(pointInRect(rx, ry, sx, sy, sw, sh)) return i;
+                }
+                return -1;
+              }
+
+              function selectSelectionIndex(idx, additive){
+                overlayData.selectedSelectionIndices = overlayData.selectedSelectionIndices || [];
+                const s = new Set(overlayData.selectedSelectionIndices.map(n => parseInt(n, 10)).filter(n => !isNaN(n)));
+
+                if(additive){
+                  if(s.has(idx)) s.delete(idx);
+                  else s.add(idx);
+                } else {
+                  s.clear();
+                  if(idx >= 0) s.add(idx);
+                }
+                overlayData.selectedSelectionIndices = Array.from(s.values()).sort((a,b) => a-b);
+              }
+
+              overlayData.redraw = function(){
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(templateImage, 0, 0, templateImage.width, templateImage.height);
+                drawOverlayWithReflection(ctx, overlayData.image, overlayData.x, overlayData.y, overlayData.width, overlayData.height, overlayData.settings);
+
+                if(selectedIndex === overlays.indexOf(overlayData) && !isOverlayLocked(overlayData)){
+                  if(isReflectionMode){
+                    drawReflectionHandle(ctx, overlayData);
+                  } else {
+                    drawResizeHandles(ctx, overlayData);
+                    drawSplitGuide(ctx, overlayData);
+                  }
+                }
+              };
+
+              overlayData.getCleanCanvas = function(){
+                const cleanCanvas = document.createElement('canvas');
+                cleanCanvas.width = canvas.width;
+                cleanCanvas.height = canvas.height;
+                const cleanCtx = cleanCanvas.getContext('2d', { willReadFrequently: true });
+                cleanCtx.drawImage(templateImage, 0, 0, templateImage.width, templateImage.height);
+                drawOverlayWithReflection(cleanCtx, overlayData.image, overlayData.x, overlayData.y, overlayData.width, overlayData.height, overlayData.settings);
+                return cleanCanvas;
+              };
+
+              overlays.push(overlayData);
+              container.appendChild(canvas);
+              previewArea.appendChild(container);
+
+              overlayData.redraw();
+              pushHistory(overlayData);
+
+              let isSelectingReflectionRegion = false;
+              let isDraggingSelection = false;
+              let selStart = { x: 0, y: 0 };
+              let dragStart = { x: 0, y: 0 };
+              let dragSelStartOffsets = null;
+
+              canvas.addEventListener('mousedown', (e) => {
+                if(isOverlayLocked(overlayData)){
+                  const wasSelected = selectedIndex === overlays.indexOf(overlayData);
+                  document.querySelectorAll('.canvas-container').forEach(c => {
+                    c.classList.remove('selected');
+                    c.classList.remove('reflection-mode');
+                  });
+                  container.classList.add('selected');
+                  selectedIndex = overlays.indexOf(overlayData);
+                  if(!wasSelected){
+                    setZoom(1);
+                    updateControlPanel();
+                    overlays.forEach(o => o.redraw());
+                    return;
+                  }
+                  showToast('🔒 Locked');
+                  return;
+                }
+
+                const mp = getMousePos(e);
+
+                const wasSelected = selectedIndex === overlays.indexOf(overlayData);
+                document.querySelectorAll('.canvas-container').forEach(c => {
+                  c.classList.remove('selected');
+                  c.classList.remove('reflection-mode');
+                });
+                container.classList.add('selected');
+                selectedIndex = overlays.indexOf(overlayData);
+
+                if(isReflectionMode) container.classList.add('reflection-mode');
+
+                if(!wasSelected){
+                  setZoom(1);
+                  updateControlPanel();
+                  overlays.forEach(o => o.redraw());
+                  pushHistory(overlayData);
+                  return;
+                }
+
+                if(currentZoom > 1 && !isReflectionMode){
+                  isPanning = true;
+                  panStartX = e.clientX - panX * currentZoom;
+                  panStartY = e.clientY - panY * currentZoom;
+                  canvas.classList.add('dragging');
+                  return;
+                }
+
+                if(isReflectionMode){
+                  const selectEnabled = !!overlayData.settings.reflectionSelectEnable;
+
+                  if(selectEnabled && overlayData.settings.reflectionEnable !== false){
+                    const localPt = worldToLocalPoint(mp);
+                    const r = localToReflectionCoords(localPt);
+
+                    const hitIdx = findSelectionAtPoint(r.x, r.y);
+                    if(hitIdx >= 0){
+                      pushHistory(overlayData);
+
+                      selectSelectionIndex(hitIdx, !!e.shiftKey);
+                      syncSlidersToSelectionIfNeeded(overlayData);
+                      overlayData.redraw();
+
+                      isDraggingSelection = true;
+                      dragStart.x = r.x;
+                      dragStart.y = r.y;
+
+                      const selected = overlayData.selectedSelectionIndices || [];
+                      dragSelStartOffsets = selected.map(i => {
+                        const s = overlayData.reflectionSelections[i];
+                        return { i, dx: Math.round(s.dx || 0), dy: Math.round(s.dy || 0) };
+                      });
+
+                      updateReflectionEditTarget();
+                      showToast(selected.length > 1 ? `✓ Selected ${selected.length} boxes` : `✓ Selected box #${hitIdx + 1}`);
+                      return;
+                    } else {
+                      pushHistory(overlayData);
+                      if(!e.shiftKey){
+                        overlayData.selectedSelectionIndices = [];
+                      }
+                      syncSlidersToSelectionIfNeeded(overlayData);
+                      isSelectingReflectionRegion = true;
+                      selStart.x = r.x;
+                      selStart.y = r.y;
+                      overlayData._activeSelTemp = { x: r.x, y: r.y, w: 0, h: 0 };
+                      overlayData.redraw();
+                      updateReflectionEditTarget();
+                      return;
+                    }
+                  }
+
+                  if(isOverReflectionHandle(mp)){
+                    pushHistory(overlayData);
+                    draggedReflection = true;
+                    isDragging = true;
+                    const cy = overlayData.y + overlayData.height + (overlayData.reflectionOffsetY || 0);
+                    dragOffset.y = mp.y - cy;
+                    return;
+                  }
+                } else {
+                  const h = getHandleAtPosition(mp);
+                  if(h){
+                    pushHistory(overlayData);
+                    isResizing = true; resizeHandle = h;
+                  } else if(isOverOverlay(mp)){
+                    pushHistory(overlayData);
+                    isDragging = true;
+                    dragOffset.x = mp.x - overlayData.x;
+                    dragOffset.y = mp.y - overlayData.y;
+                  }
+                }
+              });
+
+              canvas.addEventListener('mousemove', (e) => {
+                if(isOverlayLocked(overlayData)) return;
+
+                if(isPanning && currentZoom > 1){
+                  panX = (e.clientX - panStartX) / currentZoom;
+                  panY = (e.clientY - panStartY) / currentZoom;
+                  overlayData.updateZoom();
+                  return;
+                }
+
+                const mp = getMousePos(e);
+
+                if(isReflectionMode && overlayData.settings.reflectionSelectEnable && overlayData.settings.reflectionEnable !== false){
+                  if(isSelectingReflectionRegion && selectedIndex === overlays.indexOf(overlayData)){
+                    const localPt = worldToLocalPoint(mp);
+                    const r = localToReflectionCoords(localPt);
+
+                    const x1 = selStart.x;
+                    const y1 = selStart.y;
+                    const x2 = r.x;
+                    const y2 = r.y;
+
+                    overlayData._activeSelTemp = {
+                      x: Math.min(x1, x2),
+                      y: Math.min(y1, y2),
+                      w: Math.abs(x2 - x1),
+                      h: Math.abs(y2 - y1)
+                    };
+                    overlayData.redraw();
+                    return;
+                  }
+
+                  if(isDraggingSelection && selectedIndex === overlays.indexOf(overlayData) && dragSelStartOffsets){
+                    const localPt = worldToLocalPoint(mp);
+                    const r = localToReflectionCoords(localPt);
+
+                    const deltaX = Math.round(r.x - dragStart.x);
+                    const deltaY = Math.round(r.y - dragStart.y);
+
+                    dragSelStartOffsets.forEach(ss => {
+                      const s = overlayData.reflectionSelections[ss.i];
+                      if(!s) return;
+                      s.dx = ss.dx + deltaX;
+                      s.dy = ss.dy + deltaY;
+                    });
+
+                    overlayData.redraw();
+                    return;
+                  }
+                }
+
+                const mp2 = getMousePos(e);
+
+                if(isDragging && selectedIndex === overlays.indexOf(overlayData)){
+                  if(isReflectionMode && draggedReflection){
+                    const baseY = overlayData.y + overlayData.height;
+                    const newCy = mp2.y - dragOffset.y;
+                    overlayData.reflectionOffsetY = (newCy - baseY);
+                    overlayData.redraw();
+                  } else if(!isReflectionMode){
+                    overlayData.x = mp2.x - dragOffset.x;
+                    overlayData.y = mp2.y - dragOffset.y;
+                    overlayData.redraw();
+                  }
+                } else if(isResizing && selectedIndex === overlays.indexOf(overlayData)){
+                  const aspect = overlayData.originalHeight / overlayData.originalWidth;
+                  if(resizeHandle.type === 'se'){
+                    const newW = mp2.x - overlayData.x;
+                    overlayData.width = Math.max(50, newW);
+                    overlayData.height = overlayData.width * aspect;
+                  } else if(resizeHandle.type === 'sw'){
+                    const newW = overlayData.x + overlayData.width - mp2.x;
+                    const oldW = overlayData.width;
+                    overlayData.width = Math.max(50, newW);
+                    overlayData.height = overlayData.width * aspect;
+                    overlayData.x += oldW - overlayData.width;
+                  } else if(resizeHandle.type === 'ne'){
+                    const newW = mp2.x - overlayData.x;
+                    const oldH = overlayData.height;
+                    overlayData.width = Math.max(50, newW);
+                    overlayData.height = overlayData.width * aspect;
+                    overlayData.y += oldH - overlayData.height;
+                  } else if(resizeHandle.type === 'nw'){
+                    const newW = overlayData.x + overlayData.width - mp2.x;
+                    const oldW = overlayData.width;
+                    const oldH = overlayData.height;
+                    overlayData.width = Math.max(50, newW);
+                    overlayData.height = overlayData.width * aspect;
+                    overlayData.x += oldW - overlayData.width;
+                    overlayData.y += oldH - overlayData.height;
+                  }
+
+                  const currentScale = Math.round((overlayData.width / overlayData.originalWidth) * 100);
+                  imageScale.value = currentScale;
+                  imageScaleValue.value = currentScale;
+
+                  imageRotation.value = overlayData.rotation || 0;
+                  imageRotationValue.value = overlayData.rotation || 0;
+                  overlayData.redraw();
+                }
+              });
+
+              function endPointer(){
+                if(isSelectingReflectionRegion){
+                  const t = overlayData._activeSelTemp;
+                  overlayData._activeSelTemp = null;
+
+                  if(t && t.w >= 8 && t.h >= 8){
+                    overlayData.reflectionSelections = overlayData.reflectionSelections || [];
+                    const newIdx = overlayData.reflectionSelections.length;
+
+                    const ht = clampNumber(overlayData.settings.reflectionHeight == null ? 0.3 : overlayData.settings.reflectionHeight, 0.1, 1);
+                    const op = clampNumber(overlayData.settings.reflectionOpacity == null ? 0.3 : overlayData.settings.reflectionOpacity, 0, 1);
+                    const bl = Math.round(clampNumber(overlayData.settings.reflectionBlur == null ? 4 : overlayData.settings.reflectionBlur, 0, 10));
+                    const fs = clampNumber(overlayData.settings.fadeScale == null ? 0.5 : overlayData.settings.fadeScale, 0, 1);
+                    const fd = (overlayData.settings.fadeDirection || 'down') === 'up' ? 'up' : 'down';
+
+                    overlayData.reflectionSelections.push({
+                      x: Math.round(t.x),
+                      y: Math.round(t.y),
+                      w: Math.round(t.w),
+                      h: Math.round(t.h),
+                      dx: 0,
+                      dy: 0,
+                      heightFactor: ht,
+                      opacity: op,
+                      blur: bl,
+                      fadeScale: fs,
+                      fadeDirection: fd,
+                      _variantCacheKey: null,
+                      _variantCanvas: null
+                    });
+
+                    overlayData.selectedSelectionIndices = [newIdx];
+                    syncSlidersToSelectionIfNeeded(overlayData);
+                    showToast(`✓ Selection added (#${newIdx + 1})`);
+                  } else if(t) {
+                    showToast('⚠ Selection too small');
+                  }
+                }
+
+                isSelectingReflectionRegion = false;
+                isDraggingSelection = false;
+                dragSelStartOffsets = null;
+
+                isDragging = false;
+                isResizing = false;
+                isPanning = false;
+                draggedReflection = false;
+                resizeHandle = null;
+                canvas.classList.remove('dragging');
+                updateReflectionEditTarget();
+              }
+
+              canvas.addEventListener('mouseup', () => endPointer());
+              canvas.addEventListener('mouseleave', () => endPointer());
+
+              canvas.addEventListener('wheel', (e) => {
+                if(selectedIndex === overlays.indexOf(overlayData)){
+                  e.preventDefault();
+                  const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                  setZoom(currentZoom + delta);
+                }
+              });
+
+              resolve();
+            };
+            overlayImg.src = event.target.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }));
+    }
+
+    function replaceOverlayImage(index, file){
+      const overlay = overlays[index];
+      if(overlay && isOverlayLocked(overlay)){
+        showToast('🔒 Locked');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event){
+        const newImg = new Image();
+        newImg.onload = function(){
+          const overlay = overlays[index];
+          pushHistory(overlay);
+
+          overlay.image = newImg;
+          overlay.originalFilename = file.name;
+          overlay.filename = sanitizeFilename(file.name);
+
+          overlay.processedCache = null;
+          overlay.cacheKey = null;
+
+          const overlayWidth = Math.min(templateImage.width * 0.6, newImg.width);
+          const overlayHeight = (overlayWidth / newImg.width) * newImg.height;
+          overlay.originalWidth = overlayWidth;
+          overlay.originalHeight = overlayHeight;
+
+          const currentScale = overlay.width / (overlay.originalWidth || 1);
+          overlay.width = overlayWidth * currentScale;
+          overlay.height = overlayHeight * currentScale;
+
+          overlay.redraw();
+          updateControlPanel();
+          showToast(`✓ Image replaced with ${file.name}!`);
+        };
+        newImg.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if(selectedIndex === null) return;
+      const overlay = overlays[selectedIndex];
+      if(isOverlayLocked(overlay)) return;
+
+      const step = e.shiftKey ? 20 : 5;
+
+      const keys = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+      const isArrow = keys.includes(e.key);
+
+      if(isArrow) pushHistory(overlay);
+
+      if(isReflectionMode){
+        if(overlay.settings.reflectionSelectEnable && overlay.settings.reflectionEnable !== false){
+          overlay.reflectionSelections = overlay.reflectionSelections || [];
+          overlay.selectedSelectionIndices = overlay.selectedSelectionIndices || [];
+
+          if(isArrow && overlay.selectedSelectionIndices.length > 0){
+            overlay.selectedSelectionIndices.forEach(idx => {
+              const s = overlay.reflectionSelections[idx];
+              if(!s) return;
+              if(!s.dx) s.dx = 0;
+              if(!s.dy) s.dy = 0;
+              switch(e.key){
+                case 'ArrowUp': s.dy -= step; break;
+                case 'ArrowDown': s.dy += step; break;
+                case 'ArrowLeft': s.dx -= step; break;
+                case 'ArrowRight': s.dx += step; break;
+              }
+            });
+            overlay.redraw();
+            e.preventDefault();
+            return;
+          }
+        }
+
+        if(isArrow){
+          switch(e.key){
+            case 'ArrowUp': overlay.reflectionOffsetY = (overlay.reflectionOffsetY || 0) - step; break;
+            case 'ArrowDown': overlay.reflectionOffsetY = (overlay.reflectionOffsetY || 0) + step; break;
+            default: return;
+          }
+          overlay.redraw();
+          e.preventDefault();
+          return;
+        }
+      } else {
+        if(isArrow){
+          switch(e.key){
+            case 'ArrowUp': overlay.y -= step; break;
+            case 'ArrowDown': overlay.y += step; break;
+            case 'ArrowLeft': overlay.x -= step; break;
+            case 'ArrowRight': overlay.x += step; break;
+            default: return;
+          }
+          overlay.redraw();
+          e.preventDefault();
+          return;
+        }
+      }
+
+      if(isReflectionMode && (e.key === 'Delete' || e.key === 'Backspace')){
+        if(overlay.settings.reflectionSelectEnable && overlay.selectedSelectionIndices && overlay.selectedSelectionIndices.length > 0){
+          e.preventDefault();
+          const toDelete = new Set(overlay.selectedSelectionIndices);
+          overlay.reflectionSelections = (overlay.reflectionSelections || []).filter((_, idx) => !toDelete.has(idx));
+          overlay.selectedSelectionIndices = [];
+          syncSlidersToSelectionIfNeeded(overlay);
+          overlay.redraw();
+          showToast('🗑️ Deleted selected');
+          updateReflectionEditTarget();
+        }
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const zip = new JSZip();
+      const folder = zip.folder("composited_images");
+
+      overlays.forEach(overlay => {
+        const cleanCanvas = overlay.getCleanCanvas();
+        const dataURL = cleanCanvas.toDataURL("image/jpeg", 0.95);
+        const base64 = dataURL.split(',')[1];
+        folder.file(overlay.filename, base64, { base64: true });
+      });
+
+      zip.generateAsync({ type: "blob" }).then((blob) => {
+        saveAs(blob, "karparts360_composited_images.zip");
+      });
+    });
+  </script>
+</body>
+</html>

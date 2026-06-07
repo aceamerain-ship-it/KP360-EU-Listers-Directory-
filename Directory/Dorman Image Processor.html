@@ -1,0 +1,343 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dorman Image Processor</title>
+  <!-- Load Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #0073e6;
+      --bg-light: #f5f5f5;
+      --card-bg: #ffffff;
+      --border-color: #ddd;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Roboto', sans-serif;
+      background: var(--bg-light);
+      color: #333;
+      padding: 1rem;
+    }
+    header.app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: #fff;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+    .app-header .left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo { height: 15px; }
+    h1 {
+      font-weight: 700;
+      font-size: 1.5rem;
+      margin: 0;
+      color: var(--primary-color);
+    }
+    .nav-buttons button {
+      background: transparent;
+      border: none;
+      color: #5f5f5f;
+      font-weight: 500;
+      margin-left: 0.5rem;
+      cursor: pointer;
+    }
+    .nav-buttons button:hover {
+      text-decoration: underline;
+    }
+    label, textarea, input, button.action-btn, #image-container {
+      width: 100%;
+      max-width: none;
+    }
+    label {
+      display: block;
+      margin: 1rem 0 0.25rem;
+    }
+    input[type="file"],
+    textarea {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background: #fafafa;
+      font-size: 0.9rem;
+    }
+    textarea { height: 8rem; resize: vertical; }
+    button.action-btn {
+      display: block;
+      margin: 0.75rem 0;
+      padding: 0.6rem;
+      background: var(--primary-color);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button.action-btn:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+    #image-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 1rem 0;
+      padding: 1rem;
+      background: var(--bg-light);
+      border: 1px dashed var(--border-color);
+      min-height: 120px;
+    }
+    .group-label {
+      width: 100%;
+      font-weight: 700;
+      margin-top: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 4px;
+      color: var(--primary-color);
+    }
+    .image-item {
+      position: relative;
+      width: 160px;
+      padding: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+    .image-item img {
+      max-width: 100%;
+      max-height: 120px;
+      object-fit: contain;
+      display: block;
+    }
+    .delete-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+      cursor: pointer;
+    }
+    .image-item:hover .delete-btn { opacity: 1; }
+    #download-overlay {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.4);
+      display: none; align-items: center; justify-content: center;
+    }
+    .spinner {
+      border:8px solid #f3f3f3;
+      border-top:8px solid var(--primary-color);
+      border-radius:50%; width:60px; height:60px;
+      animation: spin 1s linear infinite;
+    }
+        .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+        button:hover {
+      background-color: #b4800e;
+    }
+    @keyframes spin { to{ transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="left">
+      <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo" class="logo">
+      <h1>Dorman Image Processor</h1>
+    </div>
+    <div class="nav-buttons">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='Product Interchange Checker_v3 1.html';">Next →</button>
+    </div>
+  </header>
+
+  <label>Select Excel file:<input type="file" id="file-input" accept=".xlsx,.xls"/></label>
+  <label>Select image folder:<input type="file" id="images-input" webkitdirectory directory multiple accept="image/*"/></label>
+  <label for="text-input">Lookup values (one per line):</label>
+  <textarea id="text-input" placeholder="KEY1\nKEY2\nKEY3…"></textarea>
+  <button id="compare-button" class="action-btn" disabled>Show Images</button>
+  <button id="download-button" class="action-btn" disabled>Download All as ZIP</button>
+
+  <div id="image-container">No data loaded.</div>
+  <div id="download-overlay"><div class="spinner"></div></div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+ <script>
+  let sheetData = null;
+  let fileMap = {};
+  const fileInput   = document.getElementById('file-input');
+  const imagesInput = document.getElementById('images-input');
+  const compareBtn  = document.getElementById('compare-button');
+  const downloadBtn = document.getElementById('download-button');
+  const container   = document.getElementById('image-container');
+  const overlay     = document.getElementById('download-overlay');
+
+  function getToday() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function normalizeKey(str) {
+    return String(str || '').replace(/-/g, '').trim();
+  }
+
+  function updateButtons() {
+    const ready = sheetData !== null && Object.keys(fileMap).length > 0;
+    compareBtn.disabled  = !ready;
+    downloadBtn.disabled = true;
+  }
+
+  fileInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) {
+      sheetData = null;
+      container.textContent = 'No data loaded.';
+      updateButtons();
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const wb = XLSX.read(ev.target.result, { type: 'binary' });
+      sheetData = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+      container.textContent = 'Excel loaded. Select image folder & enter keys.';
+      updateButtons();
+    };
+    reader.readAsBinaryString(file);
+  });
+
+  imagesInput.addEventListener('change', e => {
+    fileMap = {};
+    for (let f of e.target.files) fileMap[f.name] = f;
+    container.textContent = sheetData
+      ? 'Images loaded. Enter keys and click "Show Images."'
+      : 'Select Excel first.';
+    updateButtons();
+  });
+
+  compareBtn.addEventListener('click', () => {
+    const keys = document.getElementById('text-input').value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+
+    container.innerHTML = '';
+    if (!sheetData || keys.length === 0) {
+      container.textContent = 'Load Excel, images & enter at least one key.';
+      return;
+    }
+    downloadBtn.disabled = true;
+
+    keys.forEach(key => {
+      // show original key (with dashes) in the label
+      const label = document.createElement('div');
+      label.className = 'group-label';
+      label.textContent = `Key: ${key}`;
+      container.appendChild(label);
+
+      // match ignoring dashes
+      const matches = sheetData
+        .filter(row => normalizeKey(row[0]) === normalizeKey(key))
+        .map(row => row[2])
+        .filter(fn => fn);
+
+      if (matches.length === 0) {
+        const msg = document.createElement('div');
+        msg.textContent = '  (no matches)';
+        container.appendChild(msg);
+        return;
+      }
+
+      matches.forEach(fn => {
+        const file = fileMap[fn];
+        const item = document.createElement('div');
+        item.className = 'image-item';
+        item.dataset.key = key;            // original key
+        item.dataset.filename = fn;
+        const img = document.createElement('img');
+        if (file) img.src = URL.createObjectURL(file);
+        else     img.alt = `⚠️ ${fn} not loaded`;
+        item.appendChild(img);
+        const btn = document.createElement('button');
+        btn.className = 'delete-btn';
+        btn.textContent = '×';
+        btn.title = 'Remove';
+        btn.addEventListener('click', () => item.remove());
+        item.appendChild(btn);
+        container.appendChild(item);
+      });
+    });
+
+    Sortable.create(container, {animation:150, ghostClass:'sortable-ghost'});
+    downloadBtn.disabled = false;
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    const items = container.querySelectorAll('.image-item');
+    if (!items.length) return;
+    const zip = new JSZip();
+    const counters = {};
+    overlay.style.display = 'flex';
+
+    Array.from(items).forEach(item => {
+      const key  = item.dataset.key;       // original key with dashes
+      const orig = item.dataset.filename;
+      const file = fileMap[orig];
+      if (!file) return;
+
+      counters[key] = (counters[key] || 0) + 1;
+      const idx = counters[key];
+      const ext = orig.split('.').pop();
+      // use the original key (including dashes) in the filename
+      const name = idx === 1
+        ? `${key}_master_v2.${ext}`
+        : `${key}_${String(idx).padStart(2,'0')}_v2.${ext}`;
+
+      zip.file(name, file);
+    });
+
+    zip.generateAsync({type:'blob'}).then(blob => {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Parts Authority Images (${getToday()}).zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      overlay.style.display = 'none';
+    });
+  });
+</script>
+
+</body>
+</html>

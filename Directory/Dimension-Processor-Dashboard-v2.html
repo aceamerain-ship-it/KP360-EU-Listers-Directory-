@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dimension Processor Dashboard</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700&display=swap');
+
+    :root {
+      --bg-deep:      #0d0f1a;
+      --bg-mid:       #111827;
+      --bg-panel:     #131929;
+      --bg-card:      #0f1c2e;
+      --accent-red:   #e94560;
+      --accent-red2:  #c23152;
+      --accent-blue:  #378add;
+      --accent-blue2: #185fa5;
+      --accent-green: #1d9e75;
+      --accent-green2:#0f6e56;
+      --accent-amber: #ef9f27;
+      --accent-amber2:#ba7517;
+      --accent-purple:#7f77dd;
+      --accent-purple2:#534ab7;
+      --accent-teal:  #17c4be;
+      --accent-teal2: #0d8a86;
+      --border:       #1a2a4a;
+      --border-bright:#1e3a6a;
+      --text-primary: #e8eaf0;
+      --text-muted:   #7a8ba0;
+      --text-dim:     #3a4a60;
+      --font-head:    'Rajdhani', sans-serif;
+      --font-mono:    'Share Tech Mono', monospace;
+      --font-body:    'Exo 2', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);
+      pointer-events: none; z-index: 9999;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: linear-gradient(90deg,#0a0e1a 0%,#0f1929 50%,#0a0e1a 100%);
+      border-bottom: 1px solid var(--border-bright);
+      padding: 0 28px;
+      display: flex; align-items: center; gap: 16px;
+      height: 56px; position: sticky; top: 0; z-index: 100;
+    }
+    .topbar::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg,transparent,var(--accent-red),var(--accent-blue),transparent);
+    }
+    .logo-mark { display:flex; align-items:center; gap:10px; }
+    .logo-icon {
+      width:32px; height:32px; border:2px solid var(--accent-red); border-radius:6px;
+      display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;
+    }
+    .logo-icon::before {
+      content:''; position:absolute; inset:2px;
+      background:linear-gradient(135deg,var(--accent-red),var(--accent-red2));
+      clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+    }
+    .logo-text { font-family:var(--font-head); font-size:20px; font-weight:700; letter-spacing:3px; color:var(--text-primary); text-transform:uppercase; }
+    .logo-text span { color:var(--accent-red); }
+    .topbar-divider { width:1px; height:28px; background:var(--border-bright); margin:0 4px; }
+    .topbar-label { font-family:var(--font-mono); font-size:11px; color:var(--text-muted); letter-spacing:1px; }
+    .topbar-spacer { flex:1; }
+    .status-dot { width:8px; height:8px; border-radius:50%; background:var(--accent-green); box-shadow:0 0 6px var(--accent-green); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    .status-text { font-family:var(--font-mono); font-size:11px; color:var(--accent-green); }
+
+    /* BUTTONS */
+    .grad-btn {
+      font-family:var(--font-head); font-size:13px; font-weight:600;
+      letter-spacing:1px; text-transform:uppercase;
+      border:none; border-radius:6px; padding:9px 20px;
+      cursor:pointer; position:relative; overflow:hidden;
+      transition:transform 0.15s, opacity 0.15s; white-space:nowrap;
+    }
+    .grad-btn::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.12); opacity:0; transition:opacity 0.2s; }
+    .grad-btn:hover::before { opacity:1; }
+    .grad-btn:active { transform:scale(0.97); }
+    .btn-red    { background:linear-gradient(135deg,var(--accent-red),var(--accent-red2)); color:#fff; }
+    .btn-blue   { background:linear-gradient(135deg,var(--accent-blue),var(--accent-blue2)); color:#fff; }
+    .btn-green  { background:linear-gradient(135deg,var(--accent-green),var(--accent-green2)); color:#fff; }
+    .btn-amber  { background:linear-gradient(135deg,var(--accent-amber),var(--accent-amber2)); color:#fff; }
+    .btn-purple { background:linear-gradient(135deg,var(--accent-purple),var(--accent-purple2)); color:#fff; }
+    .btn-teal   { background:linear-gradient(135deg,var(--accent-teal),var(--accent-teal2)); color:#fff; }
+    .btn-ghost  { background:transparent; color:var(--text-muted); border:1px solid var(--border-bright); }
+    .btn-ghost:hover { color:var(--text-primary); border-color:var(--text-muted); }
+
+    /* LAYOUT */
+    .main { padding:24px 28px 48px; display:flex; flex-direction:column; gap:20px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+
+    /* PANELS */
+    .panel {
+      background:var(--bg-panel); border:1px solid var(--border);
+      border-radius:12px; padding:20px; position:relative; overflow:hidden;
+    }
+    .panel::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+    .panel.accent-red::before    { background:linear-gradient(90deg,transparent,var(--accent-red),transparent); }
+    .panel.accent-blue::before   { background:linear-gradient(90deg,transparent,var(--accent-blue),transparent); }
+    .panel.accent-green::before  { background:linear-gradient(90deg,transparent,var(--accent-green),transparent); }
+    .panel.accent-amber::before  { background:linear-gradient(90deg,transparent,var(--accent-amber),transparent); }
+    .panel.accent-purple::before { background:linear-gradient(90deg,transparent,var(--accent-purple),transparent); }
+    .panel.accent-teal::before   { background:linear-gradient(90deg,transparent,var(--accent-teal),transparent); }
+    .panel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .panel-title {
+      font-family:var(--font-head); font-size:13px; font-weight:700;
+      letter-spacing:2px; text-transform:uppercase;
+      display:flex; align-items:center; gap:8px;
+    }
+    .panel-title .dot { width:6px; height:6px; border-radius:50%; }
+    .dot-red    { background:var(--accent-red);    box-shadow:0 0 6px var(--accent-red); }
+    .dot-blue   { background:var(--accent-blue);   box-shadow:0 0 6px var(--accent-blue); }
+    .dot-green  { background:var(--accent-green);  box-shadow:0 0 6px var(--accent-green); }
+    .dot-amber  { background:var(--accent-amber);  box-shadow:0 0 6px var(--accent-amber); }
+    .dot-purple { background:var(--accent-purple); box-shadow:0 0 6px var(--accent-purple); }
+    .dot-teal   { background:var(--accent-teal);   box-shadow:0 0 6px var(--accent-teal); }
+
+    /* UPLOAD */
+    .upload-zone {
+      border:1px dashed var(--border-bright); border-radius:8px; padding:28px 20px;
+      text-align:center; cursor:pointer; transition:all 0.25s; background:rgba(0,0,0,0.2);
+    }
+    .upload-zone:hover,.upload-zone.dragover { border-color:var(--accent-blue); background:rgba(55,138,221,0.06); }
+    .upload-zone.loaded { border-color:var(--accent-green); background:rgba(29,158,117,0.06); }
+    .upload-icon {
+      width:44px; height:44px; margin:0 auto 12px;
+      border:2px solid var(--border-bright); border-radius:10px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; transition:border-color 0.25s;
+    }
+    .upload-zone:hover .upload-icon,.upload-zone.dragover .upload-icon { border-color:var(--accent-blue); }
+    .upload-zone.loaded .upload-icon { border-color:var(--accent-green); }
+    .upload-label { font-size:13px; color:var(--text-muted); }
+    .upload-sub { font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-top:4px; }
+    #fileInput { display:none; }
+
+    /* STATS */
+    .stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+    .stat-card { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px 10px; text-align:center; }
+    .stat-num { font-family:var(--font-mono); font-size:24px; font-weight:600; line-height:1; }
+    .stat-label { font-size:10px; color:var(--text-muted); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+
+    /* INPUTS */
+    .section-label { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px; }
+    textarea.dark-input {
+      width:100%; background:var(--bg-card); border:1px solid var(--border-bright);
+      border-radius:8px; padding:10px 14px;
+      color:var(--text-primary); font-family:var(--font-mono); font-size:13px;
+      outline:none; resize:vertical; transition:border-color 0.2s;
+    }
+    textarea.dark-input:focus { border-color:var(--accent-blue); box-shadow:0 0 0 2px rgba(55,138,221,0.15); }
+    textarea.dark-input::placeholder { color:var(--text-dim); }
+    .btn-row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+
+    /* TABLES */
+    .table-wrap { overflow-x:auto; border-radius:8px; border:1px solid var(--border); margin-top:4px; }
+    table.data-table { width:100%; border-collapse:collapse; font-size:13px; }
+    table.data-table thead tr { background:var(--bg-card); }
+    table.data-table th {
+      font-family:var(--font-head); font-size:11px; font-weight:700;
+      letter-spacing:1.5px; text-transform:uppercase;
+      padding:10px 14px; text-align:left;
+      border-bottom:1px solid var(--border-bright); white-space:nowrap;
+    }
+    table.data-table td {
+      padding:9px 14px; border-bottom:1px solid rgba(26,42,74,0.6);
+      font-family:var(--font-mono); font-size:12px; color:var(--text-muted);
+    }
+    table.data-table tbody tr:last-child td { border-bottom:none; }
+    table.data-table tbody tr:hover td { background:rgba(55,138,221,0.04); }
+    .col-pn    { color:var(--accent-amber) !important; font-weight:600; }
+    .col-oem   { color:var(--accent-teal) !important;  font-weight:600; }
+    .col-val   { color:var(--text-primary) !important; }
+    .col-empty { color:var(--text-dim) !important; }
+
+    .badge { display:inline-block; font-size:10px; font-family:var(--font-head); font-weight:600; letter-spacing:1px; text-transform:uppercase; padding:2px 8px; border-radius:4px; }
+    .badge-found   { background:rgba(29,158,117,0.2);  color:var(--accent-green);  border:1px solid rgba(29,158,117,0.3); }
+    .badge-missing { background:rgba(233,69,96,0.15);  color:var(--accent-red);    border:1px solid rgba(233,69,96,0.25); }
+    .badge-ix1     { background:rgba(23,196,190,0.15); color:var(--accent-teal);   border:1px solid rgba(23,196,190,0.25); }
+    .badge-ix2     { background:rgba(127,119,221,0.15);color:var(--accent-purple); border:1px solid rgba(127,119,221,0.25); }
+
+    .empty-state { text-align:center; padding:32px 20px; color:var(--text-dim); font-size:13px; font-family:var(--font-mono); }
+    .empty-state .empty-icon { font-size:32px; display:block; margin-bottom:8px; opacity:0.4; }
+
+    /* OEM hint bar */
+    .oem-hint {
+      font-family:var(--font-mono); font-size:10px; letter-spacing:0.5px;
+      color:var(--accent-teal); background:rgba(23,196,190,0.08);
+      border:1px solid rgba(23,196,190,0.2); border-radius:6px;
+      padding:7px 12px; margin-bottom:10px;
+    }
+
+    /* TABS */
+    .tab-row { display:flex; gap:2px; border-bottom:1px solid var(--border); margin-bottom:16px; }
+    .tab-btn {
+      font-family:var(--font-head); font-size:12px; font-weight:600;
+      letter-spacing:1px; text-transform:uppercase;
+      background:none; border:none; border-bottom:2px solid transparent;
+      padding:8px 16px; color:var(--text-muted);
+      cursor:pointer; margin-bottom:-1px; transition:all 0.2s;
+    }
+    .tab-btn:hover { color:var(--text-primary); }
+    .tab-btn.active { color:var(--accent-amber); border-bottom-color:var(--accent-amber); }
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    /* EU TABLE */
+    table.eu-table { width:100%; border-collapse:collapse; font-size:12px; }
+    table.eu-table th {
+      background:var(--bg-card); font-family:var(--font-head); font-size:11px; font-weight:700;
+      letter-spacing:1.5px; text-transform:uppercase; color:var(--accent-amber);
+      padding:9px 12px; border-bottom:1px solid var(--border-bright); text-align:center;
+    }
+    table.eu-table td { padding:8px 12px; border-bottom:1px solid rgba(26,42,74,0.5); font-family:var(--font-mono); color:var(--text-primary); text-align:center; }
+    table.eu-table tbody tr:last-child td { border-bottom:none; }
+    table.eu-table tbody tr:hover td { background:rgba(239,159,39,0.04); }
+
+    /* CORNER ACCENTS */
+    .panel .corner-tl,.panel .corner-br { position:absolute; width:12px; height:12px; border-color:var(--border-bright); border-style:solid; }
+    .panel .corner-tl { top:8px; left:8px; border-width:1px 0 0 1px; }
+    .panel .corner-br { bottom:8px; right:8px; border-width:0 1px 1px 0; }
+
+    @media(max-width:768px){ .grid-2{grid-template-columns:1fr} .main{padding:16px} }
+    /* ── LOAD PROGRESS BAR ── */
+    .load-progress-wrap {
+      display: none;
+      margin-top: 10px;
+    }
+    .load-progress-wrap.visible { display: block; }
+    .load-progress-track {
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+    .load-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .load-progress-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ── REPORT LOG PANEL ──────────────────────────── */
+    .log-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .log-panel::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent-teal), var(--accent-purple), transparent);
+    }
+    .log-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .log-header-left { display: flex; align-items: center; gap: 12px; }
+    .log-title {
+      font-family: var(--font-head); font-size: 13px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .log-count-badge {
+      font-family: var(--font-mono); font-size: 10px;
+      background: rgba(23,196,190,0.12); color: var(--accent-teal);
+      border: 1px solid rgba(23,196,190,0.25); border-radius: 4px;
+      padding: 2px 8px; letter-spacing: 1px;
+    }
+    .log-filter-row {
+      display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+    }
+    .log-filter-btn {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.5px;
+      background: transparent; border: 1px solid var(--border-bright);
+      color: var(--text-muted); border-radius: 4px; padding: 3px 10px;
+      cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .log-filter-btn:hover { color: var(--text-primary); border-color: var(--text-muted); }
+    .log-filter-btn.active-filter { color: var(--accent-teal); border-color: var(--accent-teal); background: rgba(23,196,190,0.08); }
+    .log-body {
+      padding: 0 12px 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px;
+      margin-top: 10px;
+    }
+    .log-body::-webkit-scrollbar { width: 4px; }
+    .log-body::-webkit-scrollbar-track { background: var(--bg-panel); }
+    .log-body::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 4px; }
+    .log-entry {
+      display: grid;
+      grid-template-columns: 80px 1fr 160px 80px;
+      gap: 10px;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      animation: logSlideIn 0.2s ease;
+      transition: border-color 0.15s;
+    }
+    .log-entry:hover { border-color: var(--border-bright); }
+    @keyframes logSlideIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .log-ts { color: var(--text-dim); font-size: 10px; white-space: nowrap; }
+    .log-panel-name {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; font-weight: 600; letter-spacing: 0.5px;
+      padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+    }
+    .log-pn-part   { background: rgba(233,69,96,0.12);  color: var(--accent-red);    border: 1px solid rgba(233,69,96,0.25); }
+    .log-pn-oem    { background: rgba(23,196,190,0.12); color: var(--accent-teal);   border: 1px solid rgba(23,196,190,0.25); }
+    .log-pn-eu     { background: rgba(239,159,39,0.12); color: var(--accent-amber);  border: 1px solid rgba(239,159,39,0.25); }
+    .log-msg { color: var(--text-muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .log-result-count {
+      text-align: right;
+      display: flex; align-items: center; justify-content: flex-end; gap: 5px;
+    }
+    .log-count-num {
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    }
+    .log-count-found  { color: var(--accent-green); }
+    .log-count-miss   { color: var(--accent-red); }
+    .log-count-proc   { color: var(--accent-amber); }
+    .log-count-label  { font-size: 9px; color: var(--text-dim); letter-spacing: 0.5px; }
+    .log-empty-state  {
+      text-align: center; padding: 36px 20px;
+      color: var(--text-dim); font-family: var(--font-mono); font-size: 11px;
+    }
+    .log-empty-icon { font-size: 28px; display: block; margin-bottom: 8px; opacity: 0.35; }
+    .corner-tl, .corner-br { position: absolute; width: 12px; height: 12px; border-color: var(--border-bright); border-style: solid; }
+    .corner-tl { top: 8px; left: 8px; border-width: 1px 0 0 1px; }
+    .corner-br { bottom: 8px; right: 8px; border-width: 0 1px 1px 0; }
+
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo-mark">
+    <div class="logo-icon"></div>
+    <span class="logo-text"><span>Dim</span>Proc</span>
+  </div>
+  <div class="topbar-divider"></div>
+  <span class="topbar-label">DIMENSION PROCESSOR DASHBOARD</span>
+  <div class="topbar-spacer"></div>
+  <div class="status-dot"></div>
+  <span class="status-text">SYSTEM READY</span>
+</header>
+
+<div class="main">
+
+  <!-- ROW 1: Upload + Search Panel -->
+  <div class="grid-2">
+
+    <!-- FILE UPLOAD -->
+    <div class="panel accent-blue">
+      <div class="corner-tl"></div><div class="corner-br"></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="dot dot-blue"></span>File Upload</div>
+      </div>
+      <div class="upload-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">📂</div>
+        <div class="upload-label">Click or drag &amp; drop Excel file (.xlsx)</div>
+        <div class="upload-sub" id="fileStatus">No file loaded — Accepts any .xlsx — auto-detects column layout</div>
+      </div>
+      <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="loadFile(this)">
+      <div class="load-progress-wrap" id="loadProgressWrap">
+        <div class="load-progress-track">
+          <div class="load-progress-fill" id="loadProgressFill"></div>
+        </div>
+        <div class="load-progress-label">
+          <span id="loadProgressText">Parsing...</span>
+          <span id="loadProgressPct">0%</span>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-num" id="statTotal" style="color:var(--accent-blue)">0</div><div class="stat-label">Total Parts</div></div>
+        <div class="stat-card"><div class="stat-num" id="statWith"  style="color:var(--accent-green)">0</div><div class="stat-label">With Dims</div></div>
+        <div class="stat-card"><div class="stat-num" id="statMissing" style="color:var(--accent-amber)">0</div><div class="stat-label">Missing Dims</div></div>
+      </div>
+    </div>
+
+    <!-- MERGED SEARCH PANEL -->
+    <div class="panel accent-red">
+      <div class="corner-tl"></div><div class="corner-br"></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="dot dot-red"></span>Part &amp; OEM Search</div>
+      </div>
+      <!-- Search mode tabs -->
+      <div class="tab-row" style="margin-bottom:10px">
+        <button class="tab-btn active" id="srchTab-part" onclick="switchSearchTab('part')">Part Number</button>
+        <button class="tab-btn"        id="srchTab-oem"  onclick="switchSearchTab('oem')">OEM / Interchange</button>
+      </div>
+
+      <!-- Part Number tab -->
+      <div id="srchPane-part">
+        <div class="section-label">Enter part numbers (comma or newline separated)</div>
+        <textarea class="dark-input" id="searchInput" rows="4"
+          placeholder="AC3030119, AC3030124&#10;FO3030103&#10;CH3030107"></textarea>
+        <div class="btn-row">
+          <button class="grad-btn btn-red"   onclick="doSearch()">&#9656; Search</button>
+          <button class="grad-btn btn-blue"  onclick="searchAll()">Search All</button>
+          <button class="grad-btn btn-ghost" onclick="clearSearch()">Clear</button>
+        </div>
+      </div>
+
+      <!-- OEM / Interchange tab -->
+      <div id="srchPane-oem" style="display:none">
+        <div class="oem-hint" style="margin-bottom:8px">
+          ⬡ Searches all Interchange1–9 PartNumber columns automatically
+        </div>
+        <div class="section-label">Enter OEM / interchange numbers (comma or newline separated)</div>
+        <textarea class="dark-input" id="oemSearchInput" rows="4"
+          placeholder="12345678&#10;AB9876, 55443322&#10;OEM-00123"></textarea>
+        <div class="btn-row">
+          <button class="grad-btn btn-teal"  onclick="doOemSearch()">&#9656; Search OEM</button>
+          <button class="grad-btn btn-ghost" onclick="clearOemSearch()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Unified Results Panel -->
+  <div class="panel accent-green">
+    <div class="corner-tl"></div><div class="corner-br"></div>
+    <div class="panel-header">
+      <div class="panel-title"><span class="dot dot-green"></span>Dimension Results</div>
+      <div style="display:flex;gap:8px" id="resultsBtnRow">
+        <!-- Part buttons (shown by default) -->
+        <span id="btnsPart">
+          <button class="grad-btn btn-green"  onclick="copyResults()"  style="font-size:11px;padding:6px 14px">&#9112; Copy</button>
+          <button class="grad-btn btn-purple" onclick="exportCSV()"    style="font-size:11px;padding:6px 14px">&#8659; CSV</button>
+        </span>
+        <!-- OEM buttons (hidden by default) -->
+        <span id="btnsOem" style="display:none">
+          <button class="grad-btn btn-teal"   onclick="copyOemResults()" style="font-size:11px;padding:6px 14px">&#9112; Copy OEM</button>
+          <button class="grad-btn btn-ghost"  onclick="exportOemCSV()"   style="font-size:11px;padding:6px 14px">&#8659; CSV</button>
+        </span>
+      </div>
+    </div>
+    <!-- Part results -->
+    <div id="resultsArea">
+      <div class="empty-state"><span class="empty-icon">⊙</span>Load a file and search for part numbers to see dimension data here.</div>
+    </div>
+    <!-- OEM results (hidden by default) -->
+    <div id="oemResultsArea" style="display:none">
+      <div class="empty-state"><span class="empty-icon">◎</span>Switch to OEM tab, enter interchange numbers and click Search OEM.</div>
+    </div>
+  </div>
+
+  <!-- ROW 4: EU Dimension Processor -->
+  <div class="panel accent-amber">
+    <div class="corner-tl"></div><div class="corner-br"></div>
+    <div class="panel-header">
+      <div class="panel-title"><span class="dot dot-amber"></span>EU Dimension Processor</div>
+    </div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('paste')">Paste Input</button>
+      <button class="tab-btn"        onclick="switchTab('output')">Table Output</button>
+    </div>
+    <div class="tab-panel active" id="tab-paste">
+      <div class="section-label">Paste raw dimension text — blank lines separate individual items</div>
+      <textarea class="dark-input" id="euInput" rows="6"
+        placeholder="Length: 20.41 in&#10;Width: 3.6 in&#10;Height: 33.01 in&#10;Weight: 7.3 lbs&#10;&#10;7.8 x 4.5 x 22 inches  8.2 lbs&#10;&#10;Item Dimensions: 19.69 x 6.9 x 33.27 inches&#10;Item Weight: 9.7 pounds"></textarea>
+      <div class="btn-row">
+        <button class="grad-btn btn-amber" onclick="euConvert()">&#9654; Convert</button>
+        <button class="grad-btn btn-green" onclick="euCopy()">&#9112; Copy</button>
+        <button class="grad-btn btn-ghost" onclick="euClear()">Clear</button>
+      </div>
+    </div>
+    <div class="tab-panel" id="tab-output">
+      <div id="euResults">
+        <div class="empty-state"><span class="empty-icon">◈</span>Switch to Paste Input tab, enter text and click Convert.</div>
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="grad-btn btn-green" onclick="euCopy()">&#9112; Copy to Clipboard</button>
+        <button class="grad-btn btn-ghost" onclick="switchTab('paste')">&#8592; Back to Input</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+  <!-- REPORT LOG PANEL -->
+  <div class="log-panel">
+    <div class="corner-tl"></div><div class="corner-br"></div>
+    <div class="log-header">
+      <div class="log-header-left">
+        <div class="log-title">
+          <span class="dot dot-teal"></span>Activity Report Log
+        </div>
+        <span class="log-count-badge" id="logCountBadge">0 entries</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div class="log-filter-row">
+          <button class="log-filter-btn active-filter" onclick="filterLog('all', this)">All</button>
+          <button class="log-filter-btn" onclick="filterLog('part', this)">Part Search</button>
+          <button class="log-filter-btn" onclick="filterLog('oem', this)">OEM Search</button>
+          <button class="log-filter-btn" onclick="filterLog('eu', this)">EU Processor</button>
+        </div>
+        <button class="grad-btn btn-ghost" style="font-size:11px;padding:5px 14px" onclick="clearLog()">Clear Log</button>
+      </div>
+    </div>
+    <div class="log-body" id="logBody">
+      <div class="log-empty-state" id="logEmpty">
+        <span class="log-empty-icon">◉</span>
+        No activity recorded yet. Search for part numbers or process EU dimensions to populate this log.
+      </div>
+    </div>
+  </div>
+
+<footer style="text-align:center;padding:0 0 20px;font-family:var(--font-mono);font-size:10px;color:var(--text-dim);letter-spacing:1px">
+  DIMENSION PROCESSOR DASHBOARD &nbsp;|&nbsp; KARPARTS360 &nbsp;|&nbsp; 2025
+</footer>
+
+<script>
+
+/* ============================================================
+   SEARCH TAB SWITCHER
+============================================================ */
+let searchMode = 'part'; // 'part' | 'oem'
+
+function switchSearchTab(mode) {
+  searchMode = mode;
+  // tab buttons
+  document.getElementById('srchTab-part').classList.toggle('active', mode === 'part');
+  document.getElementById('srchTab-oem').classList.toggle('active', mode === 'oem');
+  // input panes
+  document.getElementById('srchPane-part').style.display = mode === 'part' ? '' : 'none';
+  document.getElementById('srchPane-oem').style.display  = mode === 'oem'  ? '' : 'none';
+  // result areas + copy buttons
+  showResultsFor(mode);
+}
+
+function showResultsFor(mode) {
+  document.getElementById('resultsArea').style.display    = mode === 'part' ? '' : 'none';
+  document.getElementById('oemResultsArea').style.display = mode === 'oem'  ? '' : 'none';
+  document.getElementById('btnsPart').style.display       = mode === 'part' ? '' : 'none';
+  document.getElementById('btnsOem').style.display        = mode === 'oem'  ? '' : 'none';
+}
+/* ============================================================
+   DATA STORES
+   partData  — { "PARTNUMBER": { length, width, height, weight } }
+   oemIndex  — { "INTERCHANGE_PN": { partNumber, source, length, width, height, weight } }
+============================================================ */
+let partData        = {};
+let oemIndex        = {};
+let lastResults     = [];
+let lastOemResults  = [];
+
+/* ── helper: find first matching column ── */
+function findCol(row, keys) {
+  for (const k of keys) {
+    if (row[k] !== undefined && row[k] !== '') return row[k];
+  }
+  return '';
+}
+
+/* ============================================================
+   FILE LOAD
+============================================================ */
+// ── getCol helper (shared) ────────────────────────────────────────
+function getColVal(row, idx) {
+  if (idx < 0) return '';
+  const v = row[idx];
+  if (v === undefined || v === null || v === '') return '';
+  if (typeof v === 'number') return parseFloat(v.toFixed(4));
+  const s = v.toString().trim();
+  const n = parseFloat(s);
+  return (!isNaN(n) && s !== '') ? parseFloat(n.toFixed(4)) : s;
+}
+
+// ── flexible header resolver ──────────────────────────────────────
+function resolveHdrIdx(hdr, candidates) {
+  for (const c of candidates) {
+    const i = hdr.findIndex(h => h.toLowerCase() === c.toLowerCase());
+    if (i !== -1) return i;
+  }
+  for (const c of candidates) {
+    const i = hdr.findIndex(h => h.toLowerCase().startsWith(c.toLowerCase()));
+    if (i !== -1) return i;
+  }
+  return -1;
+}
+
+function loadFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  // Reset state
+  partData = {}; oemIndex = {};
+  document.getElementById('fileStatus').textContent = 'Reading ' + file.name + '…';
+  document.getElementById('loadProgressWrap').classList.add('visible');
+  document.getElementById('loadProgressFill').style.width = '0%';
+  document.getElementById('loadProgressText').textContent  = 'Reading file…';
+  document.getElementById('loadProgressPct').textContent   = '0%';
+  document.getElementById('dropZone').classList.remove('loaded');
+  document.getElementById('statTotal').textContent   = '—';
+  document.getElementById('statWith').textContent    = '—';
+  document.getElementById('statMissing').textContent = '—';
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      // Step 1 — parse workbook (XLSX handles this efficiently)
+      document.getElementById('loadProgressText').textContent = 'Parsing workbook…';
+      document.getElementById('loadProgressFill').style.width = '8%';
+      document.getElementById('loadProgressPct').textContent  = '8%';
+
+      const wb = XLSX.read(e.target.result, { type: 'array', raw: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+
+      document.getElementById('loadProgressText').textContent = 'Converting to rows…';
+      document.getElementById('loadProgressFill').style.width = '18%';
+      document.getElementById('loadProgressPct').textContent  = '18%';
+
+      // Use sheet_to_json once with raw:true — fastest path
+      const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+
+      document.getElementById('loadProgressText').textContent = 'Resolving columns…';
+      document.getElementById('loadProgressFill').style.width = '25%';
+      document.getElementById('loadProgressPct').textContent  = '25%';
+
+      // Step 2 — resolve column indices from header row
+      const hdr = rawRows[0] ? rawRows[0].map(h => (h || '').toString().trim()) : [];
+      const hdrIdx = (c) => resolveHdrIdx(hdr, c);
+
+      const iLen = hdrIdx(['LENGTH (In)','Length (In)','LENGTH(In)','LENGTH (in)','Length (in)','Length','LENGTH']);
+      const iWid = hdrIdx(['WIDTH (In)','Width (In)','WIDTH(In)','WIDTH (in)','Width (in)','Width','WIDTH']);
+      const iHgt = hdrIdx(['HEIGHT (In)','Height (In)','HEIGHT(In)','HEIGHT (in)','Height (in)','Height','HEIGHT']);
+      const iWgt = hdrIdx(['WEIGHT (lbs)','Weight (lbs)','WEIGHT(lbs)','WEIGHT (lb)','Weight (lb)','Weight','WEIGHT']);
+      const iPN  = hdrIdx(['PartNumber','Part Number','PARTNUMBER','part_number','Attribute1Value','ATTRIBUTE1VALUE']);
+      const iInv = hdrIdx(['Inventory Number','InventoryNumber','inventory_number','Inventory']);
+
+      const ixCols = [];
+      for (let n = 1; n <= 9; n++) {
+        const idx = hdrIdx([
+          `Interchange${n}_PartNumber`,
+          `Interchange${n}PartNumber`,
+          n === 1 ? 'Attribute2Value' : `Interchange${n}`,
+        ]);
+        if (idx >= 0) ixCols.push({ idx, label: hdr[idx] || 'IX' + n });
+      }
+
+      const isPartsAuthority = iPN >= 0 && hdr[iPN] && hdr[iPN].toLowerCase().includes('attribute1value');
+      const formatLabel = isPartsAuthority ? 'Parts Authority / CA Format' : 'PIES Format';
+      console.log('[DimProc] Format:', formatLabel, '| L:', iLen, 'W:', iWid, 'H:', iHgt, 'Wt:', iWgt, 'PN:', iPN, 'IXcols:', ixCols.length);
+
+      // Step 3 — process rows in async chunks to avoid freezing the browser
+      // Chunk size tuned for 60fps: ~5ms per chunk at 5000 rows/chunk
+      const CHUNK = 5000;
+      const total_rows = rawRows.length - 1; // exclude header
+      let ri = 1;
+      let withDims = 0;
+
+      document.getElementById('loadProgressText').textContent = 'Indexing parts…';
+
+      function processChunk() {
+        const end = Math.min(ri + CHUNK, rawRows.length);
+
+        for (; ri < end; ri++) {
+          const row = rawRows[ri];
+          if (!row || row.length === 0) continue;
+
+          // ── Part Number ──────────────────────────────────────────
+          let pn = '';
+          if (iPN >= 0 && row[iPN] !== undefined && row[iPN] !== '') {
+            pn = row[iPN].toString().trim().toUpperCase();
+          } else if (iInv >= 0 && row[iInv] !== undefined && row[iInv] !== '') {
+            pn = row[iInv].toString().trim().toUpperCase();
+          }
+
+          if (pn) {
+            const entry = {
+              length: getColVal(row, iLen),
+              width:  getColVal(row, iWid),
+              height: getColVal(row, iHgt),
+              weight: getColVal(row, iWgt),
+              _row:   ri + 1,
+            };
+            const hasDims = entry.length!==''||entry.width!==''||entry.height!==''||entry.weight!=='';
+            if (!partData[pn]) {
+              partData[pn] = entry;
+              if (hasDims) withDims++;
+            } else if (hasDims) {
+              const ex = partData[pn];
+              const exEmpty = ex.length===''&&ex.width===''&&ex.height===''&&ex.weight==='';
+              if (exEmpty) { partData[pn] = entry; withDims++; }
+            }
+          }
+
+          // ── OEM Interchange index ────────────────────────────────
+          if (ixCols.length > 0) {
+            const dims = {
+              length: getColVal(row, iLen),
+              width:  getColVal(row, iWid),
+              height: getColVal(row, iHgt),
+              weight: getColVal(row, iWgt),
+            };
+            let rowPN = '';
+            if (iPN >= 0)       rowPN = (row[iPN]  || '').toString().trim().toUpperCase();
+            if (!rowPN && iInv >= 0) rowPN = (row[iInv] || '').toString().trim().toUpperCase();
+
+            ixCols.forEach(({ idx, label }) => {
+              const val = (row[idx] || '').toString().trim().toUpperCase();
+              if (val && !oemIndex[val]) {
+                oemIndex[val] = { partNumber: rowPN, source: label, ...dims };
+              }
+            });
+          }
+        }
+
+        // ── Update progress UI ───────────────────────────────────
+        const processed = ri - 1;
+        const pct = Math.min(25 + Math.round((processed / total_rows) * 70), 95);
+        document.getElementById('loadProgressFill').style.width = pct + '%';
+        document.getElementById('loadProgressPct').textContent  = pct + '%';
+        document.getElementById('loadProgressText').textContent =
+          'Indexed ' + processed.toLocaleString() + ' / ' + total_rows.toLocaleString() + ' rows…';
+
+        if (ri < rawRows.length) {
+          // Yield to browser between chunks — keeps UI responsive
+          setTimeout(processChunk, 0);
+        } else {
+          // ── DONE ────────────────────────────────────────────────
+          const totalParts = Object.keys(partData).length;
+          const oemTotal   = Object.keys(oemIndex).length;
+
+          document.getElementById('statTotal').textContent   = totalParts.toLocaleString();
+          document.getElementById('statWith').textContent    = withDims.toLocaleString();
+          document.getElementById('statMissing').textContent = (totalParts - withDims).toLocaleString();
+
+          document.getElementById('dropZone').classList.add('loaded');
+          document.getElementById('fileStatus').textContent =
+            file.name + ' [' + formatLabel + '] — ' +
+            totalParts.toLocaleString() + ' parts · ' +
+            oemTotal.toLocaleString() + ' interchange entries';
+
+          document.getElementById('loadProgressFill').style.width = '100%';
+          document.getElementById('loadProgressPct').textContent  = '100%';
+          document.getElementById('loadProgressText').textContent = '✓ Ready';
+
+          setTimeout(() => {
+            document.getElementById('loadProgressWrap').classList.remove('visible');
+          }, 1800);
+
+          console.log('[DimProc] Done — parts:', totalParts, 'oem:', oemTotal);
+        }
+      }
+
+      // Kick off first chunk after a small delay so the UI can paint the progress bar
+      setTimeout(processChunk, 50);
+
+    } catch(err) {
+      document.getElementById('fileStatus').textContent = '❌ Error: ' + err.message;
+      document.getElementById('loadProgressWrap').classList.remove('visible');
+      document.getElementById('dropZone').classList.remove('loaded');
+      console.error('[DimProc] Load error:', err);
+    }
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+/* drag & drop */
+const dz = document.getElementById('dropZone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f) {
+    const inp = document.getElementById('fileInput');
+    const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
+    loadFile(inp);
+  }
+});
+
+/* ============================================================
+   PART NUMBER SEARCH
+============================================================ */
+function doSearch() {
+  const raw = document.getElementById('searchInput').value;
+  const parts = raw.split(/[\n,;]+/).map(s=>s.trim().toUpperCase()).filter(s=>s.length>0);
+  if (!parts.length) return;
+  if (!Object.keys(partData).length) {
+    document.getElementById('resultsArea').innerHTML =
+      '<div class="empty-state"><span class="empty-icon">⚠</span>Please load an .xlsx file first.</div>';
+    return;
+  }
+  lastResults = parts.map(pn => {
+    // 1. Exact match (already uppercased)
+    let d = partData[pn];
+    // 2. Trimmed match (handles accidental whitespace in the file)
+    if (!d) {
+      const trimKey = Object.keys(partData).find(k => k.trim() === pn);
+      if (trimKey) d = partData[trimKey];
+    }
+    // 3. Case-insensitive partial match as last resort
+    if (!d) {
+      const looseKey = Object.keys(partData).find(k => k.replace(/\s+/g,'') === pn.replace(/\s+/g,''));
+      if (looseKey) d = partData[looseKey];
+    }
+    return d
+      ? { pn, ...d, found: true }
+      : { pn, length: '', width: '', height: '', weight: '', found: false };
+  });
+  showResultsFor('part');
+  renderResults();
+  // log activity
+  const foundCount = lastResults.filter(r => r.found).length;
+  const sample = parts.slice(0,3).join(', ') + (parts.length > 3 ? ` +${parts.length-3} more` : '');
+  logActivity('part', `Searched: ${sample}`, foundCount, lastResults.length);
+}
+
+function searchAll() {
+  if (!Object.keys(partData).length) {
+    document.getElementById('resultsArea').innerHTML =
+      '<div class="empty-state"><span class="empty-icon">⚠</span>Please load an .xlsx file first.</div>';
+    return;
+  }
+  lastResults = Object.entries(partData).map(([pn,d])=>({pn,...d,found:true}));
+  renderResults();
+  logActivity('part', 'Searched ALL parts in library', lastResults.length, lastResults.length);
+}
+
+function renderResults() {
+  if (!lastResults.length) {
+    document.getElementById('resultsArea').innerHTML =
+      '<div class="empty-state"><span class="empty-icon">⊙</span>No results found.</div>';
+    return;
+  }
+  // fmtV: show N/A for truly missing, show value for everything else
+  // including 0 which is a valid dimension
+  const fmtV = v => {
+    if (v === '' || v === undefined || v === null) {
+      return '<span class="col-empty">N/A</span>';
+    }
+    // Numeric: format with up to 2 decimal places, strip trailing zeros
+    if (typeof v === 'number') {
+      const formatted = Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/\.?0+$/, '');
+      return `<span class="col-val">${formatted}</span>`;
+    }
+    return `<span class="col-val">${v}</span>`;
+  };
+
+  let html = '<div class="table-wrap"><table class="data-table"><thead><tr>'
+    + '<th style="color:var(--accent-amber)">Part Number</th>'
+    + '<th style="color:var(--accent-blue)">Length (in)</th>'
+    + '<th style="color:var(--accent-blue)">Width (in)</th>'
+    + '<th style="color:var(--accent-blue)">Height (in)</th>'
+    + '<th style="color:var(--accent-green)">Weight (lbs)</th>'
+    + '<th style="color:var(--text-muted)">Status</th>'
+    + '</tr></thead><tbody>';
+
+  lastResults.forEach(r => {
+    const badge = r.found
+      ? '<span class="badge badge-found">Found</span>'
+      : '<span class="badge badge-missing">Not found</span>';
+    const rowSrc = r._row ? ` title="Source: Excel row ${r._row}"` : '';
+    html += `<tr>
+      <td class="col-pn"${rowSrc}>${r.pn}</td>
+      <td>${fmtV(r.length)}</td><td>${fmtV(r.width)}</td>
+      <td>${fmtV(r.height)}</td><td>${fmtV(r.weight)}</td>
+      <td>${badge}</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('resultsArea').innerHTML = html;
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  lastResults = [];
+  document.getElementById('resultsArea').innerHTML =
+    '<div class="empty-state"><span class="empty-icon">⊙</span>Load a file and search for part numbers to see dimension data here.</div>';
+}
+
+function fmtNum(v) {
+  if (v === '' || v === undefined || v === null) return 'N/A';
+  if (typeof v === 'number') {
+    return Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/\.?0+$/, '');
+  }
+  return String(v);
+}
+
+function copyResults() {
+  if (!lastResults.length) { alert('No results to copy.'); return; }
+  const txt = lastResults.map(r=>[fmtNum(r.length),fmtNum(r.width),fmtNum(r.height),fmtNum(r.weight)].join('\t')).join('\n');
+  writeClipboard(txt, 'Copied! (Length  Width  Height  Weight — tab-separated per row)');
+}
+
+function exportCSV() {
+  if (!lastResults.length) { alert('No results to export.'); return; }
+  const hdr = 'PartNumber,LENGTH (In),WIDTH (In),HEIGHT (In),WEIGHT (lbs)';
+  const rows = lastResults.map(r=>[r.pn,fmtNum(r.length),fmtNum(r.width),fmtNum(r.height),fmtNum(r.weight)].join(','));
+  dlCSV([hdr,...rows].join('\n'), 'dimension_results.csv');
+}
+
+/* ============================================================
+   OEM / INTERCHANGE SEARCH
+============================================================ */
+function doOemSearch() {
+  const raw = document.getElementById('oemSearchInput').value;
+  const nums = raw.split(/[\n,;]+/).map(s=>s.trim().toUpperCase()).filter(s=>s.length>0);
+  if (!nums.length) return;
+
+  if (!Object.keys(oemIndex).length) {
+    document.getElementById('oemResultsArea').innerHTML =
+      '<div class="empty-state"><span class="empty-icon">⚠</span>Please load an .xlsx file first.</div>';
+    return;
+  }
+
+  lastOemResults = nums.map(oem => {
+    const hit = oemIndex[oem];
+    if (hit) return { oem, partNumber:hit.partNumber, source:hit.source, length:hit.length, width:hit.width, height:hit.height, weight:hit.weight, found:true };
+    return { oem, partNumber:'', source:'', length:'', width:'', height:'', weight:'', found:false };
+  });
+
+  showResultsFor('oem');
+  renderOemResults();
+  const oemFound = lastOemResults.filter(r => r.found).length;
+  const oemSample = nums.slice(0,3).join(', ') + (nums.length > 3 ? ` +${nums.length-3} more` : '');
+  logActivity('oem', `OEM searched: ${oemSample}`, oemFound, lastOemResults.length);
+}
+
+function renderOemResults() {
+  if (!lastOemResults.length) {
+    document.getElementById('oemResultsArea').innerHTML =
+      '<div class="empty-state"><span class="empty-icon">◎</span>No results.</div>';
+    return;
+  }
+  // fmtV: show N/A for truly missing, show value for everything else
+  // including 0 which is a valid dimension
+  const fmtV = v => {
+    if (v === '' || v === undefined || v === null) {
+      return '<span class="col-empty">N/A</span>';
+    }
+    // Numeric: format with up to 2 decimal places, strip trailing zeros
+    if (typeof v === 'number') {
+      const formatted = Number.isInteger(v) ? v.toString() : v.toFixed(2).replace(/\.?0+$/, '');
+      return `<span class="col-val">${formatted}</span>`;
+    }
+    return `<span class="col-val">${v}</span>`;
+  };
+
+  let html = '<div class="table-wrap"><table class="data-table"><thead><tr>'
+    + '<th style="color:var(--accent-teal)">OEM / Interchange #</th>'
+    + '<th style="color:var(--accent-amber)">Matched Part #</th>'
+    + '<th style="color:var(--text-muted)">Source</th>'
+    + '<th style="color:var(--accent-blue)">Length (in)</th>'
+    + '<th style="color:var(--accent-blue)">Width (in)</th>'
+    + '<th style="color:var(--accent-blue)">Height (in)</th>'
+    + '<th style="color:var(--accent-green)">Weight (lbs)</th>'
+    + '<th style="color:var(--text-muted)">Status</th>'
+    + '</tr></thead><tbody>';
+
+  lastOemResults.forEach(r => {
+    const srcBadge = r.source === 'IX1 (Col P)'
+      ? '<span class="badge badge-ix1">IX1 Col P</span>'
+      : r.source === 'IX2 (Col R)'
+        ? '<span class="badge badge-ix2">IX2 Col R</span>'
+        : '';
+    const statusBadge = r.found
+      ? '<span class="badge badge-found">Found</span>'
+      : '<span class="badge badge-missing">Not found</span>';
+    html += `<tr>
+      <td class="col-oem">${r.oem}</td>
+      <td class="col-pn">${r.partNumber||'<span class="col-empty">—</span>'}</td>
+      <td>${srcBadge}</td>
+      <td>${fmtV(r.length)}</td><td>${fmtV(r.width)}</td>
+      <td>${fmtV(r.height)}</td><td>${fmtV(r.weight)}</td>
+      <td>${statusBadge}</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('oemResultsArea').innerHTML = html;
+}
+
+function clearOemSearch() {
+  document.getElementById('oemSearchInput').value = '';
+  lastOemResults = [];
+  document.getElementById('oemResultsArea').innerHTML =
+    '<div class="empty-state"><span class="empty-icon">◎</span>Enter OEM numbers on the left and click Search OEM.</div>';
+}
+
+function copyOemResults() {
+  if (!lastOemResults.length) { alert('No OEM results to copy.'); return; }
+  const txt = lastOemResults.map(r=>[r.length,r.width,r.height,r.weight].map(v=>v===undefined?'':v).join('\t')).join('\n');
+  writeClipboard(txt, 'OEM results copied! (Length  Width  Height  Weight — tab-separated per row)');
+}
+
+function exportOemCSV() {
+  if (!lastOemResults.length) { alert('No OEM results to export.'); return; }
+  const hdr = 'OEM_Number,MatchedPartNumber,SourceColumn,LENGTH (In),WIDTH (In),HEIGHT (In),WEIGHT (lbs)';
+  const rows = lastOemResults.map(r=>[r.oem,r.partNumber,r.source,r.length,r.width,r.height,r.weight].map(v=>v===undefined?'':v).join(','));
+  dlCSV([hdr,...rows].join('\n'), 'oem_results.csv');
+}
+
+/* ============================================================
+   UTILITIES
+============================================================ */
+function writeClipboard(text, msg) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(()=>alert(msg)).catch(()=>fallbackCopy(text,msg));
+  } else { fallbackCopy(text, msg); }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+  document.body.removeChild(ta); alert(msg);
+}
+function dlCSV(csv, filename) {
+  const blob = new Blob([csv],{type:'text/csv'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   EU DIMENSION PROCESSOR TABS
+============================================================ */
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['paste','output'][i]===name);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+/* ============================================================
+   EU DIMENSION PROCESSOR — PARSING ENGINE
+============================================================ */
+function normalizeText(s){return(s||'').replace(/\u00A0/g,' ').replace(/[×]/g,'x').replace(/[""]/g,'"').replace(/[']/g,"'").trim();}
+function parseSmartNumber(s){s=(s||'').toString();const m=s.match(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+/);if(!m)return NaN;let t=m[0];if(t.indexOf(',')!==-1&&t.indexOf('.')!==-1)t=t.replace(/,/g,'');else if(t.indexOf(',')!==-1)t=t.replace(/,/g,'.');return parseFloat(t);}
+function formatDecimal(v){const n=parseFloat(v);return isFinite(n)?n.toFixed(2):'';}
+function inchesFromValueUnit(value,unit){const v=parseSmartNumber(value);if(!isFinite(v))return NaN;const u=(unit||'').toLowerCase().replace(/\./g,'');if(!u||u==='in'||u==='inch'||u==='inches')return v;if(u==='cm'||u==='centimeter'||u==='centimeters')return v/2.54;if(u==='mm'||u==='millimeter'||u==='millimeters')return v/25.4;if(u==='m'||u==='meter'||u==='meters')return v*39.3700787402;return v;}
+function lbsFromValueUnit(value,unit){const v=parseSmartNumber(value);if(!isFinite(v))return NaN;const u=(unit||'').toLowerCase().replace(/\./g,'');if(!u||u==='lb'||u==='lbs'||u==='pound'||u==='pounds')return v;if(u==='oz'||u==='ounce'||u==='ounces')return v/16;if(u==='kg'||u==='kgs'||u==='kilogram'||u==='kilograms')return v*2.2046226218;if(u==='g'||u==='gram'||u==='grams')return v*0.0022046226218;return v;}
+function parseDimensionTriplet(line){let s=normalizeText(line);s=s.replace(/\(.*?\)/g,' ').replace(/"/g,' ');const unitHint=(s.match(/\b(inches|inch|in|cm|mm|meters|meter|m)\b/i)||[null,''])[1].toLowerCase();const re=/(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(inches|inch|in|cm|mm|meters|meter|m)?\s*[x]\s*(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(inches|inch|in|cm|mm|meters|meter|m)?\s*[x]\s*(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(inches|inch|in|cm|mm|meters|meter|m)?/i;const m=s.match(re);if(!m)return null;const L=inchesFromValueUnit(m[1],m[2]||unitHint),W=inchesFromValueUnit(m[3],m[4]||unitHint),H=inchesFromValueUnit(m[5],m[6]||unitHint);if(!isFinite(L)||!isFinite(W)||!isFinite(H))return null;return{length:L,width:W,height:H};}
+function parseWeight(line){const s=normalizeText(line);let total=0,found=false;const re=/(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(lb|lbs|pound|pounds|oz|ounce|ounces|kg|kgs|kilogram|kilograms|g|gram|grams)\b/ig;let m;while((m=re.exec(s))!==null){const v=lbsFromValueUnit(m[1],m[2]);if(isFinite(v)){total+=v;found=true;}}if(found)return total;if(/\bweight\b/i.test(s)){const n=parseSmartNumber(s);if(isFinite(n))return n;}return NaN;}
+function parseSingleValueLine(line,keys){const s=normalizeText(line);for(let i=0;i<keys.length;i++){const re=new RegExp('^\\s*'+keys[i]+'\\s*(?:\\(|\\[)?\\s*(inches|inch|in|cm|mm|meters|meter|m)?\\s*(?:\\)|\\])?\\s*[:\\-]?\\s*(.*)$','i');const m=s.match(re);if(m){const u=(m[1]||'').toLowerCase(),rest=(m[2]||'').trim();const n=inchesFromValueUnit(rest,u);if(isFinite(n))return n;const f=parseSmartNumber(rest);if(isFinite(f))return f;}}return NaN;}
+function parseBlock(blockText){const lines=normalizeText(blockText).split('\n').map(x=>normalizeText(x)).filter(x=>x.length>0);let length=NaN,width=NaN,height=NaN,weight=NaN;const LK=['length','item\\s*length','product\\s*length','package\\s*length','overall\\s*length','len','l'];const WK=['width','item\\s*width','product\\s*width','package\\s*width','overall\\s*width','wid','w'];const HK=['height','item\\s*height','product\\s*height','package\\s*height','overall\\s*height','ht','h'];for(let i=0;i<lines.length;i++){const line=lines[i];if(line.indexOf('\t')!==-1){const p=line.split('\t').map(x=>normalizeText(x));if(p.length>=4){const a=parseSmartNumber(p[0]),b=parseSmartNumber(p[1]),c=parseSmartNumber(p[2]);if(isFinite(a)&&isFinite(b)&&isFinite(c)){if(!isFinite(length))length=a;if(!isFinite(width))width=b;if(!isFinite(height))height=c;const w=parseWeight(p[3]);if(isFinite(w)&&!isFinite(weight))weight=w;else if(!isFinite(weight)){const wn=parseSmartNumber(p[3]);if(isFinite(wn))weight=wn;}}}}if(line.indexOf(',')!==-1){const p=line.split(',').map(x=>normalizeText(x));if(p.length===4){const a=parseSmartNumber(p[0]),b=parseSmartNumber(p[1]),c=parseSmartNumber(p[2]);if(isFinite(a)&&isFinite(b)&&isFinite(c)){if(!isFinite(length))length=a;if(!isFinite(width))width=b;if(!isFinite(height))height=c;const w=parseWeight(p[3]);if(isFinite(w)&&!isFinite(weight))weight=w;else if(!isFinite(weight)){const wn=parseSmartNumber(p[3]);if(isFinite(wn))weight=wn;}}}}if(!isFinite(length)){const v=parseSingleValueLine(line,LK);if(isFinite(v))length=v;}if(!isFinite(width)){const v=parseSingleValueLine(line,WK);if(isFinite(v))width=v;}if(!isFinite(height)){const v=parseSingleValueLine(line,HK);if(isFinite(v))height=v;}const d=parseDimensionTriplet(line);if(d){if(!isFinite(length))length=d.length;if(!isFinite(width))width=d.width;if(!isFinite(height))height=d.height;}if(!isFinite(weight)){const w=parseWeight(line);if(isFinite(w))weight=w;}}return{length,width,height,weight};}
+
+let euRows = [];
+function euConvert(){
+  const text=document.getElementById('euInput').value;
+  const normalized=normalizeText(text);
+  if(!normalized){document.getElementById('euResults').innerHTML='<div class="empty-state"><span class="empty-icon">◈</span>No input detected.</div>';return;}
+  const blocks=normalized.split(/\n\s*\n+/).map(b=>b.trim()).filter(b=>b.length>0);
+  euRows=[];
+  blocks.forEach(b=>{const p=parseBlock(b);if(isFinite(p.length)||isFinite(p.width)||isFinite(p.height)||isFinite(p.weight))euRows.push([formatDecimal(p.length),formatDecimal(p.width),formatDecimal(p.height),formatDecimal(p.weight)]);});
+  if(!euRows.length){document.getElementById('euResults').innerHTML='<div class="empty-state"><span class="empty-icon">◈</span>No dimension data found in input.</div>';switchTab('output');return;}
+  const fmtC=v=>v?`<span style="color:var(--text-primary)">${v}</span>`:'<span style="color:var(--text-dim)">—</span>';
+  let html='<div class="table-wrap"><table class="eu-table"><thead><tr><th>Length (inch)</th><th>Width (inch)</th><th>Height (inch)</th><th>Weight (lbs)</th></tr></thead><tbody>';
+  euRows.forEach(r=>{html+=`<tr><td>${fmtC(r[0])}</td><td>${fmtC(r[1])}</td><td>${fmtC(r[2])}</td><td>${fmtC(r[3])}</td></tr>`;});
+  html+='</tbody></table></div>';
+  document.getElementById('euResults').innerHTML=html;
+  switchTab('output');
+  logActivity('eu', `Converted ${blocks.length} block${blocks.length===1?'':'s'} from EU input`, euRows.length, blocks.length);
+}
+function euClear(){document.getElementById('euInput').value='';document.getElementById('euResults').innerHTML='<div class="empty-state"><span class="empty-icon">◈</span>Switch to Paste Input tab, enter text and click Convert.</div>';euRows=[];switchTab('paste');}
+function euCopy(){if(!euRows.length){alert('No data to copy. Run Convert first.');return;}writeClipboard(euRows.map(r=>r.join('\t')).join('\n'),'EU dimension data copied! Paste into Excel.');}
+
+/* ============================================================
+   REPORT LOG
+============================================================ */
+let activityLog = [];
+let logFilter   = 'all';
+
+const PANEL_META = {
+  part: { label: 'Part Number Search', cls: 'log-pn-part', icon: '⊙' },
+  oem:  { label: 'OEM/Interchange Search', cls: 'log-pn-oem', icon: '◎' },
+  eu:   { label: 'EU Dimension Processor', cls: 'log-pn-eu', icon: '◈' },
+};
+
+function logActivity(panel, message, found, total) {
+  const now = new Date();
+  const ts  = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false });
+  const dt  = now.toLocaleDateString('en-US', { month:'short', day:'2-digit' });
+  activityLog.unshift({ panel, message, found, total, ts, dt, id: Date.now() });
+  if (activityLog.length > 100) activityLog.pop();
+  renderLog();
+}
+
+function filterLog(filter, btn) {
+  logFilter = filter;
+  document.querySelectorAll('.log-filter-btn').forEach(b => b.classList.remove('active-filter'));
+  btn.classList.add('active-filter');
+  renderLog();
+}
+
+function clearLog() {
+  activityLog = [];
+  renderLog();
+}
+
+function renderLog() {
+  const body  = document.getElementById('logBody');
+  const empty = document.getElementById('logEmpty');
+  const badge = document.getElementById('logCountBadge');
+
+  const filtered = logFilter === 'all'
+    ? activityLog
+    : activityLog.filter(e => e.panel === logFilter);
+
+  badge.textContent = activityLog.length + (activityLog.length === 1 ? ' entry' : ' entries');
+
+  if (!filtered.length) {
+    body.innerHTML = `<div class="log-empty-state" id="logEmpty"><span class="log-empty-icon">◉</span>${
+      activityLog.length > 0
+        ? 'No entries for this filter.'
+        : 'No activity recorded yet. Search for part numbers or process EU dimensions to populate this log.'
+    }</div>`;
+    return;
+  }
+
+  let html = '';
+  filtered.forEach(e => {
+    const meta = PANEL_META[e.panel];
+
+    // Count display
+    let countHtml = '';
+    if (e.panel === 'eu') {
+      countHtml = `<div class="log-result-count">
+        <span class="log-count-num log-count-proc">${e.found}</span>
+        <span class="log-count-label">blocks</span>
+      </div>`;
+    } else {
+      const miss = e.total - e.found;
+      countHtml = `<div class="log-result-count" style="flex-direction:column;gap:2px">
+        <div style="display:flex;gap:5px;justify-content:flex-end">
+          <span class="log-count-num log-count-found">${e.found}</span><span class="log-count-label">found</span>
+          <span style="color:var(--border-bright)">·</span>
+          <span class="log-count-num log-count-miss">${miss}</span><span class="log-count-label">miss</span>
+        </div>
+        <div style="font-size:9px;color:var(--text-dim);text-align:right">${e.total} queried</div>
+      </div>`;
+    }
+
+    html += `<div class="log-entry" data-panel="${e.panel}">
+      <div class="log-ts">${e.dt} ${e.ts}</div>
+      <div>
+        <span class="log-panel-name ${meta.cls}">${meta.icon} ${meta.label}</span>
+      </div>
+      <div class="log-msg" title="${e.message}">${e.message}</div>
+      ${countHtml}
+    </div>`;
+  });
+
+  body.innerHTML = html;
+}
+</script>
+</body>
+</html>

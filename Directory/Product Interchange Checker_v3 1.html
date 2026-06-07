@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Offline Data Checker and Revisioner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+        body.dark-mode {
+            background: #121212;
+            color: #f0f0f0;
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: #fff;
+        }
+        body.dark-mode table {
+            background: #1e1e1e;
+            color: #eee;
+        }
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background: #333;
+            color: #fff;
+        }
+        body.dark-mode th {
+            background: #222;
+            color: #fff;
+        }
+        #outputTable,
+        #errorTable {
+            max-height: 300px;
+            overflow-y: auto;
+            display: block;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px 0;
+            cursor: pointer;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1b2230;
+            color: white;
+            padding: 10px 20px;
+        }
+        .header img {
+            height: 40px;
+            margin-right: 10px;
+        }
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        .toggle-button {
+            background: #2d3748;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+        .back-btn {
+            background-color: #ffffff00;
+            color: #5f5f5f;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .back-btn:hover {
+            background-color: #b4800e;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">
+            <img src="https://i.pinimg.com/280x280_RS/7c/d6/68/7cd66866200aec7fc9a7ef5e739ba00d.jpg" alt="KP360 Logo">
+            Product Interchange Checker
+        </div>
+        <div class="title">
+            <button class="toggle-button" onclick="toggleDarkMode()">Toggle Dark Mode</button>
+            <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+            <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+            <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+            <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+            <button class="back-btn" onclick="history.back();">← Back</button>
+            <button class="back-btn" onclick="window.location.href='Dimension Validator USAUTO SET.html';">Next →</button>
+        </div>
+    </div>
+
+    <h2>Instructions Please Read:</h2>
+    <h3>Copy WITHOUT Header – columns must be in this exact order: Owner | SKU | MPN | Supplier Title | PARTSLINK 1 | PARTSLINK 2 | PARTSLINK 3 | OEM 1 | OEM 2 | OEM 3 | Interchange Part Number 1 | Interchange Part Number 2 | Interchange Part Number 3</h3>
+
+    <textarea id="inputData" placeholder="Paste your tabular data here..."></textarea>
+    <button onclick="processData()">Process Data</button>
+
+    <h2>Flagged Errors</h2>
+    <div id="errorTable"></div>
+
+    <h2>Final Corrected Output</h2>
+    <button onclick="copyOutput()">Copy Final Output</button>
+    <div id="outputTable"></div>
+
+    <script>
+        let finalDataRows = [];
+        let finalHeaders = [];
+        const FIXED_HEADERS = ['Owner', 'SKU', 'MPN', 'Supplier Title', 'PARTSLINK 1', 'PARTSLINK 2', 'PARTSLINK 3', 'OEM 1', 'OEM 2', 'OEM 3', 'Interchange Part Number 1', 'Interchange Part Number 2', 'Interchange Part Number 3'];
+        function normalizeKey(s) { return (s || '').toString().toUpperCase().replace(/[\s-]/g, ''); }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        function processData() {
+            const rawInput = document.getElementById('inputData').value.trim();
+            if (!rawInput) {
+                alert('Please paste your data first.');
+                return;
+            }
+
+            const rows = rawInput.split('\n').map(line => line.split('\t'));
+            finalHeaders = FIXED_HEADERS.slice();
+
+            let dataRows = rows;
+            if (rows.length > 0) {
+                const r0 = rows[0].map(s => (s || '').trim().toLowerCase());
+                const f0 = FIXED_HEADERS.map(s => s.toLowerCase());
+                if (r0.length === f0.length && r0.every((v, i) => v === f0[i])) dataRows = rows.slice(1);
+            }
+
+            const errorMap = new Map();
+            finalDataRows = [];
+
+            dataRows.forEach((cols) => {
+                let rowErrors = [];
+                let sku = cols[finalHeaders.indexOf('SKU')] || '';
+                let owner = cols[finalHeaders.indexOf('Owner')] || '';
+
+                let invalidPartslinks = [];
+                function extractValidPartslinksWithInvalid(cols, headers, errorCollector, sku) {
+                    let raw = [];
+                    ['PARTSLINK 1', 'PARTSLINK 2', 'PARTSLINK 3'].forEach(field => {
+                        let val = cols[headers.indexOf(field)] || '';
+                        if (val && val.toUpperCase() !== 'N/A') {
+                            raw.push(...val.split(/,\s*|,/).map(v => v.trim().toUpperCase()));
+                        }
+                    });
+                    let seen = new Set();
+                    let valid = [];
+                    let invalid = [];
+                    raw.forEach(p => {
+                        if (/^[A-Z]{2}\d{7}$/.test(p)) {
+                            let lower = p.toLowerCase();
+                            if (!seen.has(lower)) {
+                                seen.add(lower);
+                                valid.push(p);
+                            }
+                        } else if (/^[A-Z]{2}\d{7}[A-Z]$/.test(p)) {
+                            if (p.endsWith('C')) {
+                                let lower = p.toLowerCase();
+                                if (!seen.has(lower)) {
+                                    seen.add(lower);
+                                    valid.push(p);
+                                }
+                            } else {
+                                errorCollector.push({ type: 'Invalid Partslink Extension (Only C allowed)', value: p });
+                                invalid.push(p);
+                            }
+                        } else {
+                            errorCollector.push({ type: 'Invalid Partslink Format (Must be AB1234567 or AB1234567C only)', value: p });
+                            invalid.push(p);
+                        }
+                    });
+                    return { valid: valid.slice(0, 100), invalid };
+                }
+
+                let { valid: partslinks, invalid: invalidPartslinksArr } = extractValidPartslinksWithInvalid(cols, finalHeaders, rowErrors, sku);
+                invalidPartslinks = invalidPartslinksArr;
+
+                let capaPartslinks = partslinks.filter(p => /^[A-Z]{2}\d{7}C$/.test(p));
+                capaPartslinks.forEach(capaPL => {
+                    let basePL = capaPL.slice(0, -1);
+                    if (!partslinks.includes(basePL)) {
+                        rowErrors.push({ type: 'CAPA Partslink has no non-CAPA Partslink', value: capaPL });
+                        let idx = partslinks.indexOf(capaPL);
+                        if (idx !== -1) {
+                            partslinks.splice(idx, 0, basePL);
+                        }
+                    }
+                });
+
+                let oems = extractValidOEMs(cols, finalHeaders, rowErrors, sku);
+                let interchanges = extractValidInterchanges(cols, finalHeaders, rowErrors, sku);
+
+                checkSkippedCells(cols, finalHeaders, rowErrors);
+                checkPlusSigns(cols, rowErrors);
+                checkDuplicatesPerLine(cols, finalHeaders, rowErrors);
+
+                checkWordsInCodeFields(cols, finalHeaders, rowErrors);
+
+                let moveToPartslink = [];
+                rowErrors = rowErrors.filter(err => {
+                    if (
+                        (err.type === 'Invalid OEM or Partslink Found in OEM Field' ||
+                            err.type === 'Invalid Interchange or Partslink Found in Interchange Field') &&
+                        /^[A-Z]{2}\d{7}([A-Z])?$/.test(err.value)
+                    ) {
+                        moveToPartslink.push(err.value);
+                    }
+                    return true;
+                });
+
+                oems = oems.filter(oem => !moveToPartslink.includes(oem));
+                while (oems.length < 3) oems.push('N/A');
+
+                interchanges = interchanges.filter(inter => !moveToPartslink.includes(inter));
+
+                moveToPartslink.forEach(val => {
+                    if (!partslinks.includes(val)) {
+                        if (!partslinks[0] || partslinks[0] === 'N/A') {
+                            partslinks[0] = val;
+                        } else if (!partslinks[1] || partslinks[1] === 'N/A') {
+                            partslinks[1] = val;
+                        } else if (!partslinks[2] || partslinks[2] === 'N/A') {
+                            partslinks[2] = val;
+                        } else {
+                            partslinks[2] = partslinks[2] + ', ' + val;
+                        }
+                    }
+                });
+
+                if (invalidPartslinks.length > 0) {
+                    let oemIndexes = [
+                        finalHeaders.indexOf('OEM 1'),
+                        finalHeaders.indexOf('OEM 2'),
+                        finalHeaders.indexOf('OEM 3')
+                    ];
+                    let oemValues = oemIndexes.map(idx => (cols[idx] || '').trim());
+
+                    invalidPartslinks.forEach(invalidPL => {
+                        let placed = false;
+                        for (let i = 0; i < oemValues.length; i++) {
+                            if (!oemValues[i] || oemValues[i].toUpperCase() === 'N/A') {
+                                oemValues[i] = invalidPL;
+                                placed = true;
+                                break;
+                            }
+                        }
+                        if (!placed) {
+                            if (oemValues[2] && oemValues[2].toUpperCase() !== 'N/A') {
+                                oemValues[2] = oemValues[2] + ', ' + invalidPL;
+                            } else {
+                                oemValues[2] = invalidPL;
+                            }
+                        }
+                    });
+
+                    oems = oemValues.map(v => v || 'N/A');
+                    oems = sanitizeOEMSpaces(oems, rowErrors);
+                }
+
+                const partsNorm = new Set(partslinks.map(normalizeKey));
+                oems = oems.filter(oem => !partsNorm.has(normalizeKey(oem)));
+                const oemNorm = new Set(oems.map(normalizeKey));
+                interchanges = interchanges.filter(inter => !partsNorm.has(normalizeKey(inter)) && !oemNorm.has(normalizeKey(inter)));
+
+                let correctedRow = [];
+                finalHeaders.forEach((header, idxHeader) => {
+                    if (["Owner", "SKU", "MPN", "Supplier Title", "supplier title"].includes(header)) {
+                        correctedRow.push(cols[idxHeader] || '');
+                    } else if (header === 'PARTSLINK 1') {
+                        correctedRow.push(partslinks[0] || 'N/A');
+                    } else if (header === 'PARTSLINK 2') {
+                        correctedRow.push(partslinks[1] || 'N/A');
+                    } else if (header === 'PARTSLINK 3') {
+                        correctedRow.push(partslinks.slice(2).join(', ') || 'N/A');
+                    } else if (header === 'OEM 1') {
+                        correctedRow.push(oems[0] || 'N/A');
+                    } else if (header === 'OEM 2') {
+                        correctedRow.push(oems[1] || 'N/A');
+                    } else if (header === 'OEM 3') {
+                        correctedRow.push(oems.slice(2).join(', ') || 'N/A');
+                    } else if (header === 'Interchange Part Number 1') {
+                        correctedRow.push(interchanges[0] || 'N/A');
+                    } else if (header === 'Interchange Part Number 2') {
+                        correctedRow.push(interchanges[1] || 'N/A');
+                    } else if (header === 'Interchange Part Number 3') {
+                        correctedRow.push(interchanges.slice(2).join(', ') || 'N/A');
+                    } else {
+                        correctedRow.push(cols[idxHeader] || '');
+                    }
+                });
+
+                if (rowErrors.length) {
+                    rowErrors.forEach(err => {
+                        let key = owner + '||' + sku + '||' + err.type;
+                        if (!errorMap.has(key)) {
+                            errorMap.set(key, []);
+                        }
+                        errorMap.get(key).push(err.value);
+                    });
+                }
+
+                finalDataRows.push(correctedRow);
+            });
+
+            const errorList = Array.from(errorMap.entries()).map(([key, values]) => {
+                const [owner, sku, type] = key.split('||');
+                return [owner, sku, type, [...new Set(values)].join(', ')];
+            });
+
+            renderTable('errorTable', ['OWNER', 'SKU', 'ERROR', 'VALUE'], errorList);
+            renderTable('outputTable', finalHeaders, finalDataRows);
+
+            const wordAlerts = errorList.filter(r => r[2] === 'Possible Word In Code Field');
+            if (wordAlerts.length) {
+                const sample = wordAlerts.slice(0, 5).map(r => r[3]).join(' | ');
+            }
+        }
+
+        function copyOutput() {
+            if (!finalDataRows.length) {
+                alert('No output to copy yet. Please process data first.');
+                return;
+            }
+            let text = finalHeaders.join('\t') + '\n';
+            finalDataRows.forEach(row => {
+                text += row.join('\t') + '\n';
+            });
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                alert('Final output copied to clipboard!');
+            });
+        }
+
+        function checkPlusSigns(cols, errorCollector) {
+            finalHeaders.forEach((header, index) => {
+                const val = cols[index] || '';
+                const headerLower = header.toLowerCase();
+                if (headerLower === 'supplier title' || headerLower === 'supplier_title') return;
+                if (val.includes('+')) {
+                    errorCollector.push({ type: 'Invalid + Sign Detected', value: val });
+                }
+            });
+        }
+
+        function checkDuplicatesPerLine(cols, headers, errorCollector) {
+            const map = {};
+            const counts = {};
+            headers.forEach((header, idx) => {
+                const val = cols[idx];
+                if (!val || val.toUpperCase() === 'N/A') return;
+                if (["OEM 1", "OEM 2", "OEM 3", "Interchange Part Number 1", "Interchange Part Number 2", "Interchange Part Number 3", "PARTSLINK 1", "PARTSLINK 2", "PARTSLINK 3"].includes(header)) {
+                    const splitValues = val.split(/,\s*|,/).map(v => v.trim()).filter(v => v);
+                    splitValues.forEach(raw => {
+                        const key = normalizeKey(raw);
+                        if (!map[key]) map[key] = { fields: [], raws: [] };
+                        map[key].fields.push(header);
+                        map[key].raws.push(raw.toUpperCase());
+                        counts[key] = (counts[key] || 0) + 1;
+                    });
+                }
+            });
+            Object.entries(map).forEach(([key, info]) => {
+                const uniqueFields = [...new Set(info.fields)];
+                if (uniqueFields.length > 1 || (counts[key] || 0) > 1) {
+                    const raws = [...new Set(info.raws)];
+                    errorCollector.push({
+                        type: 'Duplicate Value Across Fields',
+                        value: raws.join(' | ') + ' in ' + uniqueFields.join(', ')
+                    });
+                }
+            });
+        }
+
+        function extractValidPartslinks(cols, headers, errorCollector, sku) {
+            let raw = [];
+            ['PARTSLINK 1', 'PARTSLINK 2', 'PARTSLINK 3'].forEach(field => {
+                let val = cols[headers.indexOf(field)] || '';
+                if (val && val.toUpperCase() !== 'N/A') {
+                    raw.push(...val.split(/,\s*|,/).map(v => v.trim().toUpperCase()));
+                }
+            });
+            let seen = new Set();
+            let valid = [];
+            raw.forEach(p => {
+                if (/^[A-Z]{2}\d{7}$/.test(p)) {
+                    let lower = p.toLowerCase();
+                    if (!seen.has(lower)) {
+                        seen.add(lower);
+                        valid.push(p);
+                    }
+                } else if (/^[A-Z]{2}\d{7}[A-Z]$/.test(p)) {
+                    if (p.endsWith('C')) {
+                        let lower = p.toLowerCase();
+                        if (!seen.has(lower)) {
+                            seen.add(lower);
+                            valid.push(p);
+                        }
+                    } else {
+                        errorCollector.push({ type: 'Invalid Partslink Extension (Only C allowed)', value: p });
+                    }
+                } else {
+                    errorCollector.push({ type: 'Invalid Partslink Format (Must be AB1234567 or AB1234567C only)', value: p });
+                }
+            });
+            return valid.slice(0, 100);
+        }
+
+        function sanitizeOEMSpaces(oemArray, errorCollector) {
+            return oemArray.map(o => {
+                if (!o || o.toUpperCase() === 'N/A') return o;
+                if (/\s+/.test(o)) {
+                    errorCollector.push({ type: 'OEM Contains Spaces', value: o });
+                    return o.replace(/\s+/g, '');
+                }
+                return o;
+            });
+        }
+
+        function extractValidOEMs(cols, headers, errorCollector, sku) {
+            let raw = [];
+            ['OEM 1', 'OEM 2', 'OEM 3'].forEach(field => {
+                let val = cols[headers.indexOf(field)] || '';
+                if (val && val.toUpperCase() !== 'N/A') {
+                    raw.push(...val.split(/,\s*|,/).map(v => v.trim().toUpperCase()));
+                }
+            });
+            let normSeen = new Set();
+            let valid = [];
+            raw.forEach(oem => {
+                if (/^[A-Z]{2}\d{7}([A-Z])?$/.test(oem)) {
+                    errorCollector.push({ type: 'Invalid OEM or Partslink Found in OEM Field', value: oem });
+                } else {
+                    let s = oem;
+                    if (/\s+/.test(oem)) {
+                        errorCollector.push({ type: 'OEM Contains Spaces', value: oem });
+                        s = oem.replace(/\s+/g, '');
+                    }
+                    const n = normalizeKey(s);
+                    if (s && !normSeen.has(n)) {
+                        normSeen.add(n);
+                        valid.push(s);
+                    }
+                }
+            });
+            return valid.slice(0, 100);
+        }
+
+        function extractValidInterchanges(cols, headers, errorCollector, sku) {
+            let raw = [];
+            ['Interchange Part Number 1', 'Interchange Part Number 2', 'Interchange Part Number 3'].forEach(field => {
+                let val = cols[headers.indexOf(field)] || '';
+                if (val && val.toUpperCase() !== 'N/A') {
+                    raw.push(...val.split(/,\s*|,/).map(v => v.trim().toUpperCase()));
+                }
+            });
+            let normSeen = new Set();
+            let valid = [];
+            raw.forEach(i => {
+                if (!i.includes('=') && !/^[A-Z]{2}\d{7}([A-Z])?$/.test(i)) {
+                    const n = normalizeKey(i);
+                    if (!normSeen.has(n)) {
+                        normSeen.add(n);
+                        valid.push(i);
+                    }
+                } else {
+                    errorCollector.push({ type: 'Invalid Interchange or Partslink Found in Interchange Field', value: i });
+                }
+            });
+            return valid.slice(0, 100);
+        }
+
+        function checkSkippedCells(cols, headers, errorCollector) {
+            const groups = [
+                ['PARTSLINK 1', 'PARTSLINK 2', 'PARTSLINK 3'],
+                ['OEM 1', 'OEM 2', 'OEM 3'],
+                ['Interchange Part Number 1', 'Interchange Part Number 2', 'Interchange Part Number 3']
+            ];
+            groups.forEach(fields => {
+                for (let i = 0; i < fields.length - 1; i++) {
+                    let current = cols[headers.indexOf(fields[i])] || '';
+                    let next = cols[headers.indexOf(fields[i + 1])] || '';
+                    if ((current.toUpperCase() === 'N/A' || current.trim() === '') && (next.toUpperCase() !== 'N/A' && next.trim() !== '')) {
+                        errorCollector.push({ type: 'Skipped Cell Detected', value: next });
+                    }
+                }
+            });
+        }
+
+        function classifyTokenForWordCheck(token) {
+            const cleaned = token.replace(/[^A-Za-z0-9\s]/g, '');
+            const hasLetter = /[A-Za-z]/.test(cleaned);
+            const hasDigit = /\d/.test(cleaned);
+            if (hasLetter && !hasDigit) return 'word';
+            if (hasLetter && hasDigit) return 'alnum';
+            if (!hasLetter && hasDigit) return 'numeric';
+            return 'other';
+        }
+
+        function findLetterPhrases(s) {
+            const m = s.match(/\b[A-Za-z]{3,}(?:\s+[A-Za-z]{3,})*\b/g);
+            return m ? m : [];
+        }
+
+        function checkWordsInCodeFields(cols, headers, errorCollector) {
+            const targets = ['PARTSLINK 1', 'PARTSLINK 2', 'PARTSLINK 3', 'OEM 1', 'OEM 2', 'OEM 3', 'Interchange Part Number 1', 'Interchange Part Number 2', 'Interchange Part Number 3'];
+            targets.forEach(field => {
+                const idx = headers.indexOf(field);
+                if (idx < 0) return;
+                const raw = cols[idx] || '';
+                if (!raw || raw.toUpperCase() === 'N/A') return;
+                const groups = raw.split(/[;,|]+/).map(v => v.trim()).filter(Boolean);
+                const flagged = new Set();
+                groups.forEach(g => {
+                    const cls = classifyTokenForWordCheck(g);
+                    const lettersOnly = g.replace(/[^A-Za-z]/g, '');
+                    if (cls === 'word') {
+                        if (lettersOnly.length >= 3) {
+                            flagged.add(g);
+                        }
+                    } else if (cls === 'alnum') {
+                        const phrases = findLetterPhrases(g);
+                        phrases.forEach(p => {
+                            if (p.replace(/[^A-Za-z]/g, '').length >= 3) {
+                                flagged.add(p);
+                            }
+                        });
+                    }
+                });
+                flagged.forEach(v => {
+                    errorCollector.push({ type: 'Possible Word In Code Field', value: v });
+                });
+            });
+        }
+
+        function renderTable(containerId, headers, rows) {
+            let html = '<table><thead><tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+            rows.forEach(row => {
+                html += '<tr>' + row.map(val => `<td>${val}</td>`).join('') + '</tr>';
+            });
+            html += '</tbody></table>';
+            document.getElementById(containerId).innerHTML = html;
+        }
+    </script>
+
+    <div style="position: fixed; bottom: 10px; left: 10px; font-size: 8px; color: gray; opacity: 0.4;">
+        Code Created by: Lanz Aquino 04282025. Edited by: Justin Perez 06192025
+    </div>
+</body>
+</html>

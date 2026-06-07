@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Image Inflator & Zipper</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #333;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+
+    #dropArea {
+      border: 2px dashed #ccc;
+      border-radius: 4px;
+      padding: 20px;
+      transition: background 0.3s;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    #dropArea.hover {
+      background: #eef;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .file-label {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #007bff;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #28a745;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #218838;
+    }
+
+    #status {
+      margin: 15px 0;
+    }
+
+    a.download-link {
+      display: inline-block;
+      margin: 5px 0;
+      color: #007bff;
+      text-decoration: none;
+    }
+
+    a.download-link:hover {
+      text-decoration: underline;
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Company Logo" height="15">
+      <h2>Image Quality Processor</h2>
+      <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </div>
+  <div class="container">
+    <div id="dropArea">Drag & drop images here or click to select</div>
+    <label class="file-label" for="fileInput">Select Images</label>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <button id="processButton">Inflate & Zip Images</button>
+    <p id="status"></p>
+    <a id="downloadZipLink" class="download-link" style="display:none">Download Zipped Images</a>
+  </div>
+  <script>
+    const threshold = 61 * 1024;
+    const dropArea = document.getElementById('dropArea');
+    const fileInput = document.getElementById('fileInput');
+    const processButton = document.getElementById('processButton');
+    const status = document.getElementById('status');
+    const downloadZipLink = document.getElementById('downloadZipLink');
+    let files = [];
+    ['dragover', 'dragleave', 'drop'].forEach(evt => dropArea.addEventListener(evt, handleDrag));
+    function handleDrag(e) {
+      e.preventDefault();
+      if (e.type === 'dragover') dropArea.classList.add('hover');
+      else dropArea.classList.remove('hover');
+      if (e.type === 'drop') {
+        Array.from(e.dataTransfer.files).forEach(f => files.push(f));
+        updateStatus();
+      }
+    }
+    dropArea.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      Array.from(fileInput.files).forEach(f => files.push(f));
+      updateStatus();
+    });
+    function updateStatus() {
+      status.textContent = files.length + ' files ready';
+    }
+    processButton.addEventListener('click', async () => {
+      if (!files.length) {
+        status.textContent = 'No files selected';
+        return;
+      }
+      status.textContent = 'Processing...';
+      const zip = new JSZip();
+      for (let file of files) {
+        const arrayBuffer = await file.arrayBuffer();
+        let blob;
+        if (file.size < threshold) {
+          const paddingSize = threshold - file.size + 1;
+          const padding = new Uint8Array(paddingSize);
+          const original = new Uint8Array(arrayBuffer);
+          const combined = new Uint8Array(original.length + paddingSize);
+          combined.set(original);
+          combined.set(padding, original.length);
+          blob = new Blob([combined], { type: file.type });
+        } else {
+          blob = new Blob([arrayBuffer], { type: file.type });
+        }
+        zip.file(file.name, blob);
+      }
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      downloadZipLink.href = url;
+      downloadZipLink.download = 'inflated_images.zip';
+      downloadZipLink.style.display = 'inline-block';
+      status.textContent = 'Done: download your zip';
+      files = [];
+    });
+  </script>
+</body>
+
+</html>

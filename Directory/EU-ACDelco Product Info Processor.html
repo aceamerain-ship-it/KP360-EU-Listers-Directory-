@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACDELCO Product & Specifications Processor</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
+  <style>
+    body {
+      background-color: #B0B0B0;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #D3D3D3;
+    }
+
+    .header img {
+      height: 15px;
+      margin-right: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #333;
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+
+    .container {
+      padding: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #de9b14;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      background-color: #f1f1f1;
+      margin-right: 2px;
+      border-top-left-radius: 5px;
+      border-top-right-radius: 5px;
+      border: 1px solid #ccc;
+      border-bottom: none;
+      color: #333;
+      transition: background-color 0.2s ease;
+    }
+
+    .tab:hover {
+      background-color: #e1e1e1;
+    }
+
+    .tab.active {
+      background-color: #fff;
+      font-weight: bold;
+      border-color: #de9b14;
+    }
+
+    .tab-content {
+      display: none;
+      background-color: #fff;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-top: none;
+      border-bottom-left-radius: 5px;
+      border-bottom-right-radius: 5px;
+      margin-bottom: 20px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    button {
+      background-color: #de9b14;
+      color: black;
+      padding: 10px 15px;
+      border: none;
+      cursor: pointer;
+      margin-right: 10px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background-color: #c08810;
+    }
+
+    table {
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="header">
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Logo" />
+    <h1>Product & Specifications Processor</h1>
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </div>
+
+  <div class="container">
+    <div class="tabs">
+      <div class="tab active" data-tab="general">General Product Info</div>
+      <div class="tab" data-tab="carparts">Carparts Product Info</div>
+      <div class="tab" data-tab="carid">CarID Specifications</div>
+    </div>
+
+    <div id="general" class="tab-content active">
+      <h2>Enter General Product Info:</h2>
+      <textarea id="productInfoGeneral" placeholder="Enter general product info..."></textarea><br />
+      <button onclick="processGeneralProductInfo()">Process</button>
+      <button onclick="copyToClipboard('productTableGeneral')">Copy to Clipboard</button>
+      <button onclick="clearInputs('productInfoGeneral','productTableGeneral')">Clear</button>
+      <table id="productTableGeneral" class="display">
+        <thead>
+          <tr>
+            <th>Classification</th>
+            <th>Material</th>
+            <th>Housing Material</th>
+            <th>Lens Material</th>
+            <th>Type</th>
+            <th>Color</th>
+            <th>Lens Color</th>
+            <th>Design</th>
+            <th>Light Source / Bulb Technology</th>
+            <th>Finish</th>
+            <th>Column 11</th>
+            <th>Column 12</th>
+            <th>Column 13</th>
+            <th>Column 14</th>
+            <th>Column 15</th>
+            <th>Column 16</th>
+            <th>Column 17</th>
+            <th>Column 18</th>
+            <th>Column 19</th>
+            <th>Column 20</th>
+            <th>Column 21</th>
+            <th>Column 22</th>
+            <th>Column 23</th>
+            <th>Column 24</th>
+            <th>Column 25</th>
+            <th>Column 26</th>
+            <th>Column 27</th>
+            <th>Attention needed</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="carparts" class="tab-content">
+      <h2>Enter Carparts Product Info:</h2>
+      <textarea id="productInfoCarparts" placeholder="Enter carparts product info..."></textarea><br />
+      <button onclick="processCarpartsProductInfo()">Process</button>
+      <button onclick="copyToClipboard('productTableCarparts')">Copy to Clipboard</button>
+      <button onclick="clearInputs('productInfoCarparts','productTableCarparts')">Clear</button>
+      <table id="productTableCarparts" class="display">
+        <thead>
+          <tr>
+            <th>Part</th>
+            <th>Position</th>
+            <th>Classification</th>
+            <th>Material</th>
+            <th>Housing Material</th>
+            <th>Lens Material</th>
+            <th>Type</th>
+            <th>Color</th>
+            <th>Lens Color</th>
+            <th>Design</th>
+            <th>Light Source / Bulb Technology</th>
+            <th>Finish</th>
+            <th>Column 11</th>
+            <th>Column 12</th>
+            <th>Column 13</th>
+            <th>Column 14</th>
+            <th>Column 15</th>
+            <th>Column 16</th>
+            <th>Column 17</th>
+            <th>Column 18</th>
+            <th>Column 19</th>
+            <th>Column 20</th>
+            <th>Column 21</th>
+            <th>Column 22</th>
+            <th>Column 23</th>
+            <th>Column 24</th>
+            <th>Column 25</th>
+            <th>Column 26</th>
+            <th>Column 27</th>
+            <th>Attention needed</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="carid" class="tab-content">
+      <h2>Enter CarID Specifications:</h2>
+      <textarea id="carIDSpecifications" placeholder="Enter CarID specifications..."></textarea><br />
+      <button onclick="processCarIDSpecifications()">Process</button>
+      <button onclick="copyToClipboard('productTableCarID')">Copy to Clipboard</button>
+      <button onclick="clearInputs('carIDSpecifications','productTableCarID')">Clear</button>
+      <table id="productTableCarID" class="display">
+        <thead>
+          <tr>
+            <th>Classification</th>
+            <th>Material</th>
+            <th>Housing Material</th>
+            <th>Lens Material</th>
+            <th>Type</th>
+            <th>Color</th>
+            <th>Lens Color</th>
+            <th>Design</th>
+            <th>Light Source / Bulb Technology</th>
+            <th>Finish</th>
+            <th>Column 11</th>
+            <th>Column 12</th>
+            <th>Column 13</th>
+            <th>Column 14</th>
+            <th>Column 15</th>
+            <th>Column 16</th>
+            <th>Column 17</th>
+            <th>Column 18</th>
+            <th>Column 19</th>
+            <th>Column 20</th>
+            <th>Column 21</th>
+            <th>Column 22</th>
+            <th>Column 23</th>
+            <th>Column 24</th>
+            <th>Column 25</th>
+            <th>Column 26</th>
+            <th>Column 27</th>
+            <th>Attention needed</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script>
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', function () {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content =>
+          content.classList.remove('active')
+        );
+        this.classList.add('active');
+        document.getElementById(this.getAttribute('data-tab')).classList.add('active');
+      });
+    });
+
+    $(document).ready(function () {
+      $('#productTableGeneral').DataTable({ order: [] });
+      $('#productTableCarparts').DataTable({ order: [] });
+      $('#productTableCarID').DataTable({ order: [] });
+    });
+
+    function copyToClipboard(tableId) {
+      const table = $('#' + tableId).DataTable();
+      const data = table.rows().data().toArray().map(row => row.join('\t')).join('\n');
+      navigator.clipboard.writeText(data)
+        .then(() => alert('Data copied to clipboard!'))
+        .catch(() => alert('Failed to copy data to clipboard.'));
+    }
+
+    function clearInputs(textareaId, tableId) {
+      if (textareaId) {
+        document.getElementById(textareaId).value = '';
+      }
+      const table = $('#' + tableId).DataTable();
+      table.clear().draw();
+    }
+
+    const excludedTitles = [
+      "Brand", "Product Fit", "Recommended Use", "Prop 65 Warning",
+      "Interchange Part Number", "Replaces OE Number", "Replaces Partslink Number",
+      "Warranty", "Returns Policy", "Condition", "Deals", "Series", "Vehicle Body Type",
+      "Oil Type", "Refrigerant Type", "Reusable", "Replaces DPI Number", "Replaces NAGS Number",
+      "Emblem", "Logo", "Gas Charged", "Additional part numbers", "Promotions",
+      "Length", "Width", "Height", "Weight", "Height (in)", "Length (in)", "Weight (lb)",
+      "Width (in)", "Height (mm)", "Length (mm)", "Weight (kg)", "Width (mm)"
+    ];
+
+    const excludedInfo = [
+      "New", "Remanufactured", "Refurbished", "Reconditioned", "Used", "Gas Charged",
+      "Emblem", "Logo", "NEW", "OE comparable", "OE Replacement"
+    ];
+
+    const infoFinish = [
+      "Textured", "Primed", "Chrome", "Satin", "Bright", "Glossy", "Gloss",
+      "Matte", "Dull", "Oil Painted", "Oil-Painted", "Paint to Match",
+      "Painted", "Plain", "Powder-coated", "Powdercoated", "Phosphate Coated",
+      "Shiny", "Smoked", "Smooth", "Electroplated", "Zinc Coated", "Zinc-Coated",
+      "Paintable", "Natural"
+    ];
+
+    const commonColors = [
+      "Red", "Blue", "Green", "Yellow", "Black", "White", "Gray", "Silver", "Orange",
+      "Purple", "Brown", "Beige", "Maroon", "Navy", "Gold", "Ivory", "Turquoise",
+      "Teal", "Lime", "Pink", "Cyan", "Magenta", "Charcoal", "Copper", "Burgundy",
+      "Pearl", "Olive", "Tan", "Mint", "Lavender", "Peach", "Bronze", "Coral",
+      "Slate", "Rust", "Ochre", "Aquamarine", "Platinum", "Emerald", "Amber",
+      "Sapphire", "Crimson"
+    ];
+
+    const mappingConfigs = {
+      general: {
+        textareaId: "productInfoGeneral",
+        tableId: "productTableGeneral",
+        emptyMessage: "Please enter General Product Info.",
+        totalColumns: 29,
+        detailStart: 10,
+        detailCount: 17,
+        fieldIndexes: {
+          "Classification": 0,
+          "Material": 1,
+          "Housing Material": 2,
+          "Lens Material": 3,
+          "Type": 4,
+          "Color": 5,
+          "Lens Color": 6,
+          "Design": 7,
+          "Light Source / Bulb Technology": 8,
+          "Finish": 9,
+          "Attention Needed": 27,
+          "Notes": 28
+        }
+      },
+      carparts: {
+        textareaId: "productInfoCarparts",
+        tableId: "productTableCarparts",
+        emptyMessage: "Please enter Carparts Product Info.",
+        totalColumns: 31,
+        detailStart: 12,
+        detailCount: 17,
+        fieldIndexes: {
+          "Part": 0,
+          "Position": 1,
+          "Classification": 2,
+          "Material": 3,
+          "Housing Material": 4,
+          "Lens Material": 5,
+          "Type": 6,
+          "Color": 7,
+          "Lens Color": 8,
+          "Design": 9,
+          "Light Source / Bulb Technology": 10,
+          "Finish": 11,
+          "Attention Needed": 29,
+          "Notes": 30
+        }
+      },
+      carid: {
+        textareaId: "carIDSpecifications",
+        tableId: "productTableCarID",
+        emptyMessage: "Please enter CarID Specifications.",
+        totalColumns: 29,
+        detailStart: 10,
+        detailCount: 17,
+        fieldIndexes: {
+          "Classification": 0,
+          "Material": 1,
+          "Housing Material": 2,
+          "Lens Material": 3,
+          "Type": 4,
+          "Color": 5,
+          "Lens Color": 6,
+          "Design": 7,
+          "Light Source / Bulb Technology": 8,
+          "Finish": 9,
+          "Attention Needed": 27,
+          "Notes": 28
+        }
+      }
+    };
+
+    function isExcludedTitle(title) {
+      return excludedTitles.some(excluded => excluded.toLowerCase() === String(title).trim().toLowerCase());
+    }
+
+    function isExcludedInfo(info) {
+      return excludedInfo.some(excluded => excluded.toLowerCase() === String(info).trim().toLowerCase());
+    }
+
+    function formatOutput(title, info) {
+      return String(title).trim() === String(info).trim() ? String(info).trim() : String(title).trim() + ": " + String(info).trim();
+    }
+
+    function stripUnitFromInfo(info, unitLetter) {
+      const U = String(unitLetter || "").toUpperCase();
+      return String(info)
+        .replace(new RegExp('(\\d[\\d.,]*(?:\\s*(?:-|–|to|~)\\s*\\d[\\d.,]*)?)\\s*' + U + '\\b', 'gi'), '$1')
+        .trim()
+        .replace(/\s{2,}/g, ' ');
+    }
+
+    function normalizeInfo(info, title) {
+      let output = String(info || "").trim();
+
+      output = output
+        .replace(/\bNom\. Thickness\b/gi, "Nominal Thickness")
+        .replace(/\bMin\. Thickness\b/gi, "Minimum Thickness")
+        .replace(/\bOD\b/g, "Outside Diameter")
+        .replace(/\bID\b/g, "Inside Diameter")
+        .replace(/(\d+)\s*mm\.?(?!\w)/gi, '$1 millimeters')
+        .replace(/(\d+)\s*in\.?(?!\w)/gi, '$1 inches')
+        .replace(/(\d+)\s*lb\.?(?!\w)/gi, '$1 Pounds')
+        .replace(/(\d+)\s*"/g, '$1 inches')
+        .replace(/(\d+)\s*''/g, '$1 inches')
+        .replace(/(\d+)\s*MM\.?(?!\w)/gi, '$1 millimeters')
+        .replace(/(\d+)\s*IN\.?(?!\w)/gi, '$1 inches')
+        .replace(/(\d+)\s*LB\.?(?!\w)/gi, '$1 Pounds')
+        .replace(/\s[xX]\s/g, ' By ');
+
+      if (/voltage/i.test(title)) {
+        output = stripUnitFromInfo(output, 'V');
+      }
+
+      if (/amperage/i.test(title)) {
+        output = stripUnitFromInfo(output, 'A');
+      }
+
+      if (output.endsWith("Pinches")) {
+        output = output.replace("Pinches", "Pin");
+      }
+
+      if (output.endsWith("Plainches")) {
+        output = output.replace("Plainches", "Plain");
+      }
+
+      return output;
+    }
+
+    function initialsKeyFromLabel(value) {
+      if (!value) return "~";
+      const label = String(value).split(":")[0].trim();
+      if (!label) return "~";
+      const words = label.split(/[^A-Za-z0-9]+/).filter(Boolean);
+      const initials = words.map(word => word[0].toUpperCase()).join(" ");
+      return initials || "~";
+    }
+
+    function isPriorityTitle(value) {
+      if (!value) return false;
+      const label = String(value).split(":")[0];
+      return /(?:^|\s)(Material|Finish|Color|Lens\s*Color|Housing\s*Color|Light\s*Source|Bulb\s*Technology|Housing\s*Material|Lens\s*Material|Design|Classification|Type)(?:\s|$)/i.test(label);
+    }
+
+    function splitLabelValue(value) {
+      const stringValue = String(value);
+      const index = stringValue.indexOf(":");
+      if (index === -1) return { label: stringValue.trim(), value: "" };
+      return { label: stringValue.slice(0, index).trim(), value: stringValue.slice(index + 1).trim() };
+    }
+
+    function hasNumberValue(value) {
+      const split = splitLabelValue(value);
+      return /\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b/.test(split.value);
+    }
+
+    function isYesValue(value) {
+      const split = splitLabelValue(value);
+      return /^\s*yes\b/i.test(split.value);
+    }
+
+    function isNoValue(value) {
+      const split = splitLabelValue(value);
+      return /^\s*no\b/i.test(split.value);
+    }
+
+    function sortByInitials(a, b) {
+      const keyA = initialsKeyFromLabel(a);
+      const keyB = initialsKeyFromLabel(b);
+      if (keyA < keyB) return -1;
+      if (keyA > keyB) return 1;
+      return String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
+    }
+
+    function limitAdditionalData(additionalData, capacity) {
+      let items = additionalData.filter(value => value && value !== "N/A").map(value => String(value).trim());
+      const seen = new Set();
+      items = items.filter(value => {
+        if (seen.has(value)) return false;
+        seen.add(value);
+        return true;
+      });
+
+      const priority = [];
+      const normal = [];
+      const number = [];
+      const yes = [];
+      const no = [];
+
+      for (const item of items) {
+        if (isPriorityTitle(item)) {
+          priority.push(item);
+        } else if (isNoValue(item)) {
+          no.push(item);
+        } else if (isYesValue(item)) {
+          yes.push(item);
+        } else if (hasNumberValue(item)) {
+          number.push(item);
+        } else {
+          normal.push(item);
+        }
+      }
+
+      priority.sort(sortByInitials);
+      normal.sort(sortByInitials);
+      number.sort(sortByInitials);
+      yes.sort(sortByInitials);
+      no.sort(sortByInitials);
+
+      let ordered = priority.concat(normal, number, yes, no);
+      if (ordered.length > capacity) {
+        ordered = ordered.slice(0, capacity);
+      }
+
+      while (ordered.length < capacity) {
+        ordered.push("N/A");
+      }
+
+      return ordered;
+    }
+
+    function hasField(config, field) {
+      return Object.prototype.hasOwnProperty.call(config.fieldIndexes, field);
+    }
+
+    function assignField(productDict, config, field, formatted, additionalData) {
+      if (!formatted || formatted === "N/A") return;
+
+      if (!hasField(config, field)) {
+        additionalData.push(formatted);
+        return;
+      }
+
+      if (!productDict[field] || productDict[field] === "N/A") {
+        productDict[field] = formatted;
+      } else if (productDict[field] !== formatted) {
+        additionalData.push(formatted);
+      }
+    }
+
+    function handlePositionValue(info) {
+      const normalizedInput = String(info).split(",").map(word => word.trim().toLowerCase());
+      const MainPosition = ["Front", "Rear"];
+      const SidePosition = ["Driver Side", "Passenger Side", "Driver or Passenger Side", "Driver and Passenger Side"];
+      const ExtraPosition = ["Inner", "Outer", "Lower", "Upper", "Rearward", "Frontward", "Forward"];
+
+      let mainPositionMatch = MainPosition.find(position => normalizedInput.includes(position.toLowerCase())) || "";
+      let sidePositionMatches = SidePosition.filter(position => normalizedInput.includes(position.toLowerCase())).sort((a, b) => b.length - a.length);
+      let extraPositionMatches = ExtraPosition.filter(position => normalizedInput.includes(position.toLowerCase()));
+      let extraPositionString = "";
+
+      if (extraPositionMatches.length > 1) {
+        extraPositionString = extraPositionMatches.slice(0, -1).join(" ") + ", " + extraPositionMatches[extraPositionMatches.length - 1];
+      } else if (extraPositionMatches.length === 1) {
+        extraPositionString = extraPositionMatches[0];
+      }
+
+      let positionString = "";
+
+      if (mainPositionMatch && sidePositionMatches.length === 0 && extraPositionMatches.length === 0) {
+        positionString = mainPositionMatch;
+      } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 0) {
+        positionString = mainPositionMatch + ", " + sidePositionMatches.join(" ");
+      } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 0) {
+        positionString = sidePositionMatches.join(" ");
+      } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 1) {
+        positionString = mainPositionMatch + " " + sidePositionMatches.join(" ") + ", " + extraPositionString;
+      } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length > 1) {
+        positionString = mainPositionMatch + " " + sidePositionMatches.join(" ") + " " + extraPositionString;
+      } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 1) {
+        positionString = sidePositionMatches.join(" ") + ", " + extraPositionString;
+      } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length > 1) {
+        positionString = sidePositionMatches.join(" ") + " " + extraPositionString;
+      } else if (mainPositionMatch && sidePositionMatches.length === 0 && extraPositionMatches.length === 1) {
+        positionString = mainPositionMatch + ", " + extraPositionString;
+      } else if (mainPositionMatch && sidePositionMatches.length === 0 && extraPositionMatches.length > 1) {
+        positionString = mainPositionMatch + " " + extraPositionString;
+      }
+
+      return positionString;
+    }
+
+    function getNormalizedField(title) {
+      const cleanTitle = String(title).trim();
+
+      if (/^attention\s*needed$/i.test(cleanTitle)) {
+        return "Attention Needed";
+      }
+
+      if (/^light\s*source$/i.test(cleanTitle) || /^bulb\s*technology$/i.test(cleanTitle) || /^light\s*source\s*\/\s*bulb\s*technology$/i.test(cleanTitle)) {
+        return "Light Source / Bulb Technology";
+      }
+
+      if (/^location$/i.test(cleanTitle)) {
+        return "Position";
+      }
+
+      if (/^numberof\s*lugs$/i.test(cleanTitle)) {
+        return "Number of Lugs";
+      }
+
+      return cleanTitle;
+    }
+
+    function spillExtrasToField(productDict, config, field, extras, additionalData) {
+      const uniqueExtras = Array.from(new Set(extras));
+
+      if (hasField(config, field) && (!productDict[field] || productDict[field] === "N/A") && uniqueExtras.length) {
+        productDict[field] = uniqueExtras.shift();
+      }
+
+      if (uniqueExtras.length) {
+        additionalData.push(...uniqueExtras);
+      }
+    }
+
+    function processSingleMappedEntry(lines, config) {
+      const productDict = {};
+      let additionalData = [];
+      const extraColorValues = [];
+      const extraHousingColorValues = [];
+      const extraLensColorValues = [];
+      const extraMaterialValues = [];
+      const extraHousingMaterialValues = [];
+      const extraLensMaterialValues = [];
+
+      for (let i = 0; i < lines.length; i += 2) {
+        let title = lines[i] ? lines[i].trim() : "";
+        let info = lines[i + 1] ? lines[i + 1].trim() : "N/A";
+
+        if (!title) {
+          continue;
+        }
+
+        if (title === "Classification" && info === "OE") {
+          continue;
+        }
+
+        if (title === "Gas Charged" || info === "Gas Charged") {
+          alert("Gas Charged is not allowed");
+          continue;
+        }
+
+        if (isExcludedTitle(title)) {
+          continue;
+        }
+
+        if (isExcludedInfo(info)) {
+          continue;
+        }
+
+        if (title.toLowerCase().includes("assembly") && (info.toLowerCase().includes("with bulb") || info.toLowerCase().includes("without bulb"))) {
+          additionalData.push(formatOutput(title, info));
+          continue;
+        }
+
+        if (title.toLowerCase() === "numberof lugs") {
+          title = "Number of Lugs";
+        }
+
+        info = normalizeInfo(info, title);
+
+        if (info.trim() === "0") {
+          continue;
+        }
+
+        if (isExcludedInfo(info)) {
+          continue;
+        }
+
+        if (title === "Includes" || title === "Components" || title === "Content") {
+          additionalData.push(formatOutput(title, info));
+          continue;
+        }
+
+        if (/^location$/i.test(title) || /^position$/i.test(title)) {
+          const positionValue = handlePositionValue(info);
+          const finalPosition = positionValue || info;
+          assignField(productDict, config, "Position", formatOutput("Position", finalPosition), additionalData);
+          continue;
+        }
+
+        if (/^color\s*finish$/i.test(title)) {
+          const foundFinish = infoFinish.find(finish => info.toLowerCase().includes(finish.toLowerCase()));
+
+          if (foundFinish) {
+            const remainder = info.replace(new RegExp(foundFinish, "i"), "").trim();
+            assignField(productDict, config, "Finish", formatOutput("Finish", foundFinish), additionalData);
+
+            if (remainder) {
+              assignField(productDict, config, "Color", formatOutput("Color", remainder), additionalData);
+            }
+
+            continue;
+          }
+        }
+
+        if (/lens\s*color/i.test(title)) {
+          const preserved = formatOutput(title, info);
+          if (hasField(config, "Lens Color") && (!productDict["Lens Color"] || productDict["Lens Color"] === "N/A")) {
+            productDict["Lens Color"] = preserved;
+          } else {
+            extraLensColorValues.push(preserved);
+          }
+          continue;
+        }
+
+        if (/housing\s*color/i.test(title)) {
+          const preserved = formatOutput(title, info);
+          if (hasField(config, "Housing Color") && (!productDict["Housing Color"] || productDict["Housing Color"] === "N/A")) {
+            productDict["Housing Color"] = preserved;
+          } else {
+            extraHousingColorValues.push(preserved);
+          }
+          continue;
+        }
+
+        if (/^color$/i.test(title)) {
+          assignField(productDict, config, "Color", formatOutput("Color", info), additionalData);
+          continue;
+        }
+
+        if (/color/i.test(title)) {
+          const preserved = formatOutput(title, info);
+          extraColorValues.push(preserved);
+          continue;
+        }
+
+        if (/finish/i.test(title)) {
+          assignField(productDict, config, "Finish", formatOutput(title, info), additionalData);
+          continue;
+        }
+
+        if (/housing\s*material/i.test(title)) {
+          const preserved = formatOutput(title, info);
+          if (hasField(config, "Housing Material") && (!productDict["Housing Material"] || productDict["Housing Material"] === "N/A")) {
+            productDict["Housing Material"] = preserved;
+          } else {
+            extraHousingMaterialValues.push(preserved);
+          }
+          continue;
+        }
+
+        if (/lens\s*material/i.test(title)) {
+          const preserved = formatOutput(title, info);
+          if (hasField(config, "Lens Material") && (!productDict["Lens Material"] || productDict["Lens Material"] === "N/A")) {
+            productDict["Lens Material"] = preserved;
+          } else {
+            extraLensMaterialValues.push(preserved);
+          }
+          continue;
+        }
+
+        if (/^material$/i.test(title)) {
+          assignField(productDict, config, "Material", formatOutput("Material", info), additionalData);
+          continue;
+        }
+
+        if (/material/i.test(title)) {
+          const preserved = formatOutput(title, info);
+
+          if (/housing\s*material/i.test(title)) {
+            extraHousingMaterialValues.push(preserved);
+          } else if (/lens\s*material/i.test(title)) {
+            extraLensMaterialValues.push(preserved);
+          } else {
+            extraMaterialValues.push(preserved);
+          }
+
+          continue;
+        }
+
+        const normalizedField = getNormalizedField(title);
+
+        if (hasField(config, normalizedField)) {
+          const outputTitle = normalizedField === "Attention Needed" ? "Attention Needed" : title;
+          assignField(productDict, config, normalizedField, formatOutput(outputTitle, info), additionalData);
+        } else {
+          additionalData.push(formatOutput(title, info));
+        }
+      }
+
+      spillExtrasToField(productDict, config, "Color", extraColorValues, additionalData);
+      spillExtrasToField(productDict, config, "Housing Color", extraHousingColorValues, additionalData);
+      spillExtrasToField(productDict, config, "Lens Color", extraLensColorValues, additionalData);
+      spillExtrasToField(productDict, config, "Material", extraMaterialValues, additionalData);
+      spillExtrasToField(productDict, config, "Housing Material", extraHousingMaterialValues, additionalData);
+      spillExtrasToField(productDict, config, "Lens Material", extraLensMaterialValues, additionalData);
+
+      if (productDict["Notes"] && productDict["Notes"].includes(";")) {
+        const noteValue = productDict["Notes"].replace(/^Notes:\s*/i, "");
+        const noteParts = noteValue.split(";").map(part => part.trim()).filter(Boolean);
+        additionalData.push(...noteParts);
+        productDict["Notes"] = "N/A";
+      }
+
+      const fillableFields = Object.keys(config.fieldIndexes).filter(field => field !== "Notes" && field !== "Attention Needed");
+
+      for (const field of fillableFields) {
+        if (!productDict[field] || productDict[field] === "N/A") {
+          for (let i = 0; i < additionalData.length; i++) {
+            const detail = additionalData[i];
+
+            if (detail && detail !== "N/A" && detail.includes(":")) {
+              const label = detail.split(":")[0].trim();
+
+              if (label.toLowerCase().includes(field.toLowerCase())) {
+                productDict[field] = detail;
+                additionalData[i] = "N/A";
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      const result = Array(config.totalColumns).fill("N/A");
+
+      for (const field of Object.keys(config.fieldIndexes)) {
+        const index = config.fieldIndexes[field];
+
+        if (productDict[field] && productDict[field] !== "N/A") {
+          result[index] = productDict[field];
+        }
+      }
+
+      const limitedAdditionalData = limitAdditionalData(additionalData, config.detailCount);
+
+      for (let i = 0; i < config.detailCount; i++) {
+        result[config.detailStart + i] = limitedAdditionalData[i];
+      }
+
+      return result;
+    }
+
+    function processMappedInput(configKey) {
+      const config = mappingConfigs[configKey];
+      const rawText = document.getElementById(config.textareaId).value.trim();
+
+      if (!rawText) {
+        alert(config.emptyMessage);
+        return;
+      }
+
+      const entries = rawText.split(/\n\s*\n/).map(entry => entry.split(/\r?\n/).map(line => line.trim()).filter(Boolean));
+      const processedEntries = [];
+
+      for (const entryLines of entries) {
+        if (!entryLines.length) {
+          continue;
+        }
+
+        if (entryLines.length % 2 !== 0) {
+          alert("The input appears to have an odd number of non-empty lines. Please check your input.");
+          return;
+        }
+
+        processedEntries.push(processSingleMappedEntry(entryLines, config));
+      }
+
+      const table = $("#" + config.tableId).DataTable();
+      table.clear();
+      table.rows.add(processedEntries);
+      table.draw();
+    }
+
+    function processGeneralProductInfo() {
+      processMappedInput("general");
+    }
+
+    function processCarpartsProductInfo() {
+      processMappedInput("carparts");
+    }
+
+    function processCarIDSpecifications() {
+      processMappedInput("carid");
+    }
+  </script>
+  <footer style="text-align:center; font-size:8px; color:#a3a2a2; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+
+</html>

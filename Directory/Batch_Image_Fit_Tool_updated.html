@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch Image Fit Tool</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #111827;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr 260px;
+      gap: 20px;
+    }
+
+    .panel {
+      background: #1f2937;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: none;
+      box-sizing: border-box;
+    }
+
+    button {
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    canvas {
+      background: white;
+      border-radius: 10px;
+      max-width: 100%;
+      cursor: grab;
+    }
+
+    canvas.dragging {
+      cursor: grabbing;
+    }
+
+    canvas.locked {
+      cursor: not-allowed;
+    }
+
+    .canvas-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .image-toolbar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .image-toolbar button {
+      margin: 0;
+      padding: 10px 12px;
+      font-weight: bold;
+    }
+
+    .toolbar-lock {
+      background: #d97706;
+    }
+
+    .toolbar-lock:hover {
+      background: #b45309;
+    }
+
+    .toolbar-delete {
+      background: #dc2626;
+    }
+
+    .toolbar-delete:hover {
+      background: #b91c1c;
+    }
+
+    .toolbar-info {
+      font-size: 13px;
+      color: #cbd5e1;
+      background: #111827;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .canvas-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 600px;
+    }
+
+    .image-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 700px;
+      overflow: auto;
+    }
+
+    .thumb {
+      display: flex;
+      gap: 10px;
+      background: #111827;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      align-items: flex-start;
+    }
+
+    .thumb.active {
+      border-color: #3b82f6;
+    }
+
+    .thumb.locked {
+      border-color: #f59e0b;
+      background: #1b2433;
+    }
+
+    .thumb img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: white;
+      flex-shrink: 0;
+    }
+
+    .thumb-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .thumb-name {
+      font-size: 14px;
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+
+    .lock-badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #111827;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .status {
+      font-size: 13px;
+      margin-top: 10px;
+      color: #93c5fd;
+    }
+
+    .range-group {
+      margin-bottom: 10px;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .range-row input[type="range"] {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+    }
+
+    .range-row input[type="number"] {
+      margin: 0;
+      width: 100%;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app">
+    <h2>Batch Image Fit Tool</h2>
+
+    <div class="layout">
+
+      <div class="panel">
+
+        <label>Upload Images</label>
+        <input type="file" id="upload" multiple accept="image/*">
+
+        <label>Canvas Width</label>
+        <input type="number" id="canvasWidth" value="1080">
+
+        <label>Canvas Height</label>
+        <input type="number" id="canvasHeight" value="1080">
+
+        <button id="resizeCanvas">Apply Canvas Size</button>
+
+        <label>Fit Mode</label>
+        <select id="fitMode">
+          <option value="contain">Contain</option>
+          <option value="cover">Cover</option>
+        </select>
+
+        <div class="range-group">
+          <label>Zoom</label>
+          <div class="range-row">
+            <input type="range" id="zoom" min="0.1" max="5" step="0.01" value="1">
+            <input type="number" id="zoomInput" min="0.1" max="5" step="0.01" value="1">
+          </div>
+        </div>
+
+        <div class="range-group">
+          <label>Position X</label>
+          <div class="range-row">
+            <input type="range" id="posX" min="-3000" max="3000" step="1" value="0">
+            <input type="number" id="posXInput" min="-3000" max="3000" step="1" value="0">
+          </div>
+        </div>
+
+        <div class="range-group">
+          <label>Position Y</label>
+          <div class="range-row">
+            <input type="range" id="posY" min="-3000" max="3000" step="1" value="0">
+            <input type="number" id="posYInput" min="-3000" max="3000" step="1" value="0">
+          </div>
+        </div>
+
+        <button id="centerImage">Center Image</button>
+        <button id="copyOverlay">Copy Overlay</button>
+        <button id="pasteOverlayAll">Paste to All Overlay</button>
+        <button id="downloadCurrent">Download Current</button>
+        <button id="downloadAll">Batch Download ZIP</button>
+
+        <div class="status" id="status"></div>
+
+      </div>
+
+      <div class="panel canvas-panel">
+        <div class="image-toolbar">
+          <button id="prevImage" type="button">← Back</button>
+          <button id="nextImage" type="button">Next →</button>
+          <button id="toggleLock" type="button" class="toolbar-lock">Lock</button>
+          <button id="deleteCurrentTop" type="button" class="toolbar-delete">Delete</button>
+        </div>
+
+        <div class="toolbar-info" id="toolbarInfo">
+          No image selected
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="canvas" width="1080" height="1080"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Images</h3>
+        <div id="imageList" class="image-list"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const upload = document.getElementById("upload")
+    const canvas = document.getElementById("canvas")
+    const ctx = canvas.getContext("2d")
+
+    const zoom = document.getElementById("zoom")
+    const posX = document.getElementById("posX")
+    const posY = document.getElementById("posY")
+
+    const zoomInput = document.getElementById("zoomInput")
+    const posXInput = document.getElementById("posXInput")
+    const posYInput = document.getElementById("posYInput")
+
+    const fitMode = document.getElementById("fitMode")
+
+    const canvasWidth = document.getElementById("canvasWidth")
+    const canvasHeight = document.getElementById("canvasHeight")
+
+    const imageList = document.getElementById("imageList")
+    const status = document.getElementById("status")
+    const toolbarInfo = document.getElementById("toolbarInfo")
+
+    const copyOverlayBtn = document.getElementById("copyOverlay")
+    const pasteOverlayAllBtn = document.getElementById("pasteOverlayAll")
+
+    const prevImageBtn = document.getElementById("prevImage")
+    const nextImageBtn = document.getElementById("nextImage")
+    const toggleLockBtn = document.getElementById("toggleLock")
+    const deleteCurrentTopBtn = document.getElementById("deleteCurrentTop")
+
+    let items = []
+    let activeIndex = -1
+    let copiedOverlay = null
+
+    let isDragging = false
+    let dragStartX = 0
+    let dragStartY = 0
+    let startX = 0
+    let startY = 0
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max)
+    }
+
+    function getActiveItem() {
+      if (activeIndex === -1 || !items[activeIndex]) return null
+      return items[activeIndex]
+    }
+
+    function isActiveLocked() {
+      const item = getActiveItem()
+      return !!(item && item.locked)
+    }
+
+    function selectImage(index) {
+      if (!items.length) {
+        activeIndex = -1
+        syncUI()
+        refreshThumbs()
+        drawCanvas()
+        return
+      }
+
+      activeIndex = clamp(index, 0, items.length - 1)
+      syncUI()
+      refreshThumbs()
+      drawCanvas()
+
+      const item = getActiveItem()
+      if (item) {
+        status.innerText = `Selected: ${item.name}${item.locked ? " (Locked)" : ""}`
+      }
+    }
+
+    function updateToolbar() {
+      const item = getActiveItem()
+      const hasActive = !!item
+
+      prevImageBtn.disabled = !hasActive || activeIndex <= 0
+      nextImageBtn.disabled = !hasActive || activeIndex >= items.length - 1
+      toggleLockBtn.disabled = !hasActive
+      deleteCurrentTopBtn.disabled = !hasActive
+
+      if (!hasActive) {
+        toggleLockBtn.textContent = "Lock"
+        toolbarInfo.textContent = "No image selected"
+        return
+      }
+
+      toggleLockBtn.textContent = item.locked ? "Unlock" : "Lock"
+      toolbarInfo.textContent = `Image ${activeIndex + 1} of ${items.length}: ${item.name}${item.locked ? " [LOCKED]" : ""}`
+    }
+
+    function updateControlStates() {
+      const hasActive = !!getActiveItem()
+      const locked = isActiveLocked()
+
+      zoom.disabled = !hasActive || locked
+      zoomInput.disabled = !hasActive || locked
+      posX.disabled = !hasActive || locked
+      posXInput.disabled = !hasActive || locked
+      posY.disabled = !hasActive || locked
+      posYInput.disabled = !hasActive || locked
+      fitMode.disabled = !hasActive || locked
+      document.getElementById("centerImage").disabled = !hasActive || locked
+
+      canvas.classList.toggle("locked", locked)
+      updateToolbar()
+    }
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      ctx.fillStyle = "white"
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+      if (activeIndex === -1 || !items[activeIndex]) return
+
+      let item = items[activeIndex]
+
+      let scaleX = canvas.width / item.img.width
+      let scaleY = canvas.height / item.img.height
+
+      let baseScale = item.fitMode === "contain"
+        ? Math.min(scaleX, scaleY)
+        : Math.max(scaleX, scaleY)
+
+      let finalScale = baseScale * item.zoom
+
+      let w = item.img.width * finalScale
+      let h = item.img.height * finalScale
+
+      let x = (canvas.width - w) / 2 + item.x
+      let y = (canvas.height - h) / 2 + item.y
+
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = "high"
+      ctx.drawImage(item.img, x, y, w, h)
+    }
+
+    function refreshThumbs() {
+      imageList.innerHTML = ""
+
+      items.forEach((item, i) => {
+        let div = document.createElement("div")
+        div.className = "thumb" + (i === activeIndex ? " active" : "") + (item.locked ? " locked" : "")
+
+        div.innerHTML = `
+          <img src="${item.src}">
+          <div class="thumb-meta">
+            ${item.locked ? `<div class="lock-badge">LOCKED</div>` : ""}
+            <div class="thumb-name">${item.name}</div>
+          </div>
+        `
+
+        div.onclick = () => {
+          selectImage(i)
+        }
+
+        imageList.appendChild(div)
+      })
+    }
+
+    function syncUI() {
+      if (activeIndex === -1 || !items[activeIndex]) {
+        zoom.value = 1
+        zoomInput.value = 1
+        posX.value = 0
+        posXInput.value = 0
+        posY.value = 0
+        posYInput.value = 0
+        fitMode.value = "contain"
+        updateControlStates()
+        return
+      }
+
+      let item = items[activeIndex]
+
+      zoom.value = item.zoom
+      zoomInput.value = item.zoom.toFixed(2)
+
+      posX.value = item.x
+      posXInput.value = item.x
+
+      posY.value = item.y
+      posYInput.value = item.y
+
+      fitMode.value = item.fitMode
+
+      updateControlStates()
+    }
+
+    function updateActiveItemFromControls() {
+      if (activeIndex === -1 || !items[activeIndex]) return
+      if (isActiveLocked()) return
+
+      items[activeIndex].zoom = parseFloat(zoom.value)
+      items[activeIndex].x = parseFloat(posX.value)
+      items[activeIndex].y = parseFloat(posY.value)
+
+      zoomInput.value = parseFloat(zoom.value).toFixed(2)
+      posXInput.value = parseInt(posX.value, 10)
+      posYInput.value = parseInt(posY.value, 10)
+
+      drawCanvas()
+      updateToolbar()
+    }
+
+    function toggleActiveLock() {
+      const item = getActiveItem()
+      if (!item) return
+
+      item.locked = !item.locked
+      syncUI()
+      refreshThumbs()
+      drawCanvas()
+      status.innerText = `${item.name} ${item.locked ? "locked" : "unlocked"}`
+    }
+
+    function deleteActiveImage() {
+      const item = getActiveItem()
+      if (!item) return
+
+      const deletedName = item.name
+      items.splice(activeIndex, 1)
+
+      if (!items.length) {
+        activeIndex = -1
+      } else {
+        activeIndex = Math.min(activeIndex, items.length - 1)
+      }
+
+      syncUI()
+      refreshThumbs()
+      drawCanvas()
+      status.innerText = `${deletedName} deleted`
+    }
+
+    upload.onchange = e => {
+      let files = [...e.target.files]
+      if (!files.length) return
+
+      files.forEach(file => {
+        let reader = new FileReader()
+
+        reader.onload = e2 => {
+          let img = new Image()
+
+          img.onload = () => {
+            items.push({
+              name: file.name,
+              src: e2.target.result,
+              img: img,
+              zoom: 1,
+              x: 0,
+              y: 0,
+              fitMode: "contain",
+              locked: false
+            })
+
+            if (activeIndex === -1) {
+              activeIndex = 0
+              syncUI()
+            }
+
+            refreshThumbs()
+            drawCanvas()
+            updateToolbar()
+          }
+
+          img.src = e2.target.result
+        }
+
+        reader.readAsDataURL(file)
+      })
+
+      status.innerText = files.length + " image(s) uploaded"
+    }
+
+    zoom.oninput = () => {
+      updateActiveItemFromControls()
+    }
+
+    posX.oninput = () => {
+      updateActiveItemFromControls()
+    }
+
+    posY.oninput = () => {
+      updateActiveItemFromControls()
+    }
+
+    zoomInput.oninput = () => {
+      if (activeIndex === -1 || isActiveLocked()) return
+      let value = parseFloat(zoomInput.value)
+      if (isNaN(value)) return
+      value = clamp(value, parseFloat(zoom.min), parseFloat(zoom.max))
+      zoom.value = value
+      items[activeIndex].zoom = value
+      drawCanvas()
+      updateToolbar()
+    }
+
+    posXInput.oninput = () => {
+      if (activeIndex === -1 || isActiveLocked()) return
+      let value = parseFloat(posXInput.value)
+      if (isNaN(value)) return
+      value = clamp(value, parseFloat(posX.min), parseFloat(posX.max))
+      posX.value = value
+      items[activeIndex].x = value
+      drawCanvas()
+      updateToolbar()
+    }
+
+    posYInput.oninput = () => {
+      if (activeIndex === -1 || isActiveLocked()) return
+      let value = parseFloat(posYInput.value)
+      if (isNaN(value)) return
+      value = clamp(value, parseFloat(posY.min), parseFloat(posY.max))
+      posY.value = value
+      items[activeIndex].y = value
+      drawCanvas()
+      updateToolbar()
+    }
+
+    fitMode.onchange = () => {
+      if (activeIndex === -1 || isActiveLocked()) return
+      items[activeIndex].fitMode = fitMode.value
+      drawCanvas()
+      updateToolbar()
+    }
+
+    document.getElementById("centerImage").onclick = () => {
+      if (activeIndex === -1) return
+      if (isActiveLocked()) {
+        status.innerText = "Locked ang selected image."
+        return
+      }
+
+      items[activeIndex].x = 0
+      items[activeIndex].y = 0
+      items[activeIndex].zoom = 1
+
+      syncUI()
+      drawCanvas()
+      status.innerText = "Image centered"
+    }
+
+    copyOverlayBtn.onclick = () => {
+      if (activeIndex === -1 || !items.length) {
+        status.innerText = "Walang selected image."
+        return
+      }
+
+      const item = items[activeIndex]
+
+      copiedOverlay = {
+        zoom: item.zoom,
+        x: item.x,
+        y: item.y,
+        fitMode: item.fitMode
+      }
+
+      status.innerText = `Overlay copied from ${item.name}`
+    }
+
+    pasteOverlayAllBtn.onclick = () => {
+      if (!items.length) {
+        status.innerText = "Walang images."
+        return
+      }
+
+      if (!copiedOverlay) {
+        status.innerText = "Wala pang naka-copy na overlay."
+        return
+      }
+
+      items.forEach(item => {
+        if (!item.locked) {
+          item.zoom = copiedOverlay.zoom
+          item.x = copiedOverlay.x
+          item.y = copiedOverlay.y
+          item.fitMode = copiedOverlay.fitMode
+        }
+      })
+
+      syncUI()
+      refreshThumbs()
+      drawCanvas()
+      status.innerText = `Overlay pasted to unlocked images`
+    }
+
+    document.getElementById("resizeCanvas").onclick = () => {
+      canvas.width = parseInt(canvasWidth.value)
+      canvas.height = parseInt(canvasHeight.value)
+      drawCanvas()
+      status.innerText = `Canvas resized to ${canvas.width} x ${canvas.height}`
+    }
+
+    document.getElementById("downloadCurrent").onclick = () => {
+      if (activeIndex === -1) return
+
+      drawCanvas()
+
+      let item = items[activeIndex]
+      let link = document.createElement("a")
+      link.download = item.name.replace(/\..+/, "") + "_fitted.png"
+      link.href = canvas.toDataURL("image/png")
+      link.click()
+    }
+
+    document.getElementById("downloadAll").onclick = async () => {
+      if (!items.length) return
+
+      let zip = new JSZip()
+      let prevIndex = activeIndex
+
+      status.innerText = "Preparing ZIP..."
+
+      for (let i = 0; i < items.length; i++) {
+        activeIndex = i
+        drawCanvas()
+
+        let item = items[i]
+        let data = canvas.toDataURL("image/png").split(",")[1]
+
+        zip.file(item.name.replace(/\..+/, "") + "_fitted.png", data, { base64: true })
+      }
+
+      activeIndex = prevIndex
+      refreshThumbs()
+      syncUI()
+      drawCanvas()
+
+      let content = await zip.generateAsync({ type: "blob" })
+      let link = document.createElement("a")
+      link.href = URL.createObjectURL(content)
+      link.download = "images.zip"
+      link.click()
+
+      status.innerText = "ZIP Download Ready"
+    }
+
+    prevImageBtn.onclick = () => {
+      if (activeIndex > 0) {
+        selectImage(activeIndex - 1)
+      }
+    }
+
+    nextImageBtn.onclick = () => {
+      if (activeIndex < items.length - 1) {
+        selectImage(activeIndex + 1)
+      }
+    }
+
+    toggleLockBtn.onclick = () => {
+      toggleActiveLock()
+    }
+
+    deleteCurrentTopBtn.onclick = () => {
+      deleteActiveImage()
+    }
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return
+
+      if (e.key === "ArrowLeft") {
+        e.preventDefault()
+        if (activeIndex > 0) selectImage(activeIndex - 1)
+      }
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault()
+        if (activeIndex < items.length - 1) selectImage(activeIndex + 1)
+      }
+
+      if (e.key.toLowerCase() === "l") {
+        e.preventDefault()
+        toggleActiveLock()
+      }
+
+      if (e.key === "Delete") {
+        e.preventDefault()
+        deleteActiveImage()
+      }
+    })
+
+    canvas.addEventListener("mousedown", e => {
+      if (activeIndex === -1) return
+
+      if (isActiveLocked()) {
+        status.innerText = "Locked ang selected image."
+        return
+      }
+
+      isDragging = true
+      canvas.classList.add("dragging")
+      dragStartX = e.clientX
+      dragStartY = e.clientY
+      startX = items[activeIndex].x
+      startY = items[activeIndex].y
+    })
+
+    window.addEventListener("mousemove", e => {
+      if (!isDragging || activeIndex === -1) return
+      if (isActiveLocked()) return
+
+      items[activeIndex].x = startX + (e.clientX - dragStartX)
+      items[activeIndex].y = startY + (e.clientY - dragStartY)
+
+      syncUI()
+      drawCanvas()
+    })
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false
+      canvas.classList.remove("dragging")
+    })
+
+    drawCanvas()
+    updateControlStates()
+  </script>
+
+</body>
+
+</html>

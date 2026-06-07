@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meat & Doria Fitment Locator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    body { background: #f4f4f4; font-family: Arial, sans-serif; color: #333; margin: 0; padding: 20px; }
+    .container { width: 100%; max-width: none; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    header { display: flex; align-items: center; margin-bottom: 20px; }
+    header img { height: 15px; margin-right: 10px; }
+    header h1 { font-size: 1.5rem; margin: 0; }
+    textarea, input[type="file"], button { width: 100%; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; padding: 8px; font-size: 1rem; margin-bottom: 10px; }
+    textarea { resize: vertical; height: 100px; }
+    button { background: #3498db; color: #fff; border: none; padding: 10px; cursor: pointer; transition: background 0.2s; }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    button:hover:not(:disabled) { background: #2980b9; }
+    .copy-buttons button { width: 49.88%; display: inline-block; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th { background: #3498db; color: #fff; padding: 10px; text-align: left; position: sticky; top: 0; }
+    td { padding: 10px; border-bottom: 1px solid #eee; word-break: break-word; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    #loading { display: none; align-items: center; margin-top: 10px; }
+    .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; margin-right: 8px; }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    pre#errorLog { background: #fee; color: #900; padding: 10px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo">
+      <h1>Meat & Doria Fitment Locator</h1>
+    </header>
+    <p>Paste your SKUs (one per line) and upload your Excel files.</p>
+    <textarea id="skuInput" placeholder="90056&#10;K11224&#10;..."></textarea>
+    <label>M&amp;D Excel File:</label>
+    <input type="file" id="fileInput" accept=".xlsx,.xls">
+    <label>eBay Master Excel File:</label>
+    <input type="file" id="fileInput2" accept=".xlsx,.xls">
+    <button id="compareButton" disabled>Compare</button>
+    <div class="copy-buttons">
+      <button id="copyTableBtn" disabled>Copy Table</button>
+      <button id="copyFitmentBtn" disabled>Copy eBay Fitment</button>
+    </div>
+    <div id="loading">
+      <div class="spinner"></div>
+      <span>Parsing…</span>
+    </div>
+    <table>
+      <thead>
+        <tr id="headerRow"></tr>
+      </thead>
+      <tbody id="resultBody"></tbody>
+    </table>
+    <pre id="errorLog" hidden></pre>
+  </div>
+
+  <script>
+    const skuInput        = document.getElementById('skuInput');
+    const fileInput       = document.getElementById('fileInput');
+    const fileInput2      = document.getElementById('fileInput2');
+    const compareBtn      = document.getElementById('compareButton');
+    const copyTableBtn    = document.getElementById('copyTableBtn');
+    const copyFitmentBtn  = document.getElementById('copyFitmentBtn');
+    const resultBody      = document.getElementById('resultBody');
+    const headerRow       = document.getElementById('headerRow');
+    const errorLog        = document.getElementById('errorLog');
+    const loading         = document.getElementById('loading');
+    let parsedRows  = [], parsedRows2 = [];
+
+    function logError(msg) {
+      errorLog.hidden = false;
+      errorLog.textContent += msg + "\n";
+    }
+
+    function updateHeader() {
+      headerRow.innerHTML = `
+        <th>PartNumber</th>
+        <th>Product</th>
+        <th>Year Make Model</th>
+        <th>EngineLiters</th>
+        <th>Fitment</th>
+        <th>Y|M|M</th>
+      `;
+    }
+
+    function parseFile(inputEl, callback) {
+      const file = inputEl.files[0];
+      if (!file) { logError("⚠️ No file selected."); return; }
+      const reader = new FileReader();
+      reader.onerror = () => { loading.style.display='none'; logError("❌ FileReader error: " + reader.error); };
+      reader.onload = e => {
+        loading.style.display = 'flex';
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb   = XLSX.read(data, { type:'array' });
+          const ws   = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header:1 });
+          if (rows.length < 2) throw new Error("No data rows.");
+          callback(rows.slice(1));
+        } catch(err) {
+          logError("❌ Parsing error: " + err.message);
+        } finally {
+          loading.style.display = 'none';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function toggleButtons() {
+      const ready = parsedRows.length && parsedRows2.length;
+      compareBtn.disabled     = !ready;
+      copyTableBtn.disabled   = !ready;
+      copyFitmentBtn.disabled = !ready;
+    }
+
+    fileInput.addEventListener('change', () => {
+      parsedRows = []; resultBody.innerHTML = ''; errorLog.hidden = true;
+      parseFile(fileInput, rows => {
+        parsedRows = rows; updateHeader(); toggleButtons();
+      });
+    });
+
+    fileInput2.addEventListener('change', () => {
+      parsedRows2 = []; resultBody.innerHTML = ''; errorLog.hidden = true;
+      parseFile(fileInput2, rows => {
+        parsedRows2 = rows; updateHeader(); toggleButtons();
+        fileInput.disabled = fileInput2.disabled = true;
+      });
+    });
+
+    compareBtn.addEventListener('click', () => {
+      errorLog.hidden = true;
+      resultBody.innerHTML = '';
+
+      const skus = skuInput.value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(s => s);
+
+      if (!skus.length)    { logError("⚠️ No SKUs entered."); return; }
+      if (!parsedRows.length)  { logError("⚠️ Main file not parsed."); return; }
+      if (!parsedRows2.length) { logError("⚠️ Secondary file not parsed."); return; }
+
+      const groups = {};
+      parsedRows.forEach(r => {
+        const make         = r[0]||'';
+        const model        = r[1]||'';
+        const yearVal      = r[2]||'';
+        const product      = r[3]||'';
+        const partNum      = String(r[4]||'').trim();
+        const engineLiters = r[5]||'';
+        if (!skus.includes(partNum)) return;
+
+        const key = `${partNum}|${make}|${model}|${product}|${engineLiters}|${yearVal}`;
+        if (!groups[key]) {
+          groups[key] = { make, model, product, partNum, engineLiters, years: [] };
+        }
+        const y = Number(yearVal);
+        groups[key].years.push(isNaN(y) ? yearVal : y);
+      });
+
+      skus.forEach(sku => {
+        Object.values(groups).forEach(g => {
+          if (g.partNum !== sku) return;
+
+          const nums = g.years.filter(y => typeof y === 'number');
+          let yearList, yearRange;
+
+          if (nums.length) {
+            const minY = Math.min(...nums), maxY = Math.max(...nums);
+            yearList  = Array.from({length: maxY-minY+1}, (_,i) => minY + i);
+            yearRange = minY === maxY ? String(minY) : `${minY}-${maxY}`;
+          } else {
+            yearList  = Array.from(new Set(g.years));
+            yearRange = yearList.join(',');
+          }
+
+          const fitGroups = {};
+          yearList.forEach(y => {
+            const ys = String(y);
+            const matches = parsedRows2.filter(r2 =>
+              String(r2[3]) === ys &&
+              String(r2[4]) === g.make &&
+              String(r2[5]) === g.model &&
+              String(r2[7]).split(' ')[0] === g.engineLiters + 'L'
+            );
+            matches.forEach(match => {
+              const raw  = match[8] || '';
+              const desc = raw.split('|').slice(3).join('|');
+              if (!fitGroups[desc]) fitGroups[desc] = [];
+              fitGroups[desc].push(y);
+            });
+          });
+
+          const partsH = [];
+          Object.entries(fitGroups).forEach(([fit, years]) => {
+            const numYs = years.filter(y => typeof y === 'number');
+            let range;
+            if (numYs.length) {
+              const minY = Math.min(...numYs), maxY = Math.max(...numYs);
+              range = minY === maxY ? String(minY) : `${minY}-${maxY}`;
+            } else {
+              range = years.join(',');
+            }
+            if (fit) partsH.push(`${range}|${g.make}|${g.model}|${fit}`);
+          });
+
+          const tr = document.createElement('tr');
+          [ g.partNum,
+            g.product,
+            `${yearRange} ${g.make} ${g.model}`,
+            g.engineLiters,
+            partsH.filter(s => s).join(''),
+            `${yearRange}|${g.make}|${g.model}`
+          ].forEach(text => {
+            const td = document.createElement('td');
+            td.textContent = text;
+            tr.appendChild(td);
+          });
+
+          resultBody.appendChild(tr);
+        });
+      });
+    });
+
+    // Merge sorted years into ranges
+    function mergeYearRanges(years) {
+      const sorted = years.sort((a,b) => a - b);
+      const ranges = [];
+      let start = sorted[0], end = sorted[0];
+
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === end + 1) {
+          end = sorted[i];
+        } else {
+          ranges.push(start === end ? `${start}` : `${start}-${end}`);
+          start = sorted[i];
+          end   = sorted[i];
+        }
+      }
+      ranges.push(start === end ? `${start}` : `${start}-${end}`);
+      return ranges;
+    }
+
+    // Process and compress eBay fitment lines, with duplicate-year detection
+    function processEBayFitments(fitments) {
+      const fitmentDict = {};
+      fitments.forEach(line => {
+        const parts      = line.split('|');
+        const yearRange  = parts[0].trim();
+        const key        = parts.slice(1).join('|').trim();
+        if (!fitmentDict[key]) fitmentDict[key] = [];
+
+        if (yearRange.includes('-')) {
+          const [start, end] = yearRange.split('-').map(y => parseInt(y.trim(), 10));
+          for (let y = start; y <= end; y++) {
+            fitmentDict[key].push(y);
+          }
+        } else {
+          fitmentDict[key].push(parseInt(yearRange, 10));
+        }
+      });
+
+      const processed = [];
+      for (const [key, years] of Object.entries(fitmentDict)) {
+        const dupes = years.reduce((acc, y) => {
+          acc[y] = (acc[y] || 0) + 1;
+          return acc;
+        }, {});
+        const repeated = Object.entries(dupes).filter(([_, count]) => count > 1);
+        if (repeated.length) {
+          console.log('Duplicates for key:', key, repeated);
+        }
+
+        const uniqueYears = [...new Set(years)];
+        const mergedRanges = mergeYearRanges(uniqueYears);
+
+        mergedRanges.forEach(range => {
+          processed.push(`${range}|${key}`);
+        });
+      }
+      return processed;
+    }
+
+    copyTableBtn.addEventListener('click', function() {
+      let text = '';
+      resultBody.querySelectorAll('tr').forEach(tr => {
+        const cols = Array.from(tr.querySelectorAll('td')).map(td => td.textContent);
+        text += cols.join('\t') + '\n';
+      });
+      navigator.clipboard.writeText(text);
+    });
+
+    copyFitmentBtn.addEventListener('click', function() {
+      // Capture SKUs in the exact order from the textarea
+      const skus = skuInput.value
+        .split(/\r?\n/)
+        .map(s => s.trim())
+        .filter(s => s);
+
+      // Group raw fitment lines by part number
+      const partGroups = {};
+      resultBody.querySelectorAll('tr').forEach(tr => {
+        const partNum = tr.querySelectorAll('td')[0].textContent;
+        const raw     = tr.querySelectorAll('td')[4].textContent;
+        if (raw) {
+          raw.split('^^').filter(s => s.trim()).forEach(s => {
+            if (!partGroups[partNum]) partGroups[partNum] = [];
+            partGroups[partNum].push(s);
+          });
+        }
+      });
+
+      // Build output in the same SKU order
+      let textLines = [];
+      skus.forEach(sku => {
+        if (partGroups[sku]) {
+          const compressed = processEBayFitments(partGroups[sku]);
+          textLines.push(compressed.join('^^'));
+        }
+      });
+
+      // Paste each part on its own line, in input order
+      navigator.clipboard.writeText(textLines.join('\n'));
+    });
+  </script>
+
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+</html>

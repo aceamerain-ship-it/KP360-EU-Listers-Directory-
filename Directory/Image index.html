@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Karparts360 Image Index</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f0f0f0 url(../EU.png) center/cover no-repeat fixed;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px 10px 30px;
+            background-color: #d3d3d300;
+        }
+
+        .logo {
+            height: 50px;
+        }
+
+        .back-btn {
+            background-color: #ffffff00;
+            color: #5f5f5f;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #b4800e;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            margin: 16px 0;
+        }
+
+        /* Processor Section */
+        .processor-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            flex: 1;
+            padding: 40px;
+            min-height: 70vh;
+        }
+
+        .processor-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            width: 350px;
+            padding: 40px 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            background: #fff;
+            background-repeat: no-repeat;
+            background-size: contain;
+            position: relative;
+            cursor: pointer;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: rgb(71, 71, 71);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 10px 0;
+        }
+
+        .processor-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            border-color: #de9b14;
+        }
+
+        @media (max-width: 900px) {
+            .processor-section {
+                flex-direction: column;
+                gap: 24px;
+                padding: 20px;
+            }
+
+            .processor-card {
+                width: 90vw;
+                padding: 28px 8px;
+            }
+        }
+
+        .back-btn {
+            background-color: #ffffff00;
+            color: #5f5f5f;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #b4800e;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <img class="logo"
+            src="../logo.png"
+            alt="Karparts360 Logo">
+        <button class="back-btn" onclick="history.back();">← Back</button>
+    </div>
+    <div class="processor-section">
+        <a class="processor-card" href="../index.html">Home</a>
+        <a class="processor-card" href="EU-Image Processor.html">Bulk Image Processor</a>
+        <a class="processor-card" href="EU-Image and Canvas Processor.html">Image & Canvas Processor</a>
+        <a class="processor-card" href="Image URL Processor.html">Image URL Processor</a>
+        <a class="processor-card" href="Banner Processor.html">Banner Processor</a>
+        <a class="processor-card" href="Image Rotation.html">Image Rotation Processor</a>
+        <a class="processor-card" href="Pair Image Processor.html">Pair Image Processor</a>
+        <a class="processor-card" href="Image Quality Processor.html">Image Quality Processor</a>
+        <a class="processor-card" href="box_background_composer_v4.2.html">Box BG Composer</a>
+        <a class="processor-card" href="03-07 Image Generator (For Use).html">Image Generator</a>
+        <a class="processor-card" href="Updated BatchTool 2.html">Updated BatchTool</a>
+        <a class="processor-card" href="Single Image Tool v2.html">Single Image Tool</a>
+        <a class="processor-card" href="Mirror Pair Tool v1.html">Mirror Pair Tool v1</a>
+        <a class="processor-card" href="Downloaded Image Processor.html">Downloaded Image</a>
+        <a class="processor-card" href="Partslink to Image.html">Partslink To Image</a>
+        
+    </div>
+    <footer style="text-align:center; font-size:8px; color:#fdb819; margin:20px 0 10px 0;">
+        &copy; Justin Perez 2025. All rights reserved.
+    </footer>
+</body>
+
+</html>

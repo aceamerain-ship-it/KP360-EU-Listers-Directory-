@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Category Counters with Totals</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background-color: #f2f2f2;
+      border-bottom: 1px solid #ddd;
+    }
+
+    header img {
+      height: 15px;
+      margin-right: 15px;
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+
+    /* Tab navigation styles */
+    .tabs {
+      overflow: hidden;
+      background-color: #f1f1f1;
+    }
+
+    .tabs button {
+      background-color: inherit;
+      float: left;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      transition: 0.3s;
+      font-size: 17px;
+    }
+
+    .tabs button:hover {
+      background-color: #ddd;
+    }
+
+    .tabs button.active {
+      background-color: #ccc;
+    }
+
+    .tabcontent {
+      display: none;
+      padding: 20px;
+    }
+
+    /* Shared dropZone and table styles */
+    #dropZone {
+      border: 2px dashed #ccc;
+      margin: 20px 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 20px;
+      transition: background-color 0.3s;
+      padding: 40px;
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 20px;
+      width: 50%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    th,
+    td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #f2f2f2;
+    }
+
+    textarea {
+      width: 90%;
+      height: 150px;
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 14px;
+    }
+
+    button.action {
+      display: block;
+      margin: 10px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    .dropdown {
+      margin: 10px 0;
+      text-align: center;
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Logo">
+    <h1>Category Counters with Totals</h1>
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+  </header>
+
+  <div class="tabs">
+    <button class="tablinks" onclick="openTab(event, 'FileCounter')" id="defaultTab">Image Counter</button>
+    <button class="tablinks" onclick="openTab(event, 'ExcelCounter')">Excel Yes Counter</button>
+  </div>
+
+  <!-- Tab 1: Image Counter -->
+  <div id="FileCounter" class="tabcontent">
+    <div class="dropdown">
+      <label for="modeSelectFile">Mode: </label>
+      <select id="modeSelectFile">
+        <option value="Generic" selected>Generic</option>
+        <option value="SET">SET</option>
+      </select>
+    </div>
+    <div id="dropZone">Drag and drop images here or click to select images</div>
+    <input type="file" id="imageInput" multiple accept="image/*" style="display: none;">
+    <div id="result"></div>
+    <button class="action" onclick="clearImageCounter()">Clear</button>
+  </div>
+
+  <!-- Tab 2: Excel Yes Counter (dropdown removed) -->
+  <div id="ExcelCounter" class="tabcontent">
+    <h2>Paste Excel Data</h2>
+    <p>Paste your tab‑delimited Excel cells below. The expected order is a pair per category: first the file name then a
+      YES/NO value. The categories are, in order: Master, 02, 03, 04, 05, 06, 07, 08.</p>
+    <textarea id="excelInput" placeholder="Paste Excel cells here..."></textarea>
+    <button class="action" onclick="processExcelData()">Count YES</button>
+    <button class="action" onclick="clearExcelCounter()">Clear</button>
+    <div id="excelResult"></div>
+  </div>
+
+  <script>
+    // Tab functionality
+    function openTab(evt, tabName) {
+      var i, tabcontent, tablinks;
+      tabcontent = document.getElementsByClassName("tabcontent");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+      }
+      tablinks = document.getElementsByClassName("tablinks");
+      for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+      }
+      document.getElementById(tabName).style.display = "block";
+      evt.currentTarget.className += " active";
+    }
+    // Open default tab
+    document.getElementById("defaultTab").click();
+
+    // ---- Image Counter ----
+    // Process files based on the selected mode (Generic or SET)
+    function processFiles(files) {
+      // Read the selected mode from the Image Counter tab dropdown
+      var mode = document.getElementById("modeSelectFile").value;
+      // Define the base categories (with leading underscore as per original logic)
+      var baseCategories = ["_master", "_02", "_03", "_04", "_05", "_06", "_07", "_08"];
+      // Build category strings based on the selected mode
+      var categoriesFiles = baseCategories.map(function (cat) {
+        return mode === "Generic" ? cat + "_v2" : cat + "_SET_v2";
+      });
+
+      var counts = {};
+      categoriesFiles.forEach(function (cat) { counts[cat] = 0; });
+
+      // Loop through each file and count if its name contains one of the category strings
+      for (var i = 0; i < files.length; i++) {
+        var fileName = files[i].name.toLowerCase();
+        categoriesFiles.forEach(function (cat) {
+          // Convert the category string to lowercase for comparison
+          if (fileName.includes(cat.toLowerCase())) {
+            counts[cat]++;
+          }
+        });
+      }
+
+      // Calculate the total count
+      var total = 0;
+      categoriesFiles.forEach(function (cat) {
+        total += counts[cat];
+      });
+
+      // Build the HTML table to display the counts with a Total row
+      var tableHTML = "<table>";
+      tableHTML += "<thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>";
+      categoriesFiles.forEach(function (cat) {
+        tableHTML += "<tr><td>" + cat + "</td><td>" + counts[cat] + "</td></tr>";
+      });
+      tableHTML += "<tr><th>Total</th><th>" + total + "</th></tr>";
+      tableHTML += "</tbody></table>";
+
+      document.getElementById("result").innerHTML = tableHTML;
+    }
+
+    document.getElementById("imageInput").addEventListener("change", function (event) {
+      processFiles(event.target.files);
+    });
+
+    document.getElementById("dropZone").addEventListener("click", function () {
+      document.getElementById("imageInput").click();
+    });
+
+    // Prevent default behavior for drag and drop events on the document
+    document.addEventListener("dragover", function (event) {
+      event.preventDefault();
+    });
+    document.addEventListener("drop", function (event) {
+      event.preventDefault();
+    });
+
+    // Add drag and drop events for the drop zone
+    var dropZone = document.getElementById("dropZone");
+    dropZone.addEventListener("dragover", function (event) {
+      event.preventDefault();
+      dropZone.style.backgroundColor = "#f0f0f0";
+    });
+    dropZone.addEventListener("dragleave", function (event) {
+      event.preventDefault();
+      dropZone.style.backgroundColor = "";
+    });
+    dropZone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      dropZone.style.backgroundColor = "";
+      var files = event.dataTransfer.files;
+      processFiles(files);
+    });
+
+    function clearImageCounter() {
+      // Clear the file input (if any files were selected) and result display
+      document.getElementById("imageInput").value = "";
+      document.getElementById("result").innerHTML = "";
+    }
+
+    function clearExcelCounter() {
+      // Clear the Excel textarea and result display
+      document.getElementById("excelInput").value = "";
+      document.getElementById("excelResult").innerHTML = "";
+    }
+
+    // ---- Excel Yes Counter ----
+    // Process pasted Excel data using default "Generic" logic
+    function processExcelData() {
+      // Define the base categories for Excel (without any modifications)
+      var excelCategories = ["Master", "02", "03", "04", "05", "06", "07", "08"];
+
+      var text = document.getElementById("excelInput").value.trim();
+      if (!text) {
+        document.getElementById("excelResult").innerHTML = "<p>Please paste some Excel data.</p>";
+        return;
+      }
+      // Split rows (handles both Windows and Unix line breaks)
+      var rows = text.split(/\r?\n/);
+      // Initialize count object for each category
+      var counts = {};
+      excelCategories.forEach(function (cat) { counts[cat] = 0; });
+
+      // Process each row; each row is expected to have pairs: filename then YES/NO for each category
+      rows.forEach(function (row) {
+        // Split by tab
+        var cells = row.split("\t");
+        // For each category, the YES/NO value is assumed to be at index (i * 2 + 1)
+        excelCategories.forEach(function (cat, i) {
+          var index = i * 2 + 1;
+          if (cells[index] && cells[index].trim().toUpperCase() === "YES") {
+            counts[cat]++;
+          }
+        });
+      });
+
+      // Calculate total count
+      var total = 0;
+      excelCategories.forEach(function (cat) {
+        total += counts[cat];
+      });
+
+      // Build the output table with a Total row
+      var tableHTML = "<table>";
+      tableHTML += "<thead><tr><th>Category</th><th>Count</th></tr></thead><tbody>";
+      excelCategories.forEach(function (cat) {
+        tableHTML += "<tr><td>" + cat + "</td><td>" + counts[cat] + "</td></tr>";
+      });
+      tableHTML += "<tr><th>Total</th><th>" + total + "</th></tr>";
+      tableHTML += "</tbody></table>";
+
+      document.getElementById("excelResult").innerHTML = tableHTML;
+    }
+  </script>
+    <footer style="text-align:center; font-size:8px; color:#f7f7f7; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+
+</html>

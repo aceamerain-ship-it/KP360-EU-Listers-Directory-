@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partslink/OEM Fitment Locator (11-26)</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #D3D3D3; /* Light Gray Background */
+            color: #333;
+            padding: 20px;
+        }
+        h1 {
+            color: #000;
+        }
+        .input-container {
+            margin-bottom: 20px;
+        }
+        #searchValue {
+            padding: 8px;
+            width: 300px;
+            font-size: 16px;
+        }
+        .button {
+            background-color: orange;
+            color: black;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .button:hover {
+            background-color: darkorange;
+        }
+        #result {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .file-info {
+            margin-top: 10px;
+        }
+        .checkmark {
+            color: green;
+            font-size: 20px;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Partslink/OEM Fitment Locator (11-26)</h1>
+
+    <div class="input-container">
+        <input type="file" id="excelFile" class="button" />
+    </div>
+
+    <div class="file-info" id="fileInfo">
+        <!-- File info and checkmark will be shown here -->
+    </div>
+
+    <div class="input-container">
+        <label for="searchValue"><strong>Search:</strong></label>
+        <input type="text" id="searchValue" placeholder="Enter Partslink or OEM" />
+    </div>
+
+    <div id="result"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script>
+        let excelData = null;
+
+        // Handle file input
+        document.getElementById('excelFile').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const data = e.target.result;
+                    const workbook = XLSX.read(data, {type: 'binary'});
+                    const sheetName = workbook.SheetNames[0];
+                    excelData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+                    console.log(excelData); // You can remove this line later.
+                    document.getElementById('fileInfo').innerHTML = `<span class="checkmark">&#10003;</span>`;
+                    searchInExcel(); // Automatically search after the file is loaded
+                };
+                reader.readAsBinaryString(file);
+            }
+        });
+
+        // Search for value in excel data
+        function searchInExcel() {
+            if (!excelData) {
+                document.getElementById('result').innerHTML = "Please upload an Excel file first.";
+                return;
+            }
+
+            const searchValue = document.getElementById('searchValue').value;
+            const plinkColumn = "PLINK"; // Fixed to column "PLINK"
+            const oemColumn = "OEM"; // Fixed to column "OEM"
+
+            if (searchValue.length < 8) { // Only start search if 8 or more characters are typed
+                document.getElementById('result').innerHTML = ""; // Clear result if less than 8 characters
+                return;
+            }
+
+            // Filter rows where either PLINK or OEM column contains the search value
+            const result = excelData.filter(row => {
+                const plinkMatch = row[plinkColumn] && row[plinkColumn].toString().includes(searchValue);
+                const oemMatch = row[oemColumn] && row[oemColumn].toString().includes(searchValue);
+                return plinkMatch || oemMatch;
+            });
+
+            if (result.length > 0) {
+                let resultHTML = "<h3>Found Rows:</h3><table><tr>";
+                // Add column names as table headers
+                Object.keys(result[0]).forEach(column => {
+                    resultHTML += `<th>${column}</th>`;
+                });
+                resultHTML += "</tr>";
+
+                // Add row data
+                result.forEach(row => {
+                    resultHTML += "<tr>";
+                    Object.values(row).forEach(cell => {
+                        resultHTML += `<td>${cell}</td>`;
+                    });
+                    resultHTML += "</tr>";
+                });
+                resultHTML += "</table>";
+                document.getElementById('result').innerHTML = resultHTML;
+            } else {
+                document.getElementById('result').innerHTML = "No results found.";
+            }
+        }
+
+        // Add event listener to the search input field to automatically search on typing
+        document.getElementById('searchValue').addEventListener('input', searchInExcel);
+    </script>
+</body>
+</html>

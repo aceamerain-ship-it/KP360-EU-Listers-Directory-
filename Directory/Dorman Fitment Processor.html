@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Dorman Fitment Processor</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 1rem;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    header img {
+      height: 15px;
+      margin-right: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      font-family: monospace;
+      margin-bottom: 0.5rem;
+    }
+
+    #rawInput {
+      height: 150px;
+    }
+
+    #jsInput {
+      height: 200px;
+      display: none;
+    }
+
+    #fetchScript {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    button {
+      padding: 0.5rem 1rem;
+      margin-right: 0.5rem;
+      cursor: pointer;
+    }
+
+    .input-toggle {
+      margin-bottom: 1rem;
+    }
+
+    .input-toggle label {
+      margin-right: 1rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 0.5rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f4f0f4;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Company Logo">
+    <h1>Dorman Fitment Processor</h1>
+  </header>
+
+  <div class="input-toggle">
+    <label><input type="radio" name="inputType" value="text" checked> Table Input</label>
+    <label><input type="radio" name="inputType" value="js"> JS Data Input</label>
+  </div>
+
+  <textarea id="rawInput"
+    placeholder="Paste Table Rows Here"></textarea>
+  <textarea id="jsInput" placeholder="Paste full console.log('✅ All pages data:', allData) output here…"></textarea>
+
+  <button id="btnGenerate">Generate Table</button>
+  <button id="copyFetchBtn">Copy Fetch Script</button>
+  <button id="clearTableBtn">Clear Table</button>
+  <button id="copyTableBtn">Copy Table to Clipboard</button>
+
+  <textarea id="fetchScript" readonly>(async function() {
+  const delay = ms => new Promise(res => setTimeout(res, ms));
+
+  const container = document.getElementById('divDetailApps');
+  if (!container) return console.error('❌ div#divDetailApps not found');
+  const relUrl = container.querySelector('#hidfDetailApp')?.value;
+  if (!relUrl) return console.error('❌ hidfDetailApp value missing');
+
+  const baseUrl = new URL(relUrl, window.location.href).toString();
+  console.log('Fetching page 1 →', baseUrl);
+  const resp1 = await fetch(baseUrl);
+  if (!resp1.ok) return console.error('❌ Fetch failed:', resp1.status);
+  const html1 = await resp1.text();
+
+  const parser = new DOMParser();
+  const doc1 = parser.parseFromString(html1, 'text/html');
+  await delay(300);
+
+  function pickTable(doc) {
+    const tables = Array.from(doc.querySelectorAll('table'));
+    if (!tables.length) return null;
+    return tables.reduce((biggest, tbl) =>
+      tbl.rows.length > biggest.rows.length ? tbl : biggest
+    , tables[0]);
+  }
+
+  function extractRows(table) {
+    table.querySelectorAll('[hidden], .hidden, .collapse, .collapsed')
+      .forEach(el => {
+        el.removeAttribute('hidden');
+        el.classList.remove('hidden','collapse','collapsed');
+        if (el.style) el.style.display = '';
+      });
+    return Array.from(table.rows)
+      .map(row => Array.from(row.cells).map(cell => cell.textContent.trim()))
+      .filter(r => r.length);
+  }
+
+  const allData = {};
+  const table1 = pickTable(doc1);
+  if (!table1) return console.error('❌ No table found on page 1');
+  allData[1] = extractRows(table1);
+
+  const pageLinks = Array.from(doc1.querySelectorAll('.pagination a'))
+    .map(a => a.getAttribute('href'))
+    .filter(href => href && href.trim() !== '#')
+    .map(href => new URL(href, baseUrl).toString());
+  const uniquePageUrls = [...new Set(pageLinks)];
+
+  for (let i = 0; i < uniquePageUrls.length; i++) {
+    const url = uniquePageUrls[i];
+    const pageNum = Number(new URL(url).searchParams.get('Page')) || (i + 2);
+    console.log(`Fetching page ${pageNum} →`, url);
+    const resp = await fetch(url);
+    if (!resp.ok) {
+      console.warn(`❌ Failed p${pageNum}`, resp.status);
+      continue;
+    }
+    const html = await resp.text();
+    const doc = parser.parseFromString(html, 'text/html');
+    await delay(200);
+    const tbl = pickTable(doc);
+    if (!tbl) {
+      console.warn(`❌ No table found on page ${pageNum}`);
+      continue;
+    }
+    allData[pageNum] = extractRows(tbl);
+  }
+
+  console.log('✅ All pages data:', allData);
+})();</textarea>
+
+  <table id="outputTable">
+    <thead>
+      <tr>
+        <th>Year / Make / Model</th>
+        <th>Submodel / Trim</th>
+        <th>Engine</th>
+        <th>Body</th>
+        <th>Drive Type</th>
+        <th>Position</th>
+        <th>Fitment Notes</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const driveTypes = [
+      "FWD", "RWD", "4WD", "AWD",
+      "4 X 2", "6 X 2", "10 X 6", "6 X 4", "8 X 6", "8 X 4", "10 X 4",
+      "4 X 4", "6 X 6", "12 X 6", "12 X 4", "8 X 8", "14 X 4", "14 X 6",
+      "10 X 8", "8 X 2", "10 X 2"
+    ];
+
+    const driveTypeAliases = {
+      "All Wheel Drive": "AWD",
+      "Four Wheel Drive": "4WD",
+      "Four-Wheel Drive": "4WD",
+      "Front Wheel Drive": "FWD",
+      "Rear Wheel Drive": "RWD",
+      "Rear-Wheel Drive": "RWD",
+      "4 Wheel Drive": "4WD",
+      "4-Wheel Drive": "4WD"
+    };
+
+    const bodyTypes = [
+      "Sedan", "Convertible", "Coupe", "Wagon", "Sport Utility", "Hatchback", "Extended Cab Pickup",
+      "Standard Cab Pickup", "Mini Passenger Van", "Standard Passenger Van", "Cutaway Van", "Extended Cargo Van",
+      "Extended Passenger Van", "Hardtop", "Mini Cargo Van", "Crew Cab Pickup", "Limousine", "Standard Cargo Van",
+      "Cab & Chassis", "Stripped Chassis", "Targa", "Van Camper", "Extended Crew Cab Pickup", "U/K",
+      "Tractor Truck - Long Conventional", "Straight Truck - Medium Conventional", "Straight Truck - Long Conventional",
+      "Straight Truck - Low Tilt", "Tractor Truck - Medium Conventional", "Tractor Truck - High Tilt",
+      "Tractor Truck - Low Tilt", "Gliders - Long Conventional", "Gliders - High Tilt", "Straight Truck - High Tilt",
+      "Tractor Truck - Half Cab", "Motorhome - Stripped Chassis", "Straight Truck - Stripped Chassis",
+      "Gliders - Half Cab", "Gliders - Unknown", "Gliders - Medium Conventional", "Bus (Non School) - Cab Forward",
+      "Fire Truck - Cab Forward", "Straight Truck - Short Conventional", "Straight Truck - Half Cab",
+      "Tractor Truck - Short Conventional", "Stripped Chassis - Incomplete", "Bus (School) - Cab Forward",
+      "Fire Truck - Low Tilt", "Fire Truck - Medium Conventional", "Fire Truck - Unknown", "Fire Truck - High Tilt",
+      "Straight Truck - Special", "Stripped Chassis - Cab Forward", "Gliders - Low Tilt", "Straight Truck - Cab Forward",
+      "Tractor Truck - Unknown", "Bus (Non School) - Stripped Chassis", "Gliders - Cab Forward",
+      "Cab & Chassis - Crew Cab", "Cab & Chassis - Cutaway", "Motorhome - Cutaway", "Step Van - Van", "Cutaway",
+      "Step Van - Stripped Chassis", "Fire Truck - Special", "Fire Truck - Long Conventional", "Delivery Van",
+      "Straight Truck - Low Crew Cab", "Cab & Chassis - Extended Cab", "Cab & Chassis - Low Tilt",
+      "Step Van - Cab Forward", "Straight Truck - Low Tilt Crew Cab", "Step Van - Unknown",
+      "Cab & Chassis - Low Crew Cab", "Fastback", "Sedan Delivery", "Cab & Chassis - Conventional",
+      "Motorhome - Class A", "Motorhome - Class C", "Motorhome - Class B", "Bus (School) - Medium Conventional",
+      "Straight Truck - Crew Cab", "Bus (Non School) - Medium Conventional", "Extended Crew Van", "Hearse",
+      "Straight Truck - Extended Cab", "Crew Van", "Sport Utility Coupe", "Cab & Chassis - Long Conventional",
+      "Light Tactical Vehicle", "Tractor Truck - Extended Cab", "Fire Truck - Stripped Chassis",
+      "Bus (School) - Stripped Chassis", "Tractor Truck - Crew Cab", "Straight Truck - Cutaway",
+      "Straight Truck - Unknown", "Bus (Non School) - Bi-Articulated", "Cutaway - Cab Forward",
+      "Bus (Non School) - Unknown", "Bus (Non School) - Articulated", "Gliders - Short Conventional",
+      "Tractor Truck - Cab Forward", "Cab & Chassis - Cab Forward", "Motorhome - Cab Forward"
+    ];
+
+    document.querySelectorAll('input[name="inputType"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.getElementById('rawInput').style.display = radio.value === 'text' ? 'block' : 'none';
+        document.getElementById('jsInput').style.display = radio.value === 'js' ? 'block' : 'none';
+      });
+    });
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      const mode = document.querySelector('input[name="inputType"]:checked').value;
+      let rowsData = [];
+
+      if (mode === 'text') {
+        const txt = document.getElementById('rawInput').value.trim();
+        if (!txt) {
+          alert('Please paste some tab-delimited data.');
+          return;
+        }
+        rowsData = txt.split(/\r?\n/).map(line => line.split('\t'));
+      } else {
+        const raw = document.getElementById('jsInput').value;
+        if (!raw.includes('All pages data')) {
+          alert('Please paste the full console.log dump including “✅ All pages data: …”');
+          return;
+        }
+        const re = /"([^"]*)"/g;
+        const vals = [];
+        let m;
+        while (m = re.exec(raw)) {
+          vals.push(m[1]);
+        }
+        if (vals.length <= 6) {
+          alert('Console dump appears truncated or invalid.');
+          return;
+        }
+        vals.splice(0, 6);
+        for (let i = 0; i < vals.length; i += 6) {
+          const chunk = vals.slice(i, i + 6);
+          if (chunk.length === 6) rowsData.push(chunk);
+        }
+      }
+
+      const clean = rowsData
+        .filter(r => !isNaN(parseInt(r[0], 10)))
+        .map(r => {
+          const year = parseInt(r[0], 10);
+          const make = r[1] || '';
+          const model = r[2] || '';
+          const config = r[3] || '';
+          const position = r[4] || '';
+          const originalNotes = r[5] || '';
+
+          let engine = '';
+          const engMatch = config.match(/(\d+\.\d+L)/);
+          if (engMatch) engine = engMatch[1];
+
+          let drive = '';
+          for (const [alias, val] of Object.entries(driveTypeAliases)) {
+            if (config.includes(alias)) { drive = val; break; }
+          }
+          if (!drive) {
+            for (const dt of driveTypes) {
+              if (config.includes(dt)) { drive = dt; break; }
+            }
+          }
+
+          let body = '';
+          for (const bt of bodyTypes) {
+            if (config.includes(bt)) { body = bt; break; }
+          }
+
+          const notesList = [];
+          const configItems = config.split(/\s*;\s*/).map(s => s.trim()).filter(Boolean);
+          configItems.forEach(item => {
+            if (item === engine) return;
+            if (item === drive) return;
+            if (item === body) return;
+            notesList.push(item);
+          });
+          if (originalNotes) notesList.push(originalNotes);
+          const fitmentNotes = notesList.join(', ');
+          return { year, make, model, submodel: '', engine, body, drive, position, notes: fitmentNotes };
+        });
+
+      const groups = {};
+      clean.forEach(item => {
+        const key = [item.make, item.model, item.submodel, item.engine, item.body, item.drive, item.position, item.notes].join('||');
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(item.year);
+      });
+
+      const merged = [];
+      Object.entries(groups).forEach(([key, arr]) => {
+        const [make, model, submodel, engine, body, drive, position, notes] = key.split('||');
+        const years = Array.from(new Set(arr)).sort((a, b) => b - a);
+        let i = 0;
+        while (i < years.length) {
+          let start = years[i], end = start, j = i + 1;
+          while (j < years.length && years[j] === end - 1) {
+            end = years[j]; j++;
+          }
+          const yearRange = start === end ? String(start) : `${end}-${start}`;
+          merged.push({ yearRange, make, model, submodel, engine, body, drive, position, notes });
+          i = j;
+        }
+      });
+
+      const tbody = document.querySelector('#outputTable tbody');
+      tbody.innerHTML = '';
+      merged.forEach(r => {
+        const tr = document.createElement('tr');
+        const first = [r.yearRange, r.make, r.model].filter(Boolean).join(' ');
+        const cells = [first, r.submodel,  r.engine, r.body, r.drive, r.position, r.notes];
+        cells.forEach(txt => {
+          const td = document.createElement('td');
+          td.textContent = txt;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    });
+
+    document.getElementById('copyFetchBtn').addEventListener('click', () => {
+      const ta = document.getElementById('fetchScript');
+      const code = ta.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          alert('Fetch script copied to clipboard!');
+        }).catch(err => {
+          console.error('Copy failed:', err);
+        });
+      } else {
+        ta.select();
+        document.execCommand('copy');
+        alert('Fetch script copied to clipboard!');
+      }
+    });
+
+    document.getElementById('clearTableBtn').addEventListener('click', () => {
+      document.querySelector('#outputTable tbody').innerHTML = '';
+    });
+
+    document.getElementById('copyTableBtn').addEventListener('click', () => {
+      const rows = Array.from(document.querySelectorAll('#outputTable tbody tr'));
+      if (!rows.length) {
+        alert('No table data to copy.');
+        return;
+      }
+      const text = rows.map(tr =>
+        Array.from(tr.children).map(td => td.textContent).join('\t')
+      ).join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Table copied to clipboard!');
+        }).catch(err => {
+          console.error('Copy failed:', err);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Table copied to clipboard!');
+      }
+    });
+  </script>
+  <footer style="text-align:center; font-size:8px; color:#f7f7f7; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+
+</html>

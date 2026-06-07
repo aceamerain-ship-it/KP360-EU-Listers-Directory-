@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pair Description Processor</title>
+  <style>
+    /* Global Styles */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #f8f8f8;
+      color: #333;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #f2f2f2;
+    }
+    header img {
+      height: 15px; /* Logo height updated */
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+    main {
+      padding: 20px;
+    }
+    section {
+      background: #fff;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    section h2 {
+      text-align: center;
+      margin-top: 0;
+      color: #4a4a4a;
+    }
+    /* Pair Description Processor Styles */
+    #pairProcessor label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    #pairProcessor textarea,
+    #pairProcessor input {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    #pairProcessor .input-container {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    #pairProcessor .input-container > div {
+      flex: 1;
+      min-width: 150px;
+    }
+    #pairProcessor .button-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    #pairProcessor button {
+      padding: 10px 20px;
+      background-color: #ffc107;
+      color: #333;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      margin: 5px;
+    }
+    #pairProcessor button:hover {
+      background-color: #e0a800;
+    }
+    #pairProcessor pre {
+      background-color: #f4f4f4;
+      padding: 10px;
+      border: 1px solid #ddd;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+    /* Bullet Point & Attribute Processor Styles */
+    /* The table now has 19 columns in the following order:
+         0. Pair Description  
+         1. Premium aftermarket  
+         2. Blank  
+         3. Bullet Point 1 (Brand, Part, Position)  
+         4. Bullet Point 2 (Combined Partslink / OEM)  
+         5. Bullet Point 3 (Details 1–3)  
+         6. Bullet Point 4 (Certification)  
+         7. Blank  
+         8. Blank  
+         9–18. ATTRIBUTE 1–10 */
+    #bulletProcessor {
+      margin-top: 20px;
+    }
+    #bulletProcessor table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      display: none; /* Hidden by default; will be revealed after Merge Input Description is clicked */
+    }
+    #bulletProcessor th,
+    #bulletProcessor td {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    #bulletProcessor th {
+      background-color: #ffc107;
+      font-weight: bold;
+    }
+    /* Button for copying the table */
+    #copyTableButton {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 10px 20px;
+      background-color: #ffc107;
+      color: #333;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    #copyTableButton:hover {
+      background-color: #e0a800;
+    }
+  </style>
+</head>
+<body>
+  <!-- Simplified Header: Centered logo only -->
+  <header>
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="KarParts360 Logo" />
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+  <main>
+    <!-- Pair Description Processor Section -->
+    <section id="pairProcessor">
+      <h2>Pair Description Processor</h2>
+      <label for="input1">Input Description (Driver Side):</label>
+      <textarea id="input1" placeholder="Enter Driver side input..."></textarea>
+      <label for="input2">Input Description (Passenger Side):</label>
+      <textarea id="input2" placeholder="Enter Passenger side input..."></textarea>
+      <div class="input-container">
+        <div>
+          <label for="partslinkMerged">Partslink Numbers:</label>
+          <input id="partslinkMerged" placeholder="Enter Combined Partslink Numbers..." />
+        </div>
+        <div>
+          <label for="oemMerged">OEM Numbers:</label>
+          <input id="oemMerged" placeholder="Enter Combined OEM Numbers..." />
+        </div>
+        <div>
+          <label for="partsNameMerged">Alternative Part Number:</label>
+          <input id="partsNameMerged" placeholder="Enter Alternative Part Number..." />
+        </div>
+      </div>
+      <div class="button-container">
+        <button onclick="mergeContent()">Merge Input Description</button>
+        <button onclick="clearFields()">Clear Inputs &amp; Outputs</button>
+      </div>
+      <h3 style="text-align: center;">Plain Text Output:</h3>
+      <pre id="plainOutput"></pre>
+      <pre id="htmlFormattedOutput"></pre>
+    </section>
+    <!-- Bullet Point & Attribute Processor Section -->
+    <section id="bulletProcessor">
+      <div style="text-align: center; margin-bottom: 10px;">
+        <button id="copyTableButton" onclick="copyTable()">Copy Table</button>
+      </div>
+      <table id="productTable">
+        <tr>
+          <th>Pair Description</th>
+          <th>Premium aftermarket</th>
+          <th></th>
+          <th>Bullet Point 1<br>Brand, Part, Position</th>
+          <th>Bullet Point 2<br>Combined Partslink / OEM</th>
+          <th>Bullet Point 3<br>Details 1–3</th>
+          <th>Bullet Point 4<br>Certification</th>
+          <th></th>
+          <th></th>
+          <th>ATTRIBUTE 1<br>(PART)</th>
+          <th>ATTRIBUTE 2<br>(PLACEMENT ON VEHICLE)</th>
+          <th>ATTRIBUTE 3<br>(ORIENTATION)</th>
+          <th>ATTRIBUTE 4<br>(COLOR)</th>
+          <th>ATTRIBUTE 5<br>(Lens Color)</th>
+          <th>ATTRIBUTE 6<br>(FINISH)</th>
+          <th>ATTRIBUTE 7<br>(MATERIAL)</th>
+          <th>ATTRIBUTE 8<br>(LIGHT SOURCE)</th>
+          <th>ATTRIBUTE 9<br>(HOUSING COLOR)</th>
+          <th>ATTRIBUTE 10<br>(CERTIFICATION)</th>
+        </tr>
+      </table>
+    </section>
+  </main>
+  <script>
+    /* ============================================
+       JavaScript for Pair Description Processor
+       ============================================ */
+
+    const infoFinishUSAUTO = ["Textured","Primed","Chrome","Satin","Bright","Glossy","Gloss","Matte","Dull","Oil Painted","Oil-Painted","Paint to Match","Painted","Plain","Powder-coated","Powdercoated","Phosphate Coated","Shiny","Smoked","Smooth","Electroplated","Zinc Plated","Zinc-Plated","Zinc Coated","Zinc-Coated","Paintable"];
+    const commonColorsUSAUTO = ["Red","Blue","Green","Yellow","Black","White","Gray","Silver","Orange","Purple","Brown","Beige","Maroon","Navy","Gold","Ivory","Turquoise","Teal","Lime","Pink","Cyan","Magenta","Charcoal","Copper","Burgundy","Pearl","Olive","Tan","Mint","Lavender","Peach","Bronze","Coral","Slate","Rust","Ochre","Aquamarine","Platinum","Emerald","Amber","Sapphire","Crimson","Natural"];
+    const infoFinish = infoFinishUSAUTO;
+    const commonColors = commonColorsUSAUTO;
+
+    const MainPosition = ["Front", "Rear"];
+    const SidePosition = ["Driver Side", "Passenger Side", "Driver or Passenger Side", "Driver and Passenger Side"];
+    const ExtraPosition = ["Inner", "Outer", "Lower", "Upper", "Rearward", "Frontward", "Forward"];
+
+    /* Description: escape regex characters for dynamic pattern building */
+    function escapeRegex(str) {
+      return str.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&");
+    }
+
+    /* Description: standard formatter for "Title: Value" output */
+    function formatOutputGeneric(title, value) {
+      return `${title}: ${value}`;
+    }
+
+    /* Description: splits "Color Finish" field into separate Finish / Color / Housing Color outputs */
+    function handleColorFinishGeneric(title, info, productDict) {
+      const parts = info.split(/[;,\/|]+/).map(s => s.trim()).filter(Boolean);
+      let finishes = [];
+      let colors = [];
+      let housingColors = [];
+      for (let p of parts) {
+        let fnd = null;
+        for (let f of infoFinish) {
+          const re = new RegExp("\\b" + escapeRegex(f) + "\\b", "i");
+          if (re.test(p)) { fnd = f; break; }
+        }
+        let remainder = p;
+        if (fnd) remainder = remainder.replace(new RegExp(escapeRegex(fnd), "i"), "").trim();
+        if (/\bhousing\b/i.test(remainder)) {
+          let hc = remainder.replace(/\bhousing\b/i, "").replace(/\bcolor\b/i, "").trim();
+          if (hc) housingColors.push(hc);
+          if (fnd && !finishes.includes(fnd)) finishes.push(fnd);
+          continue;
+        }
+        if (fnd) {
+          if (!finishes.includes(fnd)) finishes.push(fnd);
+          if (remainder) colors.push(remainder);
+        } else {
+          colors.push(remainder);
+        }
+      }
+      if (finishes.length) productDict["Finish"] = formatOutputGeneric("Finish", finishes.join(", "));
+      if (colors.length) productDict["Color"] = formatOutputGeneric("Color", colors.join(", "));
+      if (housingColors.length) productDict["Housing Color"] = formatOutputGeneric("Housing Color", housingColors.join(", "));
+      return null;
+    }
+
+    /* Description: formats Extra Position tokens to combine pairs:
+       - Inner + Outer => Inner and Outer
+       - Lower + Upper => Lower and Upper
+       - Rearward + Frontward => Rearward and Frontward */
+    function formatExtraPositionOutput(extras) {
+      let set = new Set((extras || []).map(x => String(x).toLowerCase()));
+      let groups = [];
+
+      if (set.has("inner") && set.has("outer")) {
+        groups.push("inner and outer");
+        set.delete("inner");
+        set.delete("outer");
+      } else {
+        if (set.has("inner")) { groups.push("inner"); set.delete("inner"); }
+        if (set.has("outer")) { groups.push("outer"); set.delete("outer"); }
+      }
+
+      if (set.has("lower") && set.has("upper")) {
+        groups.push("lower and upper");
+        set.delete("lower");
+        set.delete("upper");
+      } else {
+        if (set.has("lower")) { groups.push("lower"); set.delete("lower"); }
+        if (set.has("upper")) { groups.push("upper"); set.delete("upper"); }
+      }
+
+      if (set.has("rearward") && set.has("frontward")) {
+        groups.push("rearward and frontward");
+        set.delete("rearward");
+        set.delete("frontward");
+      } else {
+        if (set.has("rearward")) { groups.push("rearward"); set.delete("rearward"); }
+        if (set.has("frontward")) { groups.push("frontward"); set.delete("frontward"); }
+      }
+
+      if (set.has("forward")) {
+        groups.push("forward");
+        set.delete("forward");
+      }
+
+      ExtraPosition.forEach(e => {
+        let el = e.toLowerCase();
+        if (set.has(el)) {
+          groups.push(el);
+          set.delete(el);
+        }
+      });
+
+      return groups.join(", ").trim();
+    }
+
+    /* Description: parses a "Position" line (or any line containing position tokens) into components for cross-input merging */
+    function parsePositionDetails(line) {
+      let txt = String(line || "").trim().replace(/^-\s*/, '');
+      txt = txt.replace(/^Position:\s*/i, '').trim();
+
+      let mains = [];
+      let hasFront = new RegExp("\\b" + escapeRegex("Front") + "\\b", "i").test(txt);
+      let hasRear = new RegExp("\\b" + escapeRegex("Rear") + "\\b", "i").test(txt);
+      if (hasFront) mains.push("front");
+      if (hasRear) mains.push("rear");
+
+      let side = "";
+      if (/\bdriver\s*and\s*passenger\s*side\b/i.test(txt)) side = "driver and passenger side";
+      else if (/\bdriver\s*or\s*passenger\s*side\b/i.test(txt)) side = "driver or passenger side";
+      else if (/\bdriver\s*\/\s*passenger\s*side\b/i.test(txt)) side = "driver or passenger side";
+      else if (/\bdriver\s*side\b/i.test(txt)) side = "driver side";
+      else if (/\bpassenger\s*side\b/i.test(txt)) side = "passenger side";
+
+      let extras = ExtraPosition.filter(pos => new RegExp("\\b" + escapeRegex(pos) + "\\b", "i").test(txt))
+                               .map(s => s.toLowerCase());
+
+      return { mains, side, extras };
+    }
+
+    /* Description: builds a normalized position string from position components (lowercased output) */
+    function buildPositionFromDetails(details) {
+      let mains = (details && Array.isArray(details.mains)) ? details.mains.slice() : [];
+      let side = (details && details.side) ? details.side : "";
+      let extras = (details && Array.isArray(details.extras)) ? details.extras : [];
+
+      let mainString = "";
+      let mainSet = new Set(mains.map(x => String(x).toLowerCase()));
+      if (mainSet.has("front") && mainSet.has("rear")) mainString = "front and rear";
+      else if (mainSet.has("front")) mainString = "front";
+      else if (mainSet.has("rear")) mainString = "rear";
+
+      let extraString = formatExtraPositionOutput(extras);
+      let hasExtra = extraString && extraString.trim() !== "";
+
+      let positionString = "";
+      if (mainString && !side && !hasExtra) {
+        positionString = `${mainString}`;
+      } else if (mainString && side && !hasExtra) {
+        positionString = `${mainString}, ${side}`;
+      } else if (!mainString && side && !hasExtra) {
+        positionString = `${side}`;
+      } else if (mainString && side && hasExtra) {
+        positionString = `${mainString} ${side}, ${extraString}`;
+      } else if (!mainString && side && hasExtra) {
+        positionString = `${side}, ${extraString}`;
+      } else if (mainString && !side && hasExtra) {
+        positionString = `${mainString}, ${extraString}`;
+      } else if (!mainString && !side && hasExtra) {
+        positionString = `${extraString}`;
+      }
+
+      positionString = positionString.trim().toLowerCase();
+      return positionString;
+    }
+
+    /* Description: merges two parsed position details with pair rules:
+       - Driver Side + Passenger Side => Driver and Passenger Side
+       - Driver or Passenger Side + Driver or Passenger Side => Driver and Passenger Side
+       - Both Driver Side => keep Driver Side
+       - Both Passenger Side => keep Passenger Side
+       - If one is Front and one is Rear => Front and Rear (keep side if present; e.g., Front and Rear, Driver Side)
+       - Extra pairs will be combined by output formatting (Inner/Outer, Lower/Upper, Rearward/Frontward) */
+    function mergePositionDetails(d1, d2) {
+      let a = d1 || { mains: [], side: "", extras: [] };
+      let b = d2 || { mains: [], side: "", extras: [] };
+
+      let merged = { mains: [], side: "", extras: [] };
+
+      let mainSet = new Set([...(a.mains || []), ...(b.mains || [])].map(x => String(x).toLowerCase()));
+      let orderedMains = [];
+      if (mainSet.has("front")) orderedMains.push("front");
+      if (mainSet.has("rear")) orderedMains.push("rear");
+      merged.mains = orderedMains;
+
+      let extrasLower = new Set([...(a.extras || []), ...(b.extras || [])].map(x => String(x).toLowerCase()));
+      let orderedExtras = [];
+      ExtraPosition.forEach(e => {
+        let el = e.toLowerCase();
+        if (extrasLower.has(el)) orderedExtras.push(el);
+      });
+      merged.extras = orderedExtras;
+
+      let sideA = (a.side || "").toLowerCase();
+      let sideB = (b.side || "").toLowerCase();
+
+      if (sideA === "driver and passenger side" || sideB === "driver and passenger side") {
+        merged.side = "driver and passenger side";
+      } else if (sideA === "driver or passenger side" && sideB === "driver or passenger side") {
+        merged.side = "driver and passenger side";
+      } else if ((sideA === "driver side" && sideB === "passenger side") || (sideA === "passenger side" && sideB === "driver side")) {
+        merged.side = "driver and passenger side";
+      } else if ((sideA === "driver or passenger side" && (sideB === "driver side" || sideB === "passenger side")) ||
+                 (sideB === "driver or passenger side" && (sideA === "driver side" || sideA === "passenger side"))) {
+        merged.side = "driver and passenger side";
+      } else if (sideA && sideB && sideA === sideB) {
+        merged.side = sideA;
+      } else if (sideA && !sideB) {
+        merged.side = sideA;
+      } else if (sideB && !sideA) {
+        merged.side = sideB;
+      } else {
+        merged.side = sideA || sideB || "";
+      }
+
+      return merged;
+    }
+
+    /* Description: completeness scoring for picking the best position candidate */
+    function positionDetailsScore(d) {
+      let score = 0;
+      if (d && Array.isArray(d.mains) && d.mains.length) score += d.mains.length;
+      if (d && d.side) score += 2;
+      if (d && Array.isArray(d.extras)) score += d.extras.length;
+      return score;
+    }
+
+    // New helper function to convert units using your regex rules.
+    function convertUnits(input) {
+      return input
+        .replace(/(\d+)\s*mm\.?(?!\w)/gi, '$1 millimeters')
+        .replace(/(\d+)\s*in\.?(?!\w)/gi, '$1 inches')
+        .replace(/(\d+)\s*inch\.?(?!\w)/gi, '$1 inches')
+        .replace(/(\d+)\s*lb\.?(?!\w)/gi, '$1 Pounds')
+        .replace(/(\d+)\s*"/g, '$1 inches')
+        .replace(/(\d+)\s*''/g, '$1 inches')
+        .replace(/(\d+)\s*MM\.?(?!\w)/gi, '$1 millimeters')
+        .replace(/(\d+)\s*IN\.?(?!\w)/gi, '$1 inches')
+        .replace(/(\d+)\s*INCH\.?(?!\w)/gi, '$1 inches')
+        .replace(/(\d+)\s*LB\.?(?!\w)/gi, '$1 Pounds')
+        .replace(/\bx\b/g, 'by');
+    }
+
+    function normalizeProductHeaders(input) {
+      console.log("Normalizing Product Info and Product Interchange headers:", input);
+      return input
+        .replace(/<b>(PRODUCT INFO):?\s*<\/b>/gi, "<b>Product Info: </b>")
+        .replace(/<b>(PRODUCT INTERCHANGE):?\s*<\/b>/gi, "<b>Product Interchange: </b>");
+    }
+
+    // Detects standalone side lines (with or without leading dash)
+    function isStandaloneSide(line) {
+      return /^\s*-?\s*(Driver Side|Passenger Side|Driver or Passenger Side|Driver and Passenger Side)\s*$/i.test(line);
+    }
+
+    // Title-case helper specifically for Position strings.
+    // Keeps small conjunctions like "and" / "or" lowercase, capitalizes the rest including words after commas.
+    function titleCasePosition(str) {
+      if (!str) return str;
+      const keepLower = new Set(["and", "or", "of", "on", "in", "at"]);
+      return str
+        .split(/(\s+|,)/) // keep spaces and commas as tokens
+        .map(token => {
+          if (token === "," || /^\s+$/.test(token)) return token; // keep separators
+          const lower = token.toLowerCase();
+          if (keepLower.has(lower)) return lower;
+          return lower.charAt(0).toUpperCase() + lower.slice(1);
+        })
+        .join("")
+        .replace(/\s+,/g, ","); // clean any space before commas
+    }
+
+    // Clean trailing words on certain attributes inside a full "Label: Value" line.
+    // Example: "Lens Color: Clear Lens" -> "Lens Color: Clear"
+    //          "Housing Color: Red Housing" -> "Housing Color: Red"
+    function normalizeAttributeLine(line) {
+      let out = line;
+      out = out.replace(/^(Lens\s*Color:\s*)(.+)$/i, function(_, p1, p2) {
+        return p1 + p2.replace(/\s*lens\s*$/i, '').trim();
+      });
+      out = out.replace(/^(Housing\s*Color:\s*)(.+)$/i, function(_, p1, p2) {
+        return p1 + p2.replace(/\s*housing\s*$/i, '').trim();
+      });
+      return out;
+    }
+
+    // Clean a raw attribute value (without label) for Lens/Housing suffixes.
+    function cleanLensValue(val) {
+      if (!val || val === "N/A") return val || "N/A";
+      return val.replace(/\s*lens\s*$/i, '').trim();
+    }
+    function cleanHousingValue(val) {
+      if (!val || val === "N/A") return val || "N/A";
+      return val.replace(/\s*housing\s*$/i, '').trim();
+    }
+
+    function mergeContent() {
+      console.log("Starting mergeContent function...");
+      // Retrieve and clean inputs, then convert units.
+      let input1 = document.getElementById("input1").value.trim().replace(/ - /g, "");
+      let input2 = document.getElementById("input2").value.trim().replace(/ - /g, "");
+      input1 = convertUnits(input1);
+      input2 = convertUnits(input2);
+
+      input1 = normalizeProductHeaders(input1);
+      input2 = normalizeProductHeaders(input2);
+      console.log("Input 1 after processing:", input1);
+      console.log("Input 2 after processing:", input2);
+      const partslinkMerged = document.getElementById("partslinkMerged").value.trim();
+      const oemMerged = document.getElementById("oemMerged").value.trim();
+      let partsNameMerged = document.getElementById("partsNameMerged").value.trim();
+      console.log("Partslink Merged:", partslinkMerged);
+      console.log("OEM Merged:", oemMerged);
+      console.log("Parts Name Merged:", partsNameMerged);
+      let plainOutput = "";
+      let htmlFormattedOutput = "";
+
+      const productInfo1 = input1.match(/<b>Product Info: <\/b><br>(.+?)<br><br>/is);
+      const productInfo2 = input2.match(/<b>Product Info: <\/b><br>(.+?)<br><br>/is);
+      console.log("Extracted Product Info 1:", productInfo1);
+      console.log("Extracted Product Info 2:", productInfo2);
+
+      let bestPos1 = null;
+      let bestPos2 = null;
+
+      let productInfoLines = new Set();
+      if (productInfo1) {
+        productInfo1[1].split("<br>").forEach((line) => {
+          let modifiedLine = line.replace(/Location:/gi, "Position:");
+          if (!modifiedLine.includes("Quantity Sold:")) {
+            let trimmedLine = modifiedLine.trim();
+
+            let candidatePos = parsePositionDetails(trimmedLine);
+            if (positionDetailsScore(candidatePos) > 0) {
+              if (!bestPos1 || positionDetailsScore(candidatePos) > positionDetailsScore(bestPos1)) {
+                bestPos1 = candidatePos;
+              }
+            }
+
+            if (/^Color\s*Finish\s*:/i.test(trimmedLine)) {
+              let info = trimmedLine.split(":").slice(1).join(":").trim();
+              let productDict = {};
+              handleColorFinishGeneric("Color Finish", info, productDict);
+              let added = false;
+              if (productDict["Finish"]) { productInfoLines.add(pluralizeParts(normalizeAttributeLine(productDict["Finish"].trim()))); added = true; }
+              if (productDict["Color"]) { productInfoLines.add(pluralizeParts(normalizeAttributeLine(productDict["Color"].trim()))); added = true; }
+              if (productDict["Housing Color"]) { productInfoLines.add(pluralizeParts(normalizeAttributeLine(productDict["Housing Color"].trim()))); added = true; }
+              if (!added) {
+                productInfoLines.add(pluralizeParts(normalizeAttributeLine(trimmedLine)));
+              }
+            } else {
+              productInfoLines.add(pluralizeParts(normalizeAttributeLine(trimmedLine)));
+            }
+          }
+        });
+      }
+
+      if (productInfo2) {
+        productInfo2[1].split("<br>").forEach((line) => {
+          let modifiedLine = line.replace(/Location:/gi, "Position:");
+          if (!modifiedLine.includes("Quantity Sold:")) {
+            let trimmedLine = modifiedLine.trim();
+
+            let candidatePos = parsePositionDetails(trimmedLine);
+            if (positionDetailsScore(candidatePos) > 0) {
+              if (!bestPos2 || positionDetailsScore(candidatePos) > positionDetailsScore(bestPos2)) {
+                bestPos2 = candidatePos;
+              }
+            }
+
+            if (/^Color\s*Finish\s*:/i.test(trimmedLine)) {
+              let info = trimmedLine.split(":").slice(1).join(":").trim();
+              let productDict = {};
+              handleColorFinishGeneric("Color Finish", info, productDict);
+              let added = false;
+              if (productDict["Finish"]) { productInfoLines.add(pluralizeParts(normalizeAttributeLine(productDict["Finish"].trim()))); added = true; }
+              if (productDict["Color"]) { productInfoLines.add(pluralizeParts(normalizeAttributeLine(productDict["Color"].trim()))); added = true; }
+              if (productDict["Housing Color"]) { productInfoLines.add(pluralizeParts(normalizeAttributeLine(productDict["Housing Color"].trim()))); added = true; }
+              if (!added) {
+                productInfoLines.add(pluralizeParts(normalizeAttributeLine(trimmedLine)));
+              }
+            } else {
+              productInfoLines.add(pluralizeParts(normalizeAttributeLine(trimmedLine)));
+            }
+          }
+        });
+      }
+
+      let hasAnyPositionInfo = (bestPos1 && positionDetailsScore(bestPos1) > 0) || (bestPos2 && positionDetailsScore(bestPos2) > 0);
+      if (hasAnyPositionInfo) {
+        let mergedPos = mergePositionDetails(bestPos1, bestPos2);
+        let mergedPosString = buildPositionFromDetails(mergedPos);
+
+        let cleanedProductInfoLines = new Set();
+        productInfoLines.forEach((line) => {
+          let noDash = String(line).trim().replace(/^-\s*/, '');
+          if (/^Position:/i.test(noDash)) return;
+          if (isStandaloneSide(noDash)) return;
+          cleanedProductInfoLines.add(line);
+        });
+        productInfoLines = cleanedProductInfoLines;
+
+        if (mergedPosString) {
+          productInfoLines.add("Position: " + mergedPosString);
+        }
+      }
+
+      console.log("Product Info Lines after processing:", Array.from(productInfoLines));
+
+      const brandLines = [];
+      const partLines = [];
+      const positionLines = [];
+      const otherLines = [];
+      productInfoLines.forEach((line) => {
+        const trimmed = line.trim().replace(/^-\s*/, '');
+        if (trimmed.includes("Brand:")) {
+          if (!brandLines.includes(trimmed)) {
+            brandLines.push(trimmed);
+          }
+        } else if (trimmed.includes("Part:")) {
+          if (!partLines.includes(trimmed)) {
+            partLines.push(trimmed);
+          }
+        } else if (/^Position:/i.test(trimmed)) {
+          const parsedPosition = parsePosition(trimmed);
+          console.log("Parsed Position:", parsedPosition);
+          if (positionLines.length === 0 || isMoreComplete(parsedPosition, positionLines[0])) {
+            positionLines[0] = parsedPosition;
+          }
+        } else if (isStandaloneSide(trimmed)) {
+        } else {
+          if (!otherLines.includes(trimmed)) {
+            otherLines.push(trimmed);
+          }
+        }
+      });
+
+      if (positionLines.length === 0) {
+        for (let line of productInfoLines) {
+          let cleanLine = String(line).trim().replace(/^-\s*/, '');
+          if (isStandaloneSide(cleanLine) || /Driver|Passenger|Front|Rear|Inner|Outer|Lower|Upper|Rearward|Frontward/i.test(cleanLine)) {
+            let parsed = parsePosition(cleanLine);
+            if (parsed !== "") {
+              positionLines.push(parsed);
+              break;
+            }
+          }
+        }
+        if (positionLines.length === 0) {
+          positionLines.push("driver and passenger side");
+        }
+      }
+
+      console.log("Brand Lines:", brandLines);
+      console.log("Part Lines:", partLines);
+      console.log("Position Lines (raw):", positionLines);
+      console.log("Other Lines:", otherLines);
+
+      let hasCapa = false;
+      for (let i = 0; i < otherLines.length; i++) {
+        let lower = otherLines[i].toLowerCase().trim().replace(/^-\s*/, '');
+        if (/\bcapa\b/.test(lower)) {
+          otherLines[i] = "CAPA Certified";
+          hasCapa = true;
+        }
+      }
+      if (hasCapa) {
+        const firstIndex = otherLines.findIndex(l => l === "CAPA Certified");
+        for (let i = otherLines.length - 1; i >= 0; i--) {
+          if (otherLines[i] === "CAPA Certified" && i !== firstIndex) {
+            otherLines.splice(i, 1);
+          }
+        }
+      }
+      console.log("Other Lines after CAPA normalization:", otherLines);
+
+      let orderedProductInfo = [
+        ...brandLines,
+        ...partLines,
+        ...positionLines.map((p) => `Position: ${titleCasePosition(p)}`),
+        ...otherLines,
+      ];
+
+      let uniqueOrderedProductInfo = [];
+      orderedProductInfo.forEach(line => {
+        if (uniqueOrderedProductInfo.indexOf(line) === -1) {
+          uniqueOrderedProductInfo.push(line);
+        }
+      });
+      orderedProductInfo = uniqueOrderedProductInfo;
+
+      function isDuplicatePart(text, partValues) {
+        for (let p of partValues) {
+          if (text === p || text + "s" === p || (p.endsWith("s") && text === p.slice(0, -1))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function normalizeForSet(s) {
+        let t = s.trim().replace(/^-\s*/, '');
+        t = t.replace(/<\s*\/?b\s*>/gi, '');
+        t = t.replace(/\s+/g, ' ');
+        t = t.replace(/^(capa\s*(certified|certification))$/i, 'CAPA Certified');
+        t = t.replace(/^with bulbs$/i, 'With Bulbs');
+        t = t.replace(/^parts?link numbers?:/i, 'Partslink Numbers:');
+        t = t.replace(/^oem numbers?:/i, 'OEM Numbers:');
+        t = t.replace(/^(lens\s*color:\s*)(.+)$/i, (_, p1, p2) => (p1 + p2.replace(/\s*lens\s*$/i, '').trim()));
+        t = t.replace(/^(housing\s*color:\s*)(.+)$/i, (_, p1, p2) => (p1 + p2.replace(/\s*housing\s*$/i, '').trim()));
+        if (isStandaloneSide(t)) return 'skip-side-line';
+        return t.toLowerCase();
+      }
+
+      let finalOrderedProductInfo = [];
+      let partValues = new Set();
+      let positionValues = new Set();
+      let seenGeneric = new Set();
+      let brandKept = false;
+
+      orderedProductInfo.forEach(line => {
+        let normalized = line.trim().replace(/^-\s*/, '');
+        let lower = normalized.toLowerCase().trim();
+
+        if (isStandaloneSide(normalized)) return;
+
+        if (lower.startsWith("part:")) {
+          let value = lower.replace(/^part:\s*/, '').trim();
+          if (!isDuplicatePart(value, partValues)) {
+            partValues.add(value);
+            finalOrderedProductInfo.push("Part: " + normalized.replace(/^Part:\s*/i, '').trim());
+          }
+        } else if (lower.startsWith("position:")) {
+          let value = lower.replace(/^position:\s*/, '').trim();
+          value = value.replace(/\s+/g, ' ');
+          value = value.replace(/\bdriver\s*\/\s*passenger\s*side\b/i, 'driver or passenger side');
+          value = titleCasePosition(value);
+          const posKey = value.toLowerCase();
+          if (!positionValues.has(posKey)) {
+            positionValues.add(posKey);
+            finalOrderedProductInfo.push("Position: " + value);
+          }
+        } else if (lower.startsWith("brand:")) {
+          if (!brandKept) {
+            brandKept = true;
+            finalOrderedProductInfo.push("Brand: " + normalized.replace(/^Brand:\s*/i, '').trim());
+          }
+        } else {
+          if (lower.startsWith("color finish:")) return;
+          const key = normalizeForSet(normalized);
+          if (key === 'skip-side-line') return;
+          if (!seenGeneric.has(key)) {
+            seenGeneric.add(key);
+            let cleaned = normalizeAttributeLine(normalized);
+            if (/^capa certified$/i.test(cleaned)) {
+              finalOrderedProductInfo.push("CAPA Certified");
+            } else if (/^with bulbs$/i.test(cleaned)) {
+              finalOrderedProductInfo.push("With Bulbs");
+            } else {
+              finalOrderedProductInfo.push(cleaned);
+            }
+          }
+        }
+      });
+
+      orderedProductInfo = finalOrderedProductInfo;
+      orderedProductInfo = orderedProductInfo.filter(line => line.toLowerCase().trim() !== "sold as pair");
+
+      if (orderedProductInfo.length > 0) {
+        plainOutput += "Product Info:\n";
+        htmlFormattedOutput += "<b>Product Info: </b><br>";
+        orderedProductInfo.forEach((line) => {
+          let cleanedLine = line.trim().replace(/^-\s*/, '');
+          cleanedLine = cleanedLine.replace(/(Part:\s*)-\s*/i, "$1").replace(/(Position:\s*)-\s*/i, "$1");
+          plainOutput += `- ${cleanedLine}\n`;
+          htmlFormattedOutput += `- ${cleanedLine}<br>`;
+        });
+        plainOutput += "- Sold as Pair\n";
+        htmlFormattedOutput += "- Sold as Pair<br><br>";
+      }
+
+      plainOutput += "Product Interchange:\n";
+      htmlFormattedOutput += "<b>Product Interchange:</b><br>";
+      if (partslinkMerged) {
+        plainOutput += `- ${partslinkMerged}\n`;
+        htmlFormattedOutput += `- ${partslinkMerged}<br>`;
+      }
+      if (oemMerged) {
+        plainOutput += `- ${oemMerged}\n`;
+        htmlFormattedOutput += `- ${oemMerged}<br>`;
+      }
+      if (partsNameMerged) {
+        plainOutput += `- Alternative Part Number: ${partsNameMerged}\n`;
+        htmlFormattedOutput += `- Alternative Part Number: ${partsNameMerged}<br>`;
+      }
+      htmlFormattedOutput = htmlFormattedOutput.replace(/(<br>\s*)+$/i, "");
+      document.getElementById("plainOutput").textContent = plainOutput;
+      document.getElementById("htmlFormattedOutput").textContent = htmlFormattedOutput;
+      document.getElementById("productTable").style.display = "table";
+      addRowFromMergedOutput();
+    }
+
+    function pluralizeParts(line) {
+      console.log("Pluralizing parts for line:", line);
+      const trimmedLine = line.trim().replace(/^[-\s]+/, '');
+      if (trimmedLine.startsWith("Part: ")) {
+        const part = trimmedLine.replace("Part: ", "").trim();
+        if (part.toLowerCase() === "glass") {
+          return "Part: Glasses";
+        }
+        const words = part.split(" ");
+        const lastWord = words[words.length - 1];
+        if (!/[sS]$/.test(lastWord)) {
+          words[words.length - 1] = lastWord + "s";
+        }
+        return `Part: ${words.join(" ")}`;
+      }
+      return line;
+    }
+
+    // Parses any mix of side/main/extra into a normalized position string (lower/any case input).
+    function parsePosition(line) {
+      console.log("Parsing position for line:", line);
+      let details = parsePositionDetails(line);
+      let positionString = buildPositionFromDetails(details);
+      console.log("Constructed Position String (normalized lower):", positionString);
+      return positionString;
+    }
+
+    function isMoreComplete(newPosition, existingPosition) {
+      console.log("Comparing positions - New:", newPosition, "Existing:", existingPosition);
+      const newParts = newPosition.split(",");
+      const existingParts = existingPosition.split(",");
+      return newParts.length > existingParts.length;
+    }
+
+    function copyTable() {
+      const table = document.getElementById("productTable");
+      let tableText = "";
+      for (let i = 1; i < table.rows.length; i++) {
+        let rowData = [];
+        for (let j = 0; j < table.rows[i].cells.length; j++) {
+          let cellText = table.rows[i].cells[j].innerText || table.rows[i].cells[j].textContent;
+          rowData.push(cellText);
+        }
+        tableText += rowData.join("\t") + "\n";
+      }
+      navigator.clipboard.writeText(tableText).then(() => {
+        alert("Table rows copied to clipboard!");
+      }).catch(error => {
+        alert("Failed to copy table: " + error);
+      });
+    }
+
+    function clearFields() {
+      console.log("Clearing all fields...");
+      document.getElementById("input1").value = "";
+      document.getElementById("input2").value = "";
+      document.getElementById("partslinkMerged").value = "";
+      document.getElementById("oemMerged").value = "";
+      document.getElementById("partsNameMerged").value = "";
+      document.getElementById("plainOutput").textContent = "";
+      document.getElementById("htmlFormattedOutput").textContent = "";
+      clearTable();
+      document.getElementById("productTable").style.display = "none";
+    }
+
+    function clearTable() {
+      const table = document.getElementById("productTable");
+      while (table.rows.length > 1) {
+        table.deleteRow(1);
+      }
+    }
+
+    /* ============================================
+       JavaScript for Bullet Point & Attribute Processor
+       (Using the merged HTML output as the data source)
+       ============================================ */
+    function addRowFromMergedOutput() {
+      let productInput = document.getElementById("htmlFormattedOutput").textContent;
+      if (!productInput || productInput.trim() === "") {
+        alert("Please merge content first to generate output.");
+        return;
+      }
+      productInput = productInput.replace(/<b>Product Info: <\/b>/i, "")
+                                 .replace(/<br><br><b>Product Interchange:<\/b>/i, "")
+                                 .trim();
+      const table = document.getElementById("productTable");
+      const row = table.insertRow();
+      row.insertCell().innerText = document.getElementById("htmlFormattedOutput").textContent;
+      row.insertCell().innerText =
+        "<br><br><b>Premium Aftermarket Replacement Parts:</b><br>- Every component undergoes a thorough evaluation and meticulous inspection to establish adherence to our strict safety standards and high-quality benchmarks.<br><br><b>Engineered For Longevity:</b><br>- Crafted from top-tier materials, this product has undergone rigorous testing to provide maximum durability.<br><br><b>Please confirm OEM # or Partslink # matches exactly before purchasing, otherwise, the item might not fit.";
+      row.insertCell().innerText = "";
+      const partVal = getValue(productInput.match(/Part:\s*([^<\n]*)/i));
+      let positionValRaw = getValue(productInput.match(/Position:\s*([^<\n]*)/i));
+      const positionVal = positionValRaw !== "N/A" ? titleCasePosition(positionValRaw) : "N/A";
+      row.insertCell().innerText = `${partVal}, ${positionVal}`;
+      row.insertCell().innerText =
+        (productInput.match(/Partslink Numbers:\s*([^<\n]*)/i) ? "Partslink Numbers: " + getValue(productInput.match(/Partslink Numbers:\s*([^<\n]*)/i)) : "") +
+        (productInput.match(/OEM Numbers:\s*([^<\n]*)/i) ? " / OEM Numbers: " + getValue(productInput.match(/OEM Numbers:\s*([^<\n]*)/i)) : "");
+      const attr4Val = getValue(productInput.match(/(?<![A-Za-z]+\s)Color:\s*([^<\n]*)/i));
+      const attr5Raw = getValue(productInput.match(/Lens Color:\s*([^<\n]*)/i));
+      const attr6Val = getValue(productInput.match(/Finish:\s*([^<\n]*)/i));
+      const attr8Val = getValue(productInput.match(/Light Source:\s*([^<\n]*)/i));
+      const attr9Raw = getValue(productInput.match(/Housing Color:\s*([^<\n]*)/i));
+      const attr5Val = cleanLensValue(attr5Raw);
+      const attr9Val = cleanHousingValue(attr9Raw);
+      const bp3 = [
+        attr4Val !== "N/A" ? attr4Val : null,
+        attr5Val !== "N/A" ? (attr5Val + " Lens") : null,
+        attr6Val !== "N/A" ? attr6Val : null,
+        attr8Val !== "N/A" ? attr8Val : null,
+        attr9Val !== "N/A" ? (attr9Val + " Housing") : null
+      ].filter(Boolean).join(", ") || "Made From The Highest Quality Materials";
+      row.insertCell().innerText = bp3;
+      row.insertCell().innerText = productInput.match(/CAPA Certified/i) ? "CAPA Certified" : "DOT & SAE Compliant";
+      row.insertCell().innerText = "";
+      row.insertCell().innerText = "";
+      row.insertCell().innerText = partVal;
+      row.insertCell().innerText = positionVal;
+      row.insertCell().innerText = "N/A";
+      row.insertCell().innerText = attr4Val;
+      row.insertCell().innerText = attr5Val;
+      row.insertCell().innerText = attr6Val;
+      row.insertCell().innerText = getValue(productInput.match(/(?<![A-Za-z]+\s)Material:\s*([^<\n]*)/i));
+      row.insertCell().innerText = attr8Val;
+      row.insertCell().innerText = attr9Val;
+      row.insertCell().innerText = productInput.match(/CAPA Certified/i) ? "CAPA" : "N/A";
+
+      function getValue(match) {
+        return match ? match[1].trim() : "N/A";
+      }
+    }
+  </script>
+          <footer style="text-align:center; font-size:8px; color:#f2f2f2; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+</html>

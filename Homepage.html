@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EU - Compatibility Team Directory</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      /* Full-page background image */
+      background: url('assets/bg.png') no-repeat center center fixed;
+      background-size: cover;
+    }
+    header {
+      text-align: center;
+      padding: 30px 0;
+      background: rgba(255, 255, 255, 0);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+    .logo {
+      height: 50px;
+      display: block;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 10px 0 0;
+      font-size: 24px;
+      color: #333;
+    }
+    /* Collage grid container */
+    .collage {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: 10px;
+      gap: 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+    /* Each tile */
+    .tile {
+      display: block;
+      background-color: #eeeeee;
+      text-align: center;
+      text-decoration: none;
+      color: #333;
+      border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .tile:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .tile-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 18px;
+      font-weight: bold;
+      z-index: 2;
+    }
+    /* Tooltip that follows the cursor */
+    #tooltip {
+      position: fixed;
+      display: none;
+      z-index: 1000;
+      width: 500px;  /* Increased size */
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      background-color: #fff;
+      pointer-events: none;
+    }
+    #tooltip img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .collage {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 480px) {
+      .collage {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="Assets/logo.png" alt="Logo" class="logo">
+  </header>
+
+  <div class="collage">
+    <!-- BMC -->
+    <a href="Directory/BMC Fitment Processor v4 (01-13).html" class="tile" style="grid-column: span 1; grid-row: span 15;" data-tooltip-img="assets/BMC Fitment Processor v4 (01-13).png">
+      <div class="tile-content">BMC Fitment Processor v4 (01-13)</div>
+    </a>
+    <!-- CarID -->
+    <a href="Directory/CarID Fitments Processor.html" class="tile" style="grid-column: span 2; grid-row: span 20;" data-tooltip-img="assets/CarID fitments 3.png">
+      <div class="tile-content">NEW CarID Fitment Processor</div>
+    </a>
+    <!-- Carparts 1 -->
+    <a href="Directory/Carparts Fitment Processor v3.1.html" class="tile" style="grid-column: span 1; grid-row: span 21;" data-tooltip-img="assets/Carparts Fitment Processor v2.1.png">
+      <div class="tile-content">Carparts Fitment Processor v3.1</div>
+    </a>
+    <!-- Carparts 2 -->
+    <a href="Directory/USAUTO Fitment Processor-New Website Format_v1.html" class="tile" style="grid-column: span 2; grid-row: span 16;" data-tooltip-img="assets/USAUTO Fitment Processor-New Website Format_v1.png">
+      <div class="tile-content">USAUTO Fitment Processor-New Website Format_v1</div>
+    </a>
+    <!-- Go Parts -->
+    <a href="Directory/Go Parts to Carparts Format - Fitment Processor v2 (11-22) 1.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Go Parts to Carparts Format - Fitment Processor v2 (11-22) 1.png">
+      <div class="tile-content">Go Parts to Carparts Format - Fitment Processor v2 (11-22) 1</div>
+    </a>
+    <!-- TYC -->
+    <a href="Directory/TYC Fitment Processor_v4.html" class="tile" style="grid-column: span 1; grid-row: span 19;" data-tooltip-img="assets/TYC Fitment Processor_v4.png">
+      <div class="tile-content">TYC Fitment Processor_v4</div>
+    </a>
+    <!-- Master Fitment 1 -->
+    <a href="Directory/Master Fitment - Carparts and Summit Racing_v3 (11-14) 1.html" class="tile" style="grid-column: span 1; grid-row: span 37;" data-tooltip-img="assets/Master Fitment - Carparts and Summit Racing_v3 (11-14) 1.png">
+      <div class="tile-content">Master Fitment - Carparts and Summit Racing_v3 (11-14) 1</div>
+    </a>
+    <!-- Master Fitment 2 -->
+    <a href="Directory/Master Fitment - Carparts_v18 (11-14).html" class="tile" style="grid-column: span 1; grid-row: span 20;" data-tooltip-img="assets/Master Fitment - Carparts_v18 (11-14).png">
+      <div class="tile-content">Master Fitment - Carparts_v18 (11-14)</div>
+    </a>
+    <!-- Master Fitment 3 -->
+    <a href="Directory/Master Fitment - Summit Racing_v9 (11-14).html" class="tile" style="grid-column: span 1; grid-row: span 18;" data-tooltip-img="assets/Master Fitment - Summit Racing_v9 (11-14).png">
+      <div class="tile-content">Master Fitment - Summit Racing_v9 (11-14)</div>
+    </a>
+    <!-- Util 1 -->
+    <a href="Directory/Partslink - OEM Fitment Locator Compa Team v3.1.html" class="tile" style="grid-column: span 1; grid-row: span 17;" data-tooltip-img="assets/Partslink - OEM Fitment Locator 11-26.png">
+      <div class="tile-content">Partslink - OEM Fitment Locator Compa Team</div>
+    </a>
+    <!-- Util 2 -->
+    <a href="Directory/EU-Complete Compatibility Checker.html" class="tile" style="grid-column: span 1; grid-row: span 17;" data-tooltip-img="assets/Complete Compatibility Checker.png">
+      <div class="tile-content">Complete Compatibility Checker</div>
+    </a>
+    <!-- Util 3 -->
+    <a href="Directory/Master Fitment Processor v6.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Master Fitment Processor v6.png">
+      <div class="tile-content">Master Fitment Processor v6</div>
+    </a>
+    <!-- Util 4 -->
+    <a href="Directory/TrucksVansBusses Processor.html" class="tile" style="grid-column: span 1.5; grid-row: span 17;" data-tooltip-img="assets/TrucksVansBusses Processor.png">
+      <div class="tile-content">Trucks / Vans / Busses Processor</div>
+    </a>
+        <!-- Dorman -->
+    <a href="Directory/Dorman Fitment Processor.html" class="tile" style="grid-column: span 1; grid-row: span 17;" data-tooltip-img="assets/Dorman Fitment Processor.png">
+      <div class="tile-content">Dorman Fitment Processor</div>
+    </a>
+        <!-- Standard -->
+    <a href="Directory/Standard Fitment Processor.html" class="tile" style="grid-column: span 1; grid-row: span 17;" data-tooltip-img="assets/Standard Fitment Processor.png">
+      <div class="tile-content">Standard Fitment Processor</div>
+    </a>
+            <!-- Raybestos -->
+    <a href="Directory/Raybestos Fitment Processor.html" class="tile" style="grid-column: span 1; grid-row: span 17;" data-tooltip-img="assets/Raybestos Fitment Processor.png">
+      <div class="tile-content">Raybestos Fitment Processor</div>
+    </a>
+    <a href = "Directory/Mopar-Direct Fitment Processor (06-23) 1.html" class="tile" style="grid-column: span 1; grid-row: span 34;" data-tooltip-img="assets/Mopar Fitment Processor.png">
+      <div class="tile-content">Mopar-Direct Fitment Processor</div>
+    </a>
+    <a href = "Directory/M&D Fitment Locator.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/M&D Fitment Locator.png">
+      <div class="tile-content">M&D Fitment Locator</div>
+    </a>
+    <a href = "Directory/KSI Fitment Processor.html" class="tile" style="grid-column: span 1; grid-row: span 17;" data-tooltip-img="assets/KSI Fitment.png">
+      <div class="tile-content">KSI Fitment Processor</div>
+    </a>
+    <a href = "Directory/Merged M&D and Carparts v3.1.html" class="tile" style="grid-column: span 1; grid-row: span 34;" data-tooltip-img="assets/Merged M&D and Carparts.png">
+      <div class="tile-content">Merged M&D and Carparts v3.1</div>
+    </a>
+    <a href = "Directory/Dynamic Friction Fitment Processor.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Dynamic Friction Fitment Processor.png">
+      <div class="tile-content">Dynamic Friction Fitment Processor</div>
+    </a>
+    <a href = "Directory/Turn 14 Fitment Processor.html" class="tile" style="grid-column: span 1; grid-row: span 34;" data-tooltip-img="assets/Turn 14 Fitment Processor.png">
+      <div class="tile-content">Turn 14 Fitment Processor</div>
+    </a>
+    <a href = "Directory/Master Fitment Processor.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Master Fitment - Carparts_v18 (11-14).png">
+      <div class="tile-content">Master Fitment Processor</div>
+    </a>
+    <a href = "Directory/RockAuto Fitment Processor.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Rockauto Fitment Processor.png">
+      <div class="tile-content">Rockauto Fitment Processor</div>
+    </a>
+    <a href = "Directory/Carparts Catalog Fitment Processor.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Carparts Catalog Fitment Processor.png">
+      <div class="tile-content">Carparts Catalog Fitment Processor</div>
+    </a>
+    <a href = "Directory/WALMART Fitment Processor 1.html" class="tile" style="grid-column: span 1; grid-row: span 34;" data-tooltip-img="assets/WALMART Fitment Processor 1.png">
+      <div class="tile-content">WALMART Fitment Processor 1</div>
+    </a>
+    <a href = "Directory/Updated DFC Processor - Position Detected 1.html" class="tile" style="grid-column: span 2; grid-row: span 17;" data-tooltip-img="assets/Updated DFC Processor - Position Detected 1.png">
+      <div class="tile-content">Updated DFC Processor - Position Detected 1</div>
+  </div>
+
+  <!-- Tooltip element that follows the cursor -->
+  <div id="tooltip"></div>
+
+  <script>
+    const tooltip = document.getElementById('tooltip');
+    const tiles = document.querySelectorAll('.tile');
+
+    tiles.forEach(tile => {
+      tile.addEventListener('mouseenter', function() {
+        const imgUrl = this.getAttribute('data-tooltip-img');
+        if (imgUrl) {
+          tooltip.innerHTML = `<img src="${imgUrl}" alt="Tooltip Image">`;
+          tooltip.style.display = 'block';
+        }
+      });
+      tile.addEventListener('mousemove', function(e) {
+        tooltip.style.left = (e.clientX + 30) + 'px';
+        tooltip.style.top = (e.clientY + 30) + 'px';
+      });
+      tile.addEventListener('mouseleave', function() {
+        tooltip.style.display = 'none';
+      });
+    });
+  </script>
+</body>
+</html>

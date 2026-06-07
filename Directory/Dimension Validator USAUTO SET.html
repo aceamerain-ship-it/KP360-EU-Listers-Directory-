@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dimension Validator</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --text-color: #333;
+      --header-bg: #1e293b;
+      --table-border: #ccc;
+      --table-header-bg: #f8fafc;
+    }
+
+    body.dark-mode {
+      --bg-color: #1e1e1e;
+      --text-color: #f3f3f3;
+      --header-bg: #111827;
+      --table-border: #444;
+      --table-header-bg: #2c2c2c;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    header {
+      background-color: var(--header-bg);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header img {
+      height: 40px;
+      border-radius: 6px;
+    }
+
+    #toggleDark {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      padding: 5px 10px;
+      background-color: #334155;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      font-family: monospace;
+      font-size: 14px;
+      padding: 10px;
+      border: 1px solid var(--table-border);
+      border-radius: 4px;
+      margin-bottom: 15px;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    button {
+      background-color: #1e40af;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--table-border);
+      padding: 6px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: var(--table-header-bg);
+    }
+
+    .section {
+      margin-top: 30px;
+    }
+
+    #validTableWrapper {
+      max-height: 200px;
+      overflow-y: auto;
+      overflow-x: auto;
+      display: block;
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+        float: right;
+    }
+
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+  </style>
+</head>
+
+<body>
+  <button id="toggleDark" onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+  <header>
+    <img src="https://i.pinimg.com/280x280_RS/7c/d6/68/7cd66866200aec7fc9a7ef5e739ba00d.jpg" alt="Logo">
+    <h1>Dimension Data Validator</h1>
+  </header>
+    <button class="back-btn" onclick="window.location.href='Image - File name Checker 4.html';">Next →</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+        <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+            <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+                <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+                    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+                    
+  <main>
+    <section>
+      <h2>📋 Input</h2>
+      <p>Paste your tab-separated data below:</p>
+      <textarea id="inputData"
+        placeholder="Paste data with columns including SKU, Length, Width, Height, Weight..."></textarea>
+      <button onclick="processData()">Process</button>
+    </section>
+
+    <section class="section">
+      <h2>✅ Valid Output</h2>
+      <div id="validTableWrapper">
+        <table id="validTable"></table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>🚫 Flagged Errors</h2>
+      <table id="errorTable"></table>
+    </section>
+
+    <section class="section">
+      <h2>⚠️ Same Dimensions</h2>
+      <table id="sameDimsTable"></table>
+    </section>
+  </main>
+
+  <script>
+    function toggleDarkMode() {
+      document.body.classList.toggle('dark-mode');
+    }
+
+    function createTableFromData(tableId, dataRows) {
+      const table = document.getElementById(tableId);
+      table.innerHTML = "";
+      if (dataRows.length === 0) return;
+
+      const header = ["SKU", "Length", "Width", "Height", "Weight"];
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      header.forEach(text => {
+        const th = document.createElement("th");
+        th.textContent = text;
+        headerRow.appendChild(th);
+      });
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      dataRows.forEach(row => {
+        if (row.toLowerCase().includes("item width") || row.toLowerCase().includes("item height") || row.toLowerCase().includes("item weight")) return;
+        const tr = document.createElement("tr");
+        row.split("\t").forEach(cell => {
+          const td = document.createElement("td");
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+    }
+
+    function processData() {
+      const input = document.getElementById("inputData").value.trim();
+      const lines = input.split(/\r?\n/);
+      const validOutput = [];
+      const errorOutput = [];
+      const sameDimsOutput = [];
+
+      lines.forEach((line, index) => {
+        const cols = line.split(/\t/);
+
+        const sku = cols[1] || "";
+        const rawLength = cols[4] || "";
+        const rawWidth = cols[5] || "";
+        const rawHeight = cols[6] || "";
+        const rawWeight = cols[7] || "";
+
+        const length = parseFloat(rawLength);
+        const width = parseFloat(rawWidth);
+        const height = parseFloat(rawHeight);
+        const weight = parseFloat(rawWeight);
+
+        const isMissing = (raw) => raw.trim() === "";
+        const isZeroOrInvalid = (val) => isNaN(val) || val <= 0;
+        const allNA = [rawLength, rawWidth, rawHeight, rawWeight].every(val => val.trim().toUpperCase() === "N/A");
+
+        if (index === 0) return;
+        if (allNA) return;
+
+        const anyError = isMissing(rawLength) || isMissing(rawWidth) || isMissing(rawHeight) || isMissing(rawWeight) ||
+          isZeroOrInvalid(length) || isZeroOrInvalid(width) || isZeroOrInvalid(height) || isZeroOrInvalid(weight);
+
+        const allSame = length === width && width === height && !isNaN(length) && length > 0;
+
+        const minimalFormatted = [
+          sku,
+          rawLength.trim(),
+          rawWidth.trim(),
+          rawHeight.trim(),
+          rawWeight.trim()
+        ].join("\t");
+
+        if (anyError) {
+          errorOutput.push(minimalFormatted);
+        } else if (allSame) {
+          sameDimsOutput.push(minimalFormatted);
+        } else {
+          validOutput.push([
+            sku,
+            length.toFixed(2),
+            width.toFixed(2),
+            height.toFixed(2),
+            weight.toFixed(2)
+          ].join("\t"));
+        }
+      });
+
+      createTableFromData("validTable", validOutput);
+      createTableFromData("errorTable", errorOutput);
+      createTableFromData("sameDimsTable", sameDimsOutput);
+    }
+  </script>
+</body>
+
+</html>

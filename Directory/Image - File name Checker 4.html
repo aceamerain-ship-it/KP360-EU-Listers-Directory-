@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Unified SKU & Image Filename Cross-Checker</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root {
+      --radius: 8px;
+      --shadow: 0 12px 32px rgba(31, 45, 58, .3);
+      --bg: #1e1e2f;
+      --card: #27273f;
+      --panel: #1f233f;
+      --border: #444;
+      --accent: #ffa500;
+      --fg: #f0f0f0;
+      --hdr-h: 28px;
+      --label-h: 18px;
+      --v-gap: 6px;
+      --sku-ta: 150px;
+      --sku-ta2: 232px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f111a 0%, #1e1e2f 70%);
+      color: var(--fg);
+      padding: 16px 12px 60px;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin: 4px 0 6px;
+      color: var(--accent);
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 10px 0 6px;
+      color: var(--accent);
+    }
+
+    .back-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      background-color: #27273f;
+    }
+
+    .back-btn {
+      background-color: transparent;
+      color: var(--accent);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 6px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--card);
+      border-radius: 12px;
+      padding: 16px 18px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: auto 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .box {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      position: relative;
+    }
+
+    .box.prefix {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .box.sku {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .box.b,
+    .box.c {
+      grid-row: 1 / span 2;
+      align-self: stretch;
+    }
+
+    .box.b h2,
+    .box.c h2 {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      margin: 0;
+      height: var(--hdr-h);
+      display: flex;
+      align-items: center;
+    }
+
+    .box.b label,
+    .box.c label {
+      position: absolute;
+      top: var(--hdr-h);
+      left: 0;
+      right: 0;
+      height: var(--label-h);
+      display: flex;
+      align-items: center;
+    }
+
+    .box.b,
+    .box.c {
+      padding-top: calc(var(--hdr-h) + var(--label-h) + var(--v-gap));
+    }
+
+    label {
+      font-size: .75rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      background-color: #2c2c3e;
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      resize: vertical;
+      font-family: monospace;
+    }
+
+    #skuPrefix {
+      min-height: 38px;
+      height: 38px;
+      resize: none;
+    }
+
+    #skuArea {
+      height: var(--sku-ta);
+      min-height: var(--sku-ta);
+    }
+
+    #input1,
+    #input2 {
+      min-height: var(--sku-ta2);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    button {
+      background-color: var(--accent);
+      color: #1e1e2f;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color .25s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background-color: #ff8c00;
+    }
+
+    button.secondary {
+      background-color: rgba(255, 255, 255, .08);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .status {
+      margin-left: auto;
+      font-size: 13px;
+      min-width: 160px;
+    }
+
+    .table-wrapper {
+      margin-top: 6px;
+      overflow-x: auto;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 12px;
+      min-width: 800px;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    th {
+      background: #323248;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      font-weight: 600;
+    }
+
+    .highlight-yes {
+      background: rgba(0, 255, 127, .1);
+      color: #00ff7f;
+      font-weight: 600;
+    }
+
+    .highlight-no {
+      background: rgba(255, 77, 77, .1);
+      color: #ff6f6f;
+      font-weight: 600;
+    }
+
+    .mismatch {
+      color: #ff4d4d;
+      font-weight: bold;
+    }
+
+    .match {
+      color: #00ff7f;
+    }
+
+    .mismatch-summary {
+      margin-top: 12px;
+      background: #23234f;
+      border: 1px solid #5f2f2f;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: .85rem;
+    }
+
+    .count-box {
+      background: #2c2c3e;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .count-item {
+      flex: 1 1 140px;
+      background: #1f233f;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .watermark {
+      position: fixed;
+      bottom: 4px;
+      right: 8px;
+      font-size: 8px;
+      color: rgba(255, 255, 255, .03);
+      pointer-events: none;
+      user-select: none;
+      z-index: 9999;
+    }
+
+    .logo-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo-title img {
+      display: block;
+      object-fit: contain;
+    }
+
+    .badge {
+      background: #323248;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-right: 6px;
+    }
+
+    .mgmt-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #1f233f;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-left: auto;
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .mgmt-wrap input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .result-box {
+      background: #1f233f;
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .result-ok {
+      color: #00ff7f;
+      font-weight: 700;
+    }
+
+    .result-bad {
+      color: #ff6f6f;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1000px) {
+      .grid-inputs {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .box.prefix,
+      .box.sku,
+      .box.b,
+      .box.c {
+        grid-column: auto;
+        grid-row: auto;
+      }
+
+      #skuArea,
+      #input1,
+      #input2 {
+        min-height: 100px;
+      }
+
+      .mgmt-wrap {
+        margin-left: 0;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="back-row">
+        <div class="logo-title">
+          <img id="logo"
+            src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+            alt="logo" />
+          <div>
+            <h1>Image Cross-Checker</h1>
+          </div>
+        </div>
+        <button class="back-btn" onclick="history.back();">⬅️ Back</button>
+        <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+        <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+        <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+        <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+      </div>
+
+      <div class="grid-inputs">
+        <div class="box prefix">
+          <h2>📦 Input A: SKUs (one per line)</h2>
+          <label for="skuPrefix">Prefix for Input A (optional)</label>
+          <textarea id="skuPrefix" class="mini-textarea" placeholder="PA"></textarea>
+        </div>
+
+        <div class="box sku">
+          <label for="skuArea">SKU list</label>
+          <textarea id="skuArea" class="tall" placeholder="SI-1522&#10;SI-1523&#10;SI-1524"></textarea>
+        </div>
+
+        <div class="box b">
+          <h2>📄 Input B: Filenames with YES/NO Tags</h2>
+          <label for="input1">Tagged filenames</label>
+          <textarea id="input1" class="tall"
+            placeholder="PASI-1522_master_v2.JPG YES PASI-1522_02_v2.JPG YES PASI-1522_03_v2.JPG YES ..."></textarea>
+        </div>
+
+        <div class="box c">
+          <h2>📁 Input C: Full File Paths</h2>
+          <label for="input2">Full paths</label>
+          <textarea id="input2" class="tall"
+            placeholder="C:\images\PASI-1522_master_v2.JPG&#10;C:\images\PASI-1522_02_v2.JPG"></textarea>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="compareBtn">🔍 Compare All</button>
+        <button id="clearBtn" class="secondary">Clear Inputs & Output</button>
+        <div class="status" id="status">Awaiting input...</div>
+      </div>
+    </div>
+
+    <div class="card" id="resultsSection">
+      <div id="mismatchSummary" class="mismatch-summary" style="display:none;"></div>
+    </div>
+
+    <div class="card" id="resultsSection">
+      <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
+        <h2 style="margin-right:6px;">📋 Summary</h2>
+        <div class="count-item"><strong>Overall:</strong> <span id="overallResult">No run yet</span></div>
+        <div class="count-item"><strong>Count Match Status:</strong> <span id="matchStatus"></span></div>
+        <div class="count-item"><strong>Missing Detected:</strong> <span id="missingImagesBrief"></span></div>
+
+        <div class="mgmt-wrap">
+          <input id="managementMode" type="checkbox" />
+          <label for="managementMode" style="margin:0; font-size:12px; font-weight:700; color:var(--accent); cursor:pointer;">Management</label>
+        </div>
+      </div>
+
+      <div id="versionCheckResult" class="result-box">
+        <strong>Version suffix check (_v2 at end):</strong> <span id="versionCheckText">No run yet</span>
+      </div>
+    </div>
+
+    <div class="card" id="resultsSection">
+      <table id="comparisonTable">
+        <h2>🔢 Count Comparison</h2>
+        <thead>
+          <tr style="color: var(--accent); text-align:left;">
+            <th>Type</th>
+            <th>Input B (YES)</th>
+            <th>Input C (Paths)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="card" id="resultsSection">
+      <button id="toggleBtn">Hide Table</button>
+      <div class="table-wrapper" id="outputContainer">
+        <h2 style="margin-top:0; color: var(--accent);">Detailed Table</h2>
+      </div>
+      <div class="watermark">Created by: Justin Perez 08-04-2025 & Lanz 04-18-2025</div>
+
+      <script>
+        const logoImg = document.getElementById('logo');
+        logoImg.addEventListener('load', () => {
+          const naturalH = logoImg.naturalHeight;
+          if (naturalH) {
+            logoImg.style.height = (naturalH + 7) + 'px';
+          }
+        });
+
+        function splitRow(line) {
+          if (line.includes('\t')) return line.split(/\t/).map(s => s.trim()).filter(Boolean);
+          else if (line.match(/ {2,}/)) return line.split(/ {2,}/).map(s => s.trim()).filter(Boolean);
+          else if (line.includes('|')) return line.split(/\|/).map(s => s.trim()).filter(Boolean);
+          else if (line.includes(',')) return line.split(/,/).map(s => s.trim()).filter(Boolean);
+          else return line.split(/\s+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function baseFromImageName(name) {
+          if (!name) return '';
+          let s = name.trim();
+          s = s.replace(/\.jpe?g$/i, '');
+          s = s.replace(/_v\d+$/i, '');
+          s = s.replace(/_(master|\d{2})$/i, '');
+          return s;
+        }
+
+        function normalizeFileName(name) {
+          let n = name.trim().replace(/"/g, '');
+          if (n.includes('\\')) n = n.split('\\').pop();
+          if (n.includes('/')) n = n.split('/').pop();
+          return n;
+        }
+
+        function getTypeFromFilename(raw) {
+          let f = normalizeFileName(raw).replace(/\.jpe?g$/i, '').replace(/_v\d+$/i, '');
+          const lower = f.toLowerCase();
+          if (/(?:^|[_\-.])master(?:$|[_\-.])/.test(lower)) return 'master';
+          for (let i = 2; i <= 8; i++) {
+            const pad = i.toString().padStart(2, '0');
+            if (new RegExp(`(?:^|[_\\-.])${pad}(?:$|[_\\-.])`, 'i').test(f)) return pad;
+          }
+          return null;
+        }
+
+        function countTypes(files) {
+          const types = ['master', '02', '03', '04', '05', '06', '07', '08'];
+          const counts = {};
+          types.forEach(t => counts[t] = 0);
+          for (const raw of files) {
+            const t = getTypeFromFilename(raw);
+            if (!t) continue;
+            counts[t]++;
+          }
+          const display = {};
+          for (const k in counts) display[k] = counts[k] === 0 ? '-' : counts[k];
+          return display;
+        }
+
+        function parseTaggedFiles(raw) {
+          const parts = raw.split(/\s+/).filter(Boolean);
+          const tagMap = new Map();
+          const yesBases = new Set();
+          const yesFullFilenames = [];
+          const allFilenames = [];
+          for (let i = 0; i < parts.length - 1; i += 2) {
+            const filenameRaw = normalizeFileName(parts[i]);
+            const tag = parts[i + 1].toUpperCase();
+            const base = baseFromImageName(filenameRaw);
+            tagMap.set(base, tag);
+            allFilenames.push(filenameRaw);
+            if (tag === 'YES') {
+              yesBases.add(base);
+              yesFullFilenames.push(filenameRaw);
+            }
+          }
+          return { tagMap, yesBases, yesFullFilenames, allFilenames };
+        }
+
+        function extractVersionNumber(raw) {
+          if (!raw) return null;
+          const f = normalizeFileName(raw);
+          const noExt = f.replace(/\.(jpg|jpeg)$/i, '');
+          const m = noExt.match(/_v(\d+)$/i);
+          if (!m) return null;
+          const num = parseInt(m[1], 10);
+          if (!Number.isFinite(num)) return null;
+          return num;
+        }
+
+        function isV2AtEnd(raw) {
+          const v = extractVersionNumber(raw);
+          return v === 2;
+        }
+
+        function compareAll() {
+          const prefixRaw = document.getElementById('skuPrefix').value.trim();
+          const skusRaw = document.getElementById('skuArea').value.trim();
+          const input1Raw = document.getElementById('input1').value.trim();
+          const input2Raw = document.getElementById('input2').value.trim();
+          const managementMode = document.getElementById('managementMode').checked;
+
+          const statusEl = document.getElementById('status');
+          const overallResult = document.getElementById('overallResult');
+          const matchStatus = document.getElementById('matchStatus');
+          const missingImagesBrief = document.getElementById('missingImagesBrief');
+          const comparisonTableBody = document.querySelector('#comparisonTable tbody');
+          const outputContainer = document.getElementById('outputContainer');
+          const mismatchSummary = document.getElementById('mismatchSummary');
+          const versionCheckText = document.getElementById('versionCheckText');
+
+          comparisonTableBody.innerHTML = '';
+          outputContainer.innerHTML = '';
+          mismatchSummary.style.display = 'none';
+          mismatchSummary.innerHTML = '';
+
+          versionCheckText.className = '';
+          versionCheckText.textContent = 'No run yet';
+
+          if (!skusRaw && !input1Raw && !input2Raw) {
+            statusEl.textContent = 'No input provided.';
+            overallResult.textContent = 'No run yet';
+            matchStatus.textContent = '';
+            missingImagesBrief.textContent = '';
+            versionCheckText.textContent = 'No run yet';
+            return;
+          }
+
+          statusEl.textContent = 'Running comparison...';
+
+          const skuLines = skusRaw ? skusRaw.split(/\r?\n/).map(s => s.trim()).filter(Boolean) : [];
+          const skuList = skuLines.map(s => prefixRaw ? (prefixRaw + s) : s);
+
+          const { yesBases, yesFullFilenames, allFilenames } = parseTaggedFiles(input1Raw);
+
+          const pathFilesRaw = input2Raw ? input2Raw.split(/\r?\n/).map(p => normalizeFileName(p.trim())).filter(Boolean) : [];
+          const pathBases = pathFilesRaw.map(p => baseFromImageName(p));
+
+          if (managementMode) {
+            versionCheckText.innerHTML = `<span class="result-ok">Ignored</span> (Management mode is ON)`;
+          } else {
+            const bFiles = allFilenames || [];
+            const cFiles = pathFilesRaw || [];
+
+            const bBad = bFiles.filter(f => !isV2AtEnd(f));
+            const cBad = cFiles.filter(f => !isV2AtEnd(f));
+
+            if (!input1Raw && !input2Raw) {
+              versionCheckText.textContent = 'Need Input B and/or Input C.';
+            } else {
+              if (bBad.length === 0 && cBad.length === 0 && (bFiles.length + cFiles.length) > 0) {
+                versionCheckText.innerHTML = `<span class="result-ok">PASS</span> — All filenames in Input B/C end with <strong>_v2</strong>.`;
+              } else {
+                const bInfo = input1Raw
+                  ? (bBad.length ? `Input B not v2: ${bBad.length} (e.g. ${bBad.slice(0, 6).join(', ')}${bBad.length > 6 ? ', ...' : ''})` : 'Input B: OK')
+                  : 'Input B: (empty)';
+                const cInfo = input2Raw
+                  ? (cBad.length ? `Input C not v2: ${cBad.length} (e.g. ${cBad.slice(0, 6).join(', ')}${cBad.length > 6 ? ', ...' : ''})` : 'Input C: OK')
+                  : 'Input C: (empty)';
+                versionCheckText.innerHTML = `<span class="result-bad">FAIL</span> — ${bInfo} | ${cInfo}`;
+              }
+            }
+          }
+
+          const countsB = countTypes(yesFullFilenames);
+          const countsC = countTypes(pathFilesRaw);
+
+          let countsMatch = true;
+          const types = ['master', '02', '03', '04', '05', '06', '07', '08'];
+          const mismatchTypes = [];
+          types.forEach(type => {
+            const i1 = countsB[type];
+            const i2 = countsC[type];
+            if (i1 !== i2 && input1Raw && input2Raw) {
+              countsMatch = false;
+              mismatchTypes.push(type);
+            }
+            const tr = document.createElement('tr');
+            const match = (i1 === i2);
+            tr.innerHTML = `<td>${type}</td><td>${i1}</td><td class="${match ? '' : 'mismatch'}">${match ? i2 : '<span class="mismatch">✖ ' + i2 + '</span>'}</td>`;
+            comparisonTableBody.appendChild(tr);
+          });
+
+          if (input1Raw && input2Raw) {
+            if (countsMatch) {
+              matchStatus.textContent = 'Counts match.';
+              matchStatus.className = 'match';
+            } else {
+              if (mismatchTypes.length) {
+                matchStatus.textContent = 'Counts do not match in ' + mismatchTypes.join(', ') + '.';
+              } else {
+                matchStatus.textContent = 'Counts do not match.';
+              }
+              matchStatus.className = 'mismatch';
+            }
+          } else {
+            matchStatus.textContent = 'Need Input B and Input C to compare counts.';
+            matchStatus.className = '';
+          }
+
+          const yesBaseSetLower = new Set([...yesBases].map(b => b.toLowerCase()));
+          const pathBaseSetLower = new Set(pathBases.map(b => b.toLowerCase()));
+
+          const bSkuCounts = new Map();
+          const cSkuCounts = new Map();
+          const canonMap = new Map();
+          skuList.forEach(s => {
+            const k = s.toLowerCase();
+            if (!canonMap.has(k)) canonMap.set(k, s);
+          });
+
+          function zeroCounts() {
+            const o = {};
+            types.forEach(t => o[t] = 0);
+            return o;
+          }
+          for (const f of yesFullFilenames) {
+            const base = baseFromImageName(f);
+            const lower = base.toLowerCase();
+            if (!canonMap.has(lower)) canonMap.set(lower, base);
+            const t = getTypeFromFilename(f);
+            if (!t) continue;
+            if (!bSkuCounts.has(lower)) bSkuCounts.set(lower, zeroCounts());
+            bSkuCounts.get(lower)[t]++;
+          }
+          for (const f of pathFilesRaw) {
+            const base = baseFromImageName(f);
+            const lower = base.toLowerCase();
+            if (!canonMap.has(lower)) canonMap.set(lower, base);
+            const t = getTypeFromFilename(f);
+            if (!t) continue;
+            if (!cSkuCounts.has(lower)) cSkuCounts.set(lower, zeroCounts());
+            cSkuCounts.get(lower)[t]++;
+          }
+
+          const skusMissingInC = [...bSkuCounts.keys()].filter(k => !cSkuCounts.has(k)).map(k => canonMap.get(k));
+          const skusExtraInC = [...cSkuCounts.keys()].filter(k => !bSkuCounts.has(k)).map(k => canonMap.get(k));
+          const union = new Set([...bSkuCounts.keys(), ...cSkuCounts.keys()]);
+          const skusTypeMismatch = [];
+          for (const k of union) {
+            if (!bSkuCounts.has(k) || !cSkuCounts.has(k)) continue;
+            const b = bSkuCounts.get(k);
+            const c = cSkuCounts.get(k);
+            let diff = false;
+            for (const t of types) {
+              if ((b[t] || 0) !== (c[t] || 0)) {
+                diff = true;
+                break;
+              }
+            }
+            if (diff) skusTypeMismatch.push(canonMap.get(k));
+          }
+
+          const pairedRows = [];
+          const imageRows = input1Raw ? input1Raw.split(/\r?\n/).map(r => r.trim()).filter(Boolean) : [];
+          const max = Math.max(skuList.length, imageRows.length);
+          for (let i = 0; i < max; i++) {
+            const sku = skuList[i] || '';
+            const imageRow = imageRows[i] || '';
+            const cells = splitRow(imageRow);
+            pairedRows.push({ sku, cells });
+          }
+
+          const detailTable = document.createElement('table');
+          const thead = document.createElement('thead');
+          const headRow = document.createElement('tr');
+          headRow.appendChild(Object.assign(document.createElement('th'), { textContent: 'SKU' }));
+          let maxPairs = 0;
+          pairedRows.forEach(r => {
+            const pairs = Math.floor(r.cells.length / 2);
+            if (pairs > maxPairs) maxPairs = pairs;
+          });
+          for (let i = 1; i <= maxPairs; i++) {
+            const imgH = document.createElement('th');
+            imgH.textContent = `_image_${i}`;
+            headRow.appendChild(imgH);
+            const savedH = document.createElement('th');
+            savedH.textContent = `_saved_${i}`;
+            headRow.appendChild(savedH);
+          }
+          thead.appendChild(headRow);
+          detailTable.appendChild(thead);
+          const tbody = document.createElement('tbody');
+
+          let mismatchCount = 0;
+          const mismatchDetails = [];
+
+          pairedRows.forEach((r, rowIdx) => {
+            const tr = document.createElement('tr');
+            const skuTd = document.createElement('td');
+            skuTd.textContent = r.sku;
+            tr.appendChild(skuTd);
+            for (let i = 0; i < maxPairs; i++) {
+              const imgIdx = i * 2;
+              const savedIdx = imgIdx + 1;
+              const imgName = r.cells[imgIdx] || '';
+              const savedVal = r.cells[savedIdx] || '';
+              const imgTd = document.createElement('td');
+              imgTd.textContent = imgName;
+              if (/\.(jpg|jpeg)$/i.test(imgName) && r.sku) {
+                const base = baseFromImageName(imgName);
+                if (base && base.toLowerCase() !== r.sku.toLowerCase()) {
+                  imgTd.style.outline = '2px solid #ff4d4d';
+                  imgTd.title = `Image base "${base}" does not match SKU "${r.sku}"`;
+                  mismatchCount++;
+                  mismatchDetails.push({ row: rowIdx + 1, sku: r.sku, filename: imgName, extracted: base });
+                }
+              }
+              tr.appendChild(imgTd);
+              const savedTd = document.createElement('td');
+              savedTd.textContent = savedVal;
+              const up = savedVal.trim().toUpperCase();
+              if (up === 'YES' || up.startsWith('YES')) savedTd.classList.add('highlight-yes');
+              else if (up === 'NO' || up.startsWith('NO')) savedTd.classList.add('highlight-no');
+              tr.appendChild(savedTd);
+            }
+            tbody.appendChild(tr);
+          });
+
+          detailTable.appendChild(tbody);
+          outputContainer.appendChild(detailTable);
+
+          const uniqMissingInC = [...new Set(skusMissingInC)].sort();
+          const uniqExtraInC = [...new Set(skusExtraInC)].sort();
+          const uniqTypeMismatch = [...new Set(skusTypeMismatch)].sort();
+
+          if (mismatchCount > 0) {
+            mismatchSummary.style.display = 'block';
+            const uniqueMismatchSkus = [...new Set(mismatchDetails.map(d => d.sku))].sort().filter(Boolean);
+            const header = document.createElement('div');
+            header.innerHTML = `<strong>No matching images for SKU:</strong> ${uniqueMismatchSkus.join(', ')}`;
+            mismatchSummary.appendChild(header);
+
+            overallResult.textContent = '';
+            matchStatus.textContent = '';
+            matchStatus.className = '';
+            missingImagesBrief.textContent = '';
+          } else {
+            mismatchSummary.style.display = 'none';
+            mismatchSummary.innerHTML = '';
+
+            if (input1Raw && input2Raw) {
+              const parts = [];
+              if (uniqMissingInC.length) parts.push('No image: ' + uniqMissingInC.join(', '));
+              if (uniqExtraInC.length) parts.push('Has image but not Yes: ' + uniqExtraInC.join(', '));
+              if (uniqTypeMismatch.length) parts.push('Count mismatch: ' + uniqTypeMismatch.join(', '));
+              missingImagesBrief.textContent = parts.length ? parts.join(' | ') : 'None';
+
+              if (uniqMissingInC.length) {
+                overallResult.textContent = '❌ No image: ' + uniqMissingInC.join(', ');
+              } else if (uniqExtraInC.length) {
+                overallResult.textContent = '❌ Has image but not Yes: ' + uniqExtraInC.join(', ');
+              } else if (uniqTypeMismatch.length || !countsMatch) {
+                overallResult.textContent = '❌ Count mismatch.';
+              } else {
+                overallResult.textContent = '✅ Tagged filenames and full paths match.';
+              }
+
+              if (countsMatch) {
+                matchStatus.textContent = 'Counts match.';
+                matchStatus.className = 'match';
+              } else {
+                if (mismatchTypes.length) {
+                  matchStatus.textContent = 'Counts do not match in ' + mismatchTypes.join(', ') + '.';
+                } else {
+                  matchStatus.textContent = 'Counts do not match.';
+                }
+                matchStatus.className = 'mismatch';
+              }
+            } else if (!input1Raw && !input2Raw) {
+              overallResult.textContent = 'No image data.';
+              matchStatus.textContent = '';
+              matchStatus.className = '';
+              missingImagesBrief.textContent = '';
+            } else if (!input1Raw) {
+              overallResult.textContent = 'Only Input C (paths) present.';
+              matchStatus.textContent = '';
+              matchStatus.className = '';
+              missingImagesBrief.textContent = '';
+            } else if (!input2Raw) {
+              overallResult.textContent = 'Only Input B (tagged filenames) present.';
+              matchStatus.textContent = '';
+              matchStatus.className = '';
+              missingImagesBrief.textContent = '';
+            }
+          }
+
+          statusEl.textContent = `Compared SKUs: ${skuList.length} tagged entries: ${input1Raw ? 'yes' : 'no'} paths: ${input2Raw ? 'yes' : 'no'}. Mismatches: ${mismatchCount}.`;
+        }
+
+        document.getElementById('compareBtn').addEventListener('click', compareAll);
+
+        document.getElementById('managementMode').addEventListener('change', () => {
+          const anyInput = document.getElementById('skuArea').value.trim() || document.getElementById('input1').value.trim() || document.getElementById('input2').value.trim();
+          if (anyInput) compareAll();
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+          document.getElementById('skuPrefix').value = '';
+          document.getElementById('skuArea').value = '';
+          document.getElementById('input1').value = '';
+          document.getElementById('input2').value = '';
+          document.getElementById('managementMode').checked = false;
+          document.querySelector('#comparisonTable tbody').innerHTML = '';
+          document.getElementById('outputContainer').innerHTML = '';
+          document.getElementById('mismatchSummary').style.display = 'none';
+          document.getElementById('overallResult').textContent = 'No run yet';
+          document.getElementById('matchStatus').textContent = '';
+          document.getElementById('missingImagesBrief').textContent = '';
+          document.getElementById('versionCheckText').className = '';
+          document.getElementById('versionCheckText').textContent = 'No run yet';
+          document.getElementById('status').textContent = 'Cleared.';
+        });
+
+        document.getElementById('toggleBtn').addEventListener('click', () => {
+          const out = document.getElementById('outputContainer');
+          const summary = document.getElementById('mismatchSummary');
+          if (out.style.display === 'none') {
+            out.style.display = '';
+            if (summary.innerHTML) summary.style.display = 'block';
+            document.getElementById('toggleBtn').textContent = 'Hide Table';
+          } else {
+            out.style.display = 'none';
+            summary.style.display = 'none';
+            document.getElementById('toggleBtn').textContent = 'Show Table';
+          }
+        });
+
+        ['skuPrefix', 'skuArea', 'input1', 'input2'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('keydown', e => {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                compareAll();
+              }
+            });
+          }
+        });
+      </script>
+    </div>
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel Data Filter</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+  <style>
+    body { background-color: #B0B0B0; font-family: Arial, sans-serif; }
+    .container { padding: 20px; text-align: center; }
+    .logo { max-width: 500px; margin-bottom: 20px; }
+    input, button { padding: 5px; margin: 0 10px 10px 0; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); border: 1px solid #333; }
+    label { display: block; font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+    button { background-color: #de9b14; color: black; border: none; cursor: pointer; transition: all 0.3s ease; }
+    button:hover { background-color: #c88c0d; box-shadow: 3px 3px 7px rgba(0,0,0,0.3); }
+    table { width: 100%; margin-top: 20px; }
+    .copy-buttons { display: flex; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+    .copy-buttons button { margin: 0 5px 5px 0; border: 1px solid #333; background-color: #f1c40f; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+    .copy-buttons button:hover { background-color: #e1b70d; box-shadow: 3px 3px 7px rgba(0,0,0,0.3); }
+    .form-row { display: flex; justify-content: center; margin-bottom: 10px; }
+    .form-row > div { text-align: left; }
+    .model-checkboxes { max-height: 150px; overflow-y: auto; background-color: #ffffff; border: 1px solid #333; padding: 5px; margin-top: 5px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo" class="logo">
+    <h2>eBay Master Fitment Filter Processor</h2>
+    <div class="form-group">
+      <label for="fileInput">Upload Excel File:</label>
+      <input type="file" id="fileInput" accept=".xlsx,.xls">
+    </div>
+    <div class="form-group">
+      <div class="form-row">
+        <div>
+          <label for="yearStart" style="display:inline-block; margin-right:5px;">Start Year:</label>
+          <input type="number" id="yearStart" list="yearList" placeholder="e.g. 2005">
+          <label for="yearEnd" style="display:inline-block; margin:0 5px;">End Year:</label>
+          <input type="number" id="yearEnd" list="yearList" placeholder="e.g. 2015">
+          <datalist id="yearList"></datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="makeInput">Make:</label>
+          <input type="text" id="makeInput" list="makeList">
+          <datalist id="makeList"></datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label for="modelInput">Model Filter:</label>
+          <input type="text" id="modelInput" placeholder="e.g. C K">
+          <div id="modelCheckboxes" class="model-checkboxes"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <button id="searchButton">Search</button>
+        <button id="clearButton">Clear</button>
+      </div>
+    </div>
+    <div class="copy-buttons" id="copyButtons"></div>
+    <table id="resultTable" class="display">
+      <thead><tr></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+  <script>
+    let jsonData = [], columns = [];
+
+    function createTableHeaders() {
+      $('#resultTable thead tr').html(columns.map(c=>`<th>${c}</th>`).join(''));
+    }
+    function createCopyButtons() {
+      const cont = document.getElementById('copyButtons');
+      cont.innerHTML = '';
+      columns.forEach(col => {
+        const btn = document.createElement('button');
+        btn.textContent = `Copy ${col}`;
+        btn.onclick = () => {
+          const idx = columns.indexOf(col);
+          const txt = $('#resultTable').DataTable()
+                            .column(idx).data().toArray().join('\n');
+          navigator.clipboard.writeText(txt).catch(()=>{});
+        };
+        cont.appendChild(btn);
+      });
+    }
+    function filterData() {
+      const ys = document.getElementById('yearStart').value;
+      const ye = document.getElementById('yearEnd').value;
+      const mk = document.getElementById('makeInput').value.toLowerCase();
+      const mdlSelected = Array.from(document.querySelectorAll('#modelCheckboxes input[type="checkbox"].model-item:checked')).map(cb => cb.value.toLowerCase());
+      return jsonData.filter(r => {
+        const ry = r.Year || '';
+        const rM = (r.Make || '').toString().toLowerCase();
+        const rMo = (r.Model || '').toString().toLowerCase();
+        const yearOk = (!ys || ry >= ys) && (!ye || ry <= ye);
+        const makeOk = (!mk || rM.includes(mk));
+        const modelOk = (!mdlSelected.length || mdlSelected.includes(rMo));
+        return yearOk && makeOk && modelOk;
+      });
+    }
+    function updateResults() {
+      if (!jsonData.length) return;
+      const data = filterData();
+      if ($.fn.dataTable.isDataTable('#resultTable')) {
+        const tbl = $('#resultTable').DataTable();
+        tbl.clear().rows.add(data).draw();
+      } else {
+        $('#resultTable').DataTable({
+          data: data,
+          columns: columns.map(c=>({title:c,data:c}))
+        });
+      }
+    }
+    function populateMakeList() {
+      const makes = Array.from(new Set(jsonData.map(r=>r.Make).filter(x=>x))).sort();
+      document.getElementById('makeList').innerHTML =
+        makes.map(m=>`<option value="${m}">`).join('');
+    }
+    function populateModelList() {
+      const mk = document.getElementById('makeInput').value;
+      const filterText = document.getElementById('modelInput').value.toUpperCase().trim();
+      const tokens = filterText.split(/\s+/).filter(t => t.length > 0);
+      const base = mk ? jsonData.filter(r => r.Make === mk) : [];
+      const models = Array.from(new Set(base.map(r => r.Model).filter(x => x))).sort();
+      const cont = document.getElementById('modelCheckboxes');
+      const previouslySelected = new Set(Array.from(cont.querySelectorAll('input[type="checkbox"].model-item:checked')).map(cb => cb.value));
+      cont.innerHTML = '';
+      const allLabel = document.createElement('label');
+      allLabel.style.display = 'block';
+      const allCb = document.createElement('input');
+      allCb.type = 'checkbox';
+      allCb.id = 'modelSelectAll';
+      allLabel.appendChild(allCb);
+      allLabel.appendChild(document.createTextNode(' Select All'));
+      cont.appendChild(allLabel);
+      allCb.addEventListener('change', () => {
+        const checked = allCb.checked;
+        Array.from(cont.querySelectorAll('input[type="checkbox"].model-item')).forEach(cb => {
+          cb.checked = checked;
+        });
+        populateYearList();
+      });
+      models.forEach(m => {
+        const upper = String(m || '').toUpperCase();
+        let match = true;
+        if (tokens.length) {
+          match = tokens.some(t => upper.startsWith(t));
+        }
+        if (!match) return;
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = m;
+        cb.className = 'model-item';
+        cb.checked = previouslySelected.size ? previouslySelected.has(m) : true;
+        cb.addEventListener('change', () => {
+          const items = Array.from(cont.querySelectorAll('input[type="checkbox"].model-item'));
+          const allChecked = items.length > 0 && items.every(x => x.checked);
+          const sa = document.getElementById('modelSelectAll');
+          if (sa) sa.checked = allChecked;
+          populateYearList();
+        });
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + m));
+        cont.appendChild(label);
+      });
+      const items = Array.from(cont.querySelectorAll('input[type="checkbox"].model-item'));
+      const allChecked = items.length > 0 && items.every(x => x.checked);
+      allCb.checked = allChecked;
+      populateYearList();
+    }
+    function populateYearList() {
+      const mk = document.getElementById('makeInput').value;
+      const selectedModels = Array.from(document.querySelectorAll('#modelCheckboxes input[type="checkbox"].model-item:checked')).map(cb => cb.value);
+      const years = Array.from(new Set(
+        jsonData
+          .filter(r => (!mk || r.Make === mk) && (!selectedModels.length || selectedModels.includes(r.Model)))
+          .map(r => r.Year)
+          .filter(y => y != null)
+      )).sort((a, b) => a - b);
+      document.getElementById('yearList').innerHTML =
+        years.map(y => `<option value="${y}">`).join('');
+    }
+    function saveFileToIndexedDB(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const arr = new Uint8Array(ev.target.result),
+              wb  = XLSX.read(arr,{type:'array'}),
+              sh  = wb.Sheets[wb.SheetNames[0]];
+        jsonData = XLSX.utils.sheet_to_json(sh);
+        columns = Object.keys(jsonData[0]||{});
+        createTableHeaders();
+        createCopyButtons();
+        populateMakeList();
+        document.getElementById('modelCheckboxes').innerHTML = '';
+        document.getElementById('modelInput').value = '';
+        populateYearList();
+        const req = indexedDB.open('ExcelData',1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('data'))
+            db.createObjectStore('data',{keyPath:'id',autoIncrement:true});
+        };
+        req.onsuccess = e => {
+          const db    = e.target.result,
+                tx    = db.transaction('data','readwrite'),
+                store = tx.objectStore('data');
+          store.clear();
+          store.add({jsonData,columns});
+        };
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    function loadFileFromIndexedDB() {
+      const req = indexedDB.open('ExcelData',1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('data'))
+          db.createObjectStore('data',{keyPath:'id',autoIncrement:true});
+      };
+      req.onsuccess = e => {
+        const db    = e.target.result,
+              tx    = db.transaction('data','readonly'),
+              store = tx.objectStore('data');
+        store.get(1).onsuccess = ev => {
+          const res = ev.target.result;
+          if (res) {
+            jsonData = res.jsonData;
+            columns  = res.columns;
+            createTableHeaders();
+            createCopyButtons();
+            populateMakeList();
+            populateYearList();
+          }
+        };
+      };
+    }
+    document.getElementById('fileInput').onchange = e => {
+      const f = e.target.files[0];
+      if (f) saveFileToIndexedDB(f);
+    };
+    document.getElementById('makeInput').onchange = () => {
+      document.getElementById('modelInput').value = '';
+      populateModelList();
+    };
+    document.getElementById('modelInput').oninput = populateModelList;
+    document.getElementById('searchButton').onclick = updateResults;
+    document.getElementById('clearButton').onclick = () => {
+      ['yearStart','yearEnd','makeInput','modelInput'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('modelCheckboxes').innerHTML = '';
+      document.getElementById('yearList').innerHTML = '';
+    };
+    window.onload = loadFileFromIndexedDB;
+  </script>
+</body>
+</html>

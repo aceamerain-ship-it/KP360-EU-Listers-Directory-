@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dimension Processor</title>
+  <style>
+    /* Header styling */
+    .header {
+      position: relative;
+      text-align: center;
+      padding: 10px 20px;
+      background-color: #555;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      height: 15px;
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #e6e6e6;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 24px;
+      color: #333;
+      margin: 20px 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #d9d9d9;
+      color: #333;
+      margin: 0;
+      padding: 0;
+    }
+    textarea {
+      display: block;
+      margin: 20px auto;
+      width: 80%;
+      height: 140px;
+      border: 1px solid #ccc;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      background-color: #f2c12e;
+      color: #333;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #e0a813;
+    }
+    table {
+      border-collapse: collapse;
+      width: 80%;
+      margin: 20px auto;
+      background-color: #fff;
+      border: 1px solid #ccc;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      text-align: center;
+      padding: 8px;
+    }
+    th {
+      background-color: #f2c12e;
+      color: #333;
+    }
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    tbody tr:nth-child(odd) {
+      background-color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="KarParts360 Logo" class="logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+
+  <h1 class="page-title">Dimension Processor</h1>
+
+  <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+  <div style="text-align: center;">
+    <button onclick="convertToTable()">Convert to Table</button>
+    <button onclick="copyToClipboard()">Copy to Clipboard</button>
+    <button onclick="clearInputOutput()">Clear</button>
+  </div>
+  <table id="outputTable">
+    <thead>
+      <tr>
+        <th>ITEM Length (inch)</th>
+        <th>ITEM Width (inch)</th>
+        <th>ITEM Height (inch)</th>
+        <th>ITEM Weight (lbs/pounds)</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    function normalizeText(s) {
+      return (s || "")
+        .replace(/\u00A0/g, " ")
+        .replace(/[×]/g, "x")
+        .replace(/[“”]/g, '"')
+        .replace(/[’]/g, "'")
+        .trim();
+    }
+
+    function parseSmartNumber(s) {
+      s = (s || "").toString();
+      const m = s.match(/-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+/);
+      if (!m) return NaN;
+      let token = m[0];
+      if (token.indexOf(",") !== -1 && token.indexOf(".") !== -1) {
+        token = token.replace(/,/g, "");
+      } else if (token.indexOf(",") !== -1 && token.indexOf(".") === -1) {
+        token = token.replace(/,/g, ".");
+      }
+      return parseFloat(token);
+    }
+
+    function formatDecimal(value) {
+      const n = typeof value === "number" ? value : parseFloat(value);
+      if (!isFinite(n)) return "";
+      return n.toFixed(2);
+    }
+
+    function inchesFromValueUnit(value, unit) {
+      const v = parseSmartNumber(value);
+      if (!isFinite(v)) return NaN;
+      const u = (unit || "").toLowerCase().replace(/\./g, "");
+      if (u === "in" || u === "inch" || u === "inches" || u === '"' || u === "") return v;
+      if (u === "cm" || u === "centimeter" || u === "centimeters") return v / 2.54;
+      if (u === "mm" || u === "millimeter" || u === "millimeters") return v / 25.4;
+      if (u === "m" || u === "meter" || u === "meters") return v * 39.3700787402;
+      return v;
+    }
+
+    function lbsFromValueUnit(value, unit) {
+      const v = parseSmartNumber(value);
+      if (!isFinite(v)) return NaN;
+      const u = (unit || "").toLowerCase().replace(/\./g, "");
+      if (u === "lb" || u === "lbs" || u === "pound" || u === "pounds" || u === "") return v;
+      if (u === "oz" || u === "ounce" || u === "ounces") return v / 16;
+      if (u === "kg" || u === "kgs" || u === "kilogram" || u === "kilograms") return v * 2.2046226218;
+      if (u === "g" || u === "gram" || u === "grams") return v * 0.0022046226218;
+      return v;
+    }
+
+    function parseDimensionTriplet(line) {
+      let s = normalizeText(line);
+      s = s.replace(/\(.*?\)/g, " ");
+      s = s.replace(/"/g, " ");
+      const unitHint = (s.match(/\b(inches|inch|in|cm|mm|meters|meter|m)\b/i) || [null, ""])[1].toLowerCase();
+
+      const re = /(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(inches|inch|in|cm|mm|meters|meter|m)?\s*[x]\s*(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(inches|inch|in|cm|mm|meters|meter|m)?\s*[x]\s*(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(inches|inch|in|cm|mm|meters|meter|m)?/i;
+      const m = s.match(re);
+      if (!m) return null;
+
+      const u1 = m[2] || unitHint;
+      const u2 = m[4] || unitHint;
+      const u3 = m[6] || unitHint;
+
+      const L = inchesFromValueUnit(m[1], u1);
+      const W = inchesFromValueUnit(m[3], u2);
+      const H = inchesFromValueUnit(m[5], u3);
+
+      if (!isFinite(L) || !isFinite(W) || !isFinite(H)) return null;
+      return { length: L, width: W, height: H };
+    }
+
+    function parseWeight(line) {
+      const s = normalizeText(line);
+      let totalLbs = 0;
+      let found = false;
+
+      const re = /(-?\d{1,3}(?:,\d{3})+(?:\.\d+)?|-?\d+(?:\.\d+)?|-?\d+,\d+)\s*(lb|lbs|pound|pounds|oz|ounce|ounces|kg|kgs|kilogram|kilograms|g|gram|grams)\b/ig;
+      let m;
+      while ((m = re.exec(s)) !== null) {
+        const lbs = lbsFromValueUnit(m[1], m[2]);
+        if (isFinite(lbs)) {
+          totalLbs += lbs;
+          found = true;
+        }
+      }
+
+      if (found) return totalLbs;
+
+      if (/\bweight\b/i.test(s)) {
+        const n = parseSmartNumber(s);
+        if (isFinite(n)) return n;
+      }
+
+      return NaN;
+    }
+
+    function parseSingleValueLine(line, keys) {
+      const s = normalizeText(line);
+      for (let i = 0; i < keys.length; i++) {
+        const k = keys[i];
+        const re = new RegExp("^\\s*" + k + "\\s*(?:\\(|\\[)?\\s*(inches|inch|in|cm|mm|meters|meter|m)?\\s*(?:\\)|\\])?\\s*[:\\-]?\\s*(.*)$", "i");
+        const m = s.match(re);
+        if (m) {
+          const unit = (m[1] || "").toLowerCase();
+          const rest = (m[2] || "").trim();
+          const num = inchesFromValueUnit(rest, unit);
+          if (isFinite(num)) return num;
+          const fallback = parseSmartNumber(rest);
+          if (isFinite(fallback)) return fallback;
+        }
+      }
+      return NaN;
+    }
+
+    function parseBlock(blockText) {
+      const lines = normalizeText(blockText).split("\n").map(x => normalizeText(x)).filter(x => x.length > 0);
+
+      let length = NaN;
+      let width = NaN;
+      let height = NaN;
+      let weight = NaN;
+
+      const lengthKeys = ["length", "item\\s*length", "product\\s*length", "package\\s*length", "overall\\s*length", "len", "l"];
+      const widthKeys = ["width", "item\\s*width", "product\\s*width", "package\\s*width", "overall\\s*width", "wid", "w"];
+      const heightKeys = ["height", "item\\s*height", "product\\s*height", "package\\s*height", "overall\\s*height", "ht", "h"];
+
+      for (let idx = 0; idx < lines.length; idx++) {
+        const line = lines[idx];
+
+        if (line.indexOf("\t") !== -1) {
+          const parts = line.split("\t").map(p => normalizeText(p));
+          if (parts.length >= 4) {
+            const a = parseSmartNumber(parts[0]);
+            const b = parseSmartNumber(parts[1]);
+            const c = parseSmartNumber(parts[2]);
+            if (isFinite(a) && isFinite(b) && isFinite(c)) {
+              if (!isFinite(length)) length = a;
+              if (!isFinite(width)) width = b;
+              if (!isFinite(height)) height = c;
+
+              const w = parseWeight(parts[3]);
+              if (isFinite(w) && !isFinite(weight)) weight = w;
+              if (!isFinite(weight)) {
+                const wn = parseSmartNumber(parts[3]);
+                if (isFinite(wn)) weight = wn;
+              }
+            }
+          }
+        }
+
+        if (line.indexOf(",") !== -1) {
+          const parts = line.split(",").map(p => normalizeText(p));
+          if (parts.length === 4) {
+            const a = parseSmartNumber(parts[0]);
+            const b = parseSmartNumber(parts[1]);
+            const c = parseSmartNumber(parts[2]);
+            if (isFinite(a) && isFinite(b) && isFinite(c)) {
+              if (!isFinite(length)) length = a;
+              if (!isFinite(width)) width = b;
+              if (!isFinite(height)) height = c;
+
+              const w = parseWeight(parts[3]);
+              if (isFinite(w) && !isFinite(weight)) weight = w;
+              if (!isFinite(weight)) {
+                const wn = parseSmartNumber(parts[3]);
+                if (isFinite(wn)) weight = wn;
+              }
+            }
+          }
+        }
+
+        if (!isFinite(length)) {
+          const v = parseSingleValueLine(line, lengthKeys);
+          if (isFinite(v)) length = v;
+        }
+        if (!isFinite(width)) {
+          const v = parseSingleValueLine(line, widthKeys);
+          if (isFinite(v)) width = v;
+        }
+        if (!isFinite(height)) {
+          const v = parseSingleValueLine(line, heightKeys);
+          if (isFinite(v)) height = v;
+        }
+
+        const d = parseDimensionTriplet(line);
+        if (d) {
+          if (!isFinite(length)) length = d.length;
+          if (!isFinite(width)) width = d.width;
+          if (!isFinite(height)) height = d.height;
+        }
+
+        if (!isFinite(weight)) {
+          const w = parseWeight(line);
+          if (isFinite(w)) weight = w;
+        }
+      }
+
+      return { length, width, height, weight };
+    }
+
+    function convertToTable() {
+      const inputText = document.getElementById("inputText").value || "";
+      const outputTable = document.getElementById("outputTable").getElementsByTagName("tbody")[0];
+      outputTable.innerHTML = "";
+
+      const normalized = normalizeText(inputText);
+      if (!normalized) return;
+
+      const blocks = normalized.split(/\n\s*\n+/).map(b => b.trim()).filter(b => b.length > 0);
+
+      for (let i = 0; i < blocks.length; i++) {
+        const parsed = parseBlock(blocks[i]);
+
+        const hasAny =
+          isFinite(parsed.length) ||
+          isFinite(parsed.width) ||
+          isFinite(parsed.height) ||
+          isFinite(parsed.weight);
+
+        if (!hasAny) continue;
+
+        const newRow = outputTable.insertRow();
+        const values = [
+          formatDecimal(parsed.length),
+          formatDecimal(parsed.width),
+          formatDecimal(parsed.height),
+          formatDecimal(parsed.weight)
+        ];
+
+        for (let j = 0; j < values.length; j++) {
+          const newCell = newRow.insertCell();
+          newCell.textContent = values[j];
+        }
+      }
+    }
+
+    function clearInputOutput() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("outputTable").getElementsByTagName("tbody")[0].innerHTML = "";
+    }
+
+    function copyToClipboard() {
+      const outputTable = document.getElementById("outputTable");
+      let tabSeparatedContent = "";
+      const rows = outputTable.querySelectorAll("tbody tr");
+      rows.forEach(row => {
+        const cells = row.querySelectorAll("td");
+        const rowContent = Array.from(cells).map(cell => cell.textContent).join("\t");
+        tabSeparatedContent += rowContent + "\n";
+      });
+      navigator.clipboard.writeText(tabSeparatedContent).then(() => {
+        alert("Table copied to clipboard!");
+      }).catch(err => {
+        console.error("Error copying table to clipboard: ", err);
+      });
+    }
+  </script>
+
+  <footer style="text-align:center; font-size:8px; color:#d2d2d2; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+</html>

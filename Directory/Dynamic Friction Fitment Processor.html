@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>YMM Table Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px 16px;
+      margin: 0;
+      background-color: #f5f5f5;
+      color: #333333;
+    }
+    .wrapper {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 12px 16px;
+      background-color: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .header img {
+      height: 15px;
+      width: auto;
+      display: block;
+    }
+    .header-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    .card {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 16px 18px 20px 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+    }
+    .card p {
+      margin: 0 0 12px 0;
+      font-size: 13px;
+      color: #555555;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      box-sizing: border-box;
+      font-family: monospace;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #cccccc;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #2b7cd3;
+      box-shadow: 0 0 0 2px rgba(43,124,211,0.15);
+    }
+    .buttons-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button {
+      padding: 8px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 999px;
+      border: 1px solid #2b7cd3;
+      background-color: #2b7cd3;
+      color: #ffffff;
+      font-weight: 500;
+    }
+    button:hover {
+      background-color: #2569b2;
+      border-color: #2569b2;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    .button-secondary {
+      background-color: #ffffff;
+      color: #2b7cd3;
+    }
+    .button-secondary:hover {
+      background-color: #eef4fc;
+    }
+    .status-text {
+      font-size: 12px;
+      min-height: 16px;
+      color: #2e7d32;
+    }
+    .table-wrapper {
+      background-color: #ffffff;
+      border-radius: 10px;
+      padding: 16px 18px 20px 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      overflow-x: auto;
+    }
+    .table-wrapper h2 {
+      margin: 0 0 8px 0;
+      font-size: 16px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 600px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #dddddd;
+      padding: 6px 8px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background-color: #f0f4fa;
+      font-weight: 600;
+    }
+    tbody tr:nth-child(even) {
+      background-color: #fafafa;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="header">
+      <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Karparts360 Logo">
+      <div class="header-title">YMM Fitment Table Generator</div>
+    </div>
+
+    <div class="card">
+      <h2>Input</h2>
+      <p>Format: Make&nbsp;&nbsp;Model&nbsp;&nbsp;Year&nbsp;&nbsp;PCQ&nbsp;&nbsp;Axle (tab-separated, e.g. copied directly from Excel)</p>
+      <textarea id="inputData"></textarea>
+      <div class="buttons-row">
+        <button id="generateBtn">Generate Table</button>
+        <button id="clearBtn" class="button-secondary">Clear</button>
+        <button id="copyBtn" class="button-secondary">Copy Table to Clipboard</button>
+        <span id="copyStatus" class="status-text"></span>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <h2>Output</h2>
+      <table id="outputTable">
+        <thead>
+          <tr>
+            <th>Year / Make / Model</th>
+            <th>Submodel / Trim</th>
+            <th>Engine</th>
+            <th>Body</th>
+            <th>Drive Type</th>
+            <th>Position</th>
+            <th>Fitment Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function isYearToken(value) {
+      var s = String(value || "").trim();
+      if (!s) return false;
+      return /^\d{4}(\s*-\s*\d{2,4})?$/.test(s);
+    }
+
+    function normalizeYearRange(yearStr) {
+      if (!yearStr) return null;
+      yearStr = String(yearStr).trim();
+      if (!yearStr) return null;
+
+      var parts = yearStr.split("-");
+      function parseYearSegment(seg) {
+        if (!seg) return null;
+        var n = parseInt(String(seg).replace(/\D/g, ""), 10);
+        if (isNaN(n)) return null;
+        return n;
+      }
+
+      if (parts.length === 1) {
+        var y = parseYearSegment(parts[0]);
+        if (!y || y < 1990) return null;
+        return String(y);
+      } else {
+        var start = parseYearSegment(parts[0]);
+        var end = parseYearSegment(parts[1]);
+        if (!start && !end) return null;
+        if (!end) end = start;
+        if (end < 1990) return null;
+        if (start < 1990) start = 1990;
+        if (start > end) return null;
+        if (start === end) return String(start);
+        return String(start) + "-" + String(end);
+      }
+    }
+
+    function parseLine(line, prevContext) {
+      if (!line || !line.trim()) return null;
+
+      var make, model, rawYear, axle;
+      var parts = line.split("\t");
+
+      if (parts.length >= 5) {
+        if (isYearToken(parts[0]) &&
+            (!parts[1] || !parts[1].trim()) &&
+            (!parts[2] || !parts[2].trim())) {
+          if (!prevContext) return null;
+          make = prevContext.make;
+          model = prevContext.model;
+          rawYear = parts[0];
+          axle = prevContext.axle;
+        } else {
+          make = parts[0];
+          model = parts[1];
+          rawYear = parts[2];
+          axle = parts[4];
+        }
+      } else {
+        if (isYearToken(parts[0])) {
+          if (!prevContext) return null;
+          make = prevContext.make;
+          model = prevContext.model;
+          rawYear = parts[0];
+          axle = prevContext.axle;
+        } else {
+          parts = line.trim().split(/\s+/);
+          if (parts.length < 5) return null;
+          make = parts[0];
+          model = parts[1];
+          rawYear = parts[2];
+          axle = parts[4];
+        }
+      }
+
+      var normalizedYear = normalizeYearRange(rawYear);
+      if (!normalizedYear) return null;
+
+      var ymm = normalizedYear + " " + make + " " + model;
+      var context = { make: make, model: model, axle: axle };
+
+      return { ymm: ymm, position: axle, context: context };
+    }
+
+    function generateTable() {
+      var input = document.getElementById("inputData").value;
+      var lines = input.split("\n");
+      var tbody = document.getElementById("outputTable").querySelector("tbody");
+      tbody.innerHTML = "";
+
+      var lastContext = null;
+
+      for (var i = 0; i < lines.length; i++) {
+        var rowData = parseLine(lines[i], lastContext);
+        if (!rowData) continue;
+
+        lastContext = rowData.context;
+
+        var tr = document.createElement("tr");
+
+        var tdYMM = document.createElement("td");
+        tdYMM.textContent = rowData.ymm;
+        tr.appendChild(tdYMM);
+
+        var tdSubmodel = document.createElement("td");
+        tdSubmodel.textContent = "";
+        tr.appendChild(tdSubmodel);
+
+        var tdEngine = document.createElement("td");
+        tdEngine.textContent = "";
+        tr.appendChild(tdEngine);
+
+        var tdBody = document.createElement("td");
+        tdBody.textContent = "";
+        tr.appendChild(tdBody);
+
+        var tdDrive = document.createElement("td");
+        tdDrive.textContent = "";
+        tr.appendChild(tdDrive);
+
+        var tdPosition = document.createElement("td");
+        tdPosition.textContent = rowData.position;
+        tr.appendChild(tdPosition);
+
+        var tdFitment = document.createElement("td");
+        tdFitment.textContent = "";
+        tr.appendChild(tdFitment);
+
+        tbody.appendChild(tr);
+      }
+      setCopyStatus("");
+    }
+
+    function clearAll() {
+      document.getElementById("inputData").value = "";
+      var tbody = document.getElementById("outputTable").querySelector("tbody");
+      tbody.innerHTML = "";
+      setCopyStatus("");
+    }
+
+    function setCopyStatus(message, isError) {
+      var el = document.getElementById("copyStatus");
+      if (!el) return;
+      el.textContent = message;
+      el.style.color = isError ? "#c0392b" : "#2e7d32";
+      if (!message) return;
+      if (window.copyStatusTimeout) {
+        clearTimeout(window.copyStatusTimeout);
+      }
+      window.copyStatusTimeout = setTimeout(function() {
+        el.textContent = "";
+      }, 2000);
+    }
+
+    function copyTableToClipboard() {
+      var table = document.getElementById("outputTable");
+      if (!table) return;
+      var tbody = table.querySelector("tbody");
+      if (!tbody) return;
+      var rows = tbody.querySelectorAll("tr");
+      if (!rows.length) {
+        setCopyStatus("No rows to copy", true);
+        return;
+      }
+      var lines = [];
+      for (var i = 0; i < rows.length; i++) {
+        var cells = rows[i].querySelectorAll("td");
+        var rowValues = [];
+        for (var j = 0; j < cells.length; j++) {
+          rowValues.push(cells[j].textContent);
+        }
+        lines.push(rowValues.join("\t"));
+      }
+      var textToCopy = lines.join("\n");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textToCopy)
+          .then(function() {
+            setCopyStatus("Copied table rows to clipboard");
+          })
+          .catch(function() {
+            fallbackCopyText(textToCopy);
+          });
+      } else {
+        fallbackCopyText(textToCopy);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      var tempTextarea = document.createElement("textarea");
+      tempTextarea.style.position = "fixed";
+      tempTextarea.style.opacity = "0";
+      tempTextarea.value = text;
+      document.body.appendChild(tempTextarea);
+      tempTextarea.focus();
+      tempTextarea.select();
+      try {
+        document.execCommand("copy");
+        setCopyStatus("Copied table rows to clipboard");
+      } catch (e) {
+        setCopyStatus("Copy failed", true);
+      }
+      document.body.removeChild(tempTextarea);
+    }
+
+    document.getElementById("generateBtn").addEventListener("click", generateTable);
+    document.getElementById("clearBtn").addEventListener("click", clearAll);
+    document.getElementById("copyBtn").addEventListener("click", copyTableToClipboard);
+    generateTable();
+  </script>
+</body>
+</html>

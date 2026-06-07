@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMC Fitment Processor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+        }
+
+        .header {
+            background-color: #555;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .header img {
+            height: 20px;
+            margin-right: 15px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .container {
+            padding: 20px;
+            text-align: center;
+        }
+
+        textarea {
+            width: 80%;
+            height: 100px;
+            margin: 10px 0;
+            font-size: 16px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: none;
+        }
+
+        .buttons {
+            margin: 15px 0;
+        }
+
+        button, input[type="file"] {
+            background-color: #f1c40f;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover, input[type="file"]:hover {
+            background-color: #d4ac0d;
+        }
+
+        table {
+            width: 90%;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f1c40f;
+            color: #333;
+            padding: 10px;
+        }
+
+        td {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let uploadedModels = []; // To store make and model pairs from the uploaded file
+
+        function loadExcelFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const sheetName = workbook.SheetNames[0]; // Use the first sheet
+                    const sheet = workbook.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                    // Extract make and model from columns E and F
+                    uploadedModels = rows.slice(1).map(row => {
+                        const make = row[4] ? row[4].replace(/\s+/g, " ").trim() : null; // Normalize spaces in the make field
+                        const model = row[5]; // Column F (0-based index 5)
+                        if (make && model) {
+                            return { make: make.trim(), model: model.trim() };
+                        }
+                        return null;
+                    }).filter(row => row !== null); // Remove null entries
+
+                    alert("Excel file uploaded successfully! Makes and models loaded for comparison.");
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        }
+function processInput() {
+    const input = document.getElementById("inputText").value;
+    const lines = input.split("\n").filter(line => line.trim() !== "");
+    const tableBody = document.getElementById("outputTableBody");
+
+    // Clear existing table rows
+    tableBody.innerHTML = "";
+
+    let currentMake = ""; // To track the current make
+    const addedEntries = new Set(); // To track already added formattedYearMakeModel values
+
+    lines.forEach(line => {
+        line = line.replace(/\s+/g, " ").trim(); // Normalize spaces
+        console.log('Processing Line:', line); // Debug log
+
+        const parts = line.split("\t");
+        if (parts.length > 1) {
+            line = parts[0] + (parts[1].match(/\d{4}\s*>\s*\d{4}?|\d{4}\s*>\s*/) ? "\t" + parts[1] : "");
+        }
+
+        if (/^[A-Z\s]+$/.test(line.trim())) {
+            currentMake = line.trim().replace(/\s+/g, " ") // Make
+            console.log('Detected Make:', currentMake);
+        } else if (line.trim()) {
+            const YearRangeMatchWMonth = line.match(/(?:\d{2}\/)?\d{4}\s*>\s*(?:\d{2}\/)?\d{4}/);
+            const OneYearRangeMatchWMonth = line.match(/(?:\d{2}\/)?\d{4}\s*>\s*$/);
+            const OneYearStandaloneWMonth = line.match(/(?:\d{2}\/)?(199[0-9]|200[0-9]|201[0-9]|202[0-9])/g) || []; // Updated regex
+            let yearRange = "N/A";
+
+            // Validate and process year ranges
+            if (YearRangeMatchWMonth) {
+                const years = YearRangeMatchWMonth[0]
+                    .replace(/(?:\d{2}\/)/g, "")
+                    .split(">")
+                    .map(year => parseInt(year.trim(), 10));
+
+                if (
+                    years[0] >= 1990 && years[0] <= 2030 &&
+                    years[1] >= 1990 && years[1] <= 2030 &&
+                    years[0] <= years[1]
+                ) {
+                    yearRange = `${years[0]}-${years[1]}`;
+                } else if (years[0] < 1990 && years[1] > 1990) {
+                    yearRange = `1990-${years[1]}`;
+                } else {
+                    console.log("Ignoring invalid year range:", years);
+                    return;
+                }
+            
+
+            } else if (OneYearRangeMatchWMonth) {
+                const years = OneYearRangeMatchWMonth[0]
+                    .replace(/(?:\d{2}\/)/g, "")
+                    .split(">")
+                    .map(year => parseInt(year.trim(), 10));
+
+                if (years[0] >= 1990 && years[0] <= 2030) {
+                    yearRange = years[0];
+                } else {
+                    console.log("Ignoring invalid standalone year:", years[0]);
+                    return;
+                }
+            } else if (OneYearStandaloneWMonth.length > 0) {
+                const year = parseInt(OneYearStandaloneWMonth[0].replace(/(?:\d{2}\/)/, ""), 10);
+
+                if (year >= 1990 && year <= 2030) {
+                    yearRange = year;
+                } else {
+                    console.log("Ignoring invalid standalone year:", year);
+                    return;
+                }
+            }
+
+            const modelFull = line
+                .replace(/(?:\d{2}\/)?(199[0-9]|200[0-9]|201[0-9]|202[0-9])\s*>\s*(?:\d{2}\/)?(199[0-9]|200[0-9]|201[0-9]|202[0-9])/, "") // Remove valid year ranges
+                .replace(/(?:\d{2}\/)?(199[0-9]|200[0-9]|201[0-9]|202[0-9])\s*>\s*/, "") // Remove valid single-year ranges
+                .replace(/(?:\d{2}\/)?(199[0-9]|200[0-9]|201[0-9]|202[0-9])\b/, "") // Remove standalone valid years
+                .trim();
+            const modelParts = modelFull.split(/\s+/);
+            let baseModel = modelParts[0].toLowerCase();
+
+            let matchingEntry = uploadedModels.find(entry =>
+                entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                entry.model.toLowerCase() === baseModel
+            );
+
+            // New Step: Two-word matching logic
+            if (matchingEntry && modelParts.length > 1) {
+                const secondWord = modelParts[1]; // Extract second word
+                if (/^[a-zA-Z]+$/.test(secondWord)) { // Ensure the second word is purely alphabetic
+                    const twoWordModel = `${modelParts[0]} ${secondWord}`.toLowerCase();
+
+                    console.log(`Checking filtered two-word model: ${twoWordModel}`);
+
+                    const twoWordMatch = uploadedModels.find(entry =>
+                        entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                        entry.model.toLowerCase() === twoWordModel
+                    );
+
+                    if (twoWordMatch) {
+                        console.log(`Matched Make: ${twoWordMatch.make}, Model: ${twoWordMatch.model}`);
+                        matchingEntry = twoWordMatch;
+                    } else {
+                        console.log(`No match found for filtered two-word model: ${twoWordModel}`);
+                    }
+                } else {
+                    console.log(`Second word is not alphabetic: ${secondWord}, skipping two-word match.`);
+                }
+            }
+
+
+            // Continue with existing logic for three-word matching
+            if (!matchingEntry && modelParts.length > 1) {
+                baseModel = `${modelParts[0]} ${modelParts[1]}`.toLowerCase();
+                matchingEntry = uploadedModels.find(entry =>
+                    entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                    entry.model.toLowerCase() === baseModel
+                );
+            }
+
+            if (!matchingEntry && modelParts.length > 1) {
+                baseModel = `${modelParts[0]}${modelParts[1]}`.toLowerCase();
+                matchingEntry = uploadedModels.find(entry =>
+                    entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                    entry.model.toLowerCase() === baseModel
+                );
+            }
+
+            if (!matchingEntry && modelParts.length > 0) {
+                const modifiedBaseModel = modelParts[0].replace(/([a-zA-Z])(\d)/g, "$1-$2");
+                baseModel = modifiedBaseModel.toLowerCase();
+                matchingEntry = uploadedModels.find(entry =>
+                    entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                    entry.model.toLowerCase() === baseModel
+                );
+            }
+
+            // Step 5: Final validation with first, second, and third words
+            if (matchingEntry && modelParts.length > 2) {
+                const thirdWord = modelParts[2];
+                if (/^[a-zA-Z]+$/.test(thirdWord)) {
+                    const threeWordModel = `${modelParts[0]} ${modelParts[1]} ${thirdWord}`.toLowerCase();
+
+                    console.log(`Checking three-word model: ${threeWordModel}`);
+
+                    const threeWordMatch = uploadedModels.find(entry =>
+                        entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                        entry.model.toLowerCase() === threeWordModel
+                    );
+
+                    if (threeWordMatch) {
+                        console.log(`Matched Make: ${threeWordMatch.make}, Model: ${threeWordMatch.model}`);
+                        matchingEntry = threeWordMatch;
+                    } else if (matchingEntry && modelParts.length > 1) {
+                        console.log(`No match found for three-word model: ${threeWordModel} checking for first word`);
+                	baseModel = `${modelParts[0]}`.toLowerCase();
+                	matchingEntry = uploadedModels.find(entry =>
+                   	entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                    	entry.model.toLowerCase() === baseModel
+                        );
+                    } else {
+                        console.log(`No match found for three-word model: ${threeWordModel} & for first word, wag ipilit ang ayaw`);
+                        return;
+                    }
+                }
+            }
+
+            if (!matchingEntry) {
+                console.log(`No match found for three-word model & for first word, wag ipilit ang ayaw`);
+                return;
+            }
+            // Remove model-related content before extracting engine
+            const filteredLine = line.replace(
+                new RegExp(`\\b(${matchingEntry.make}|${matchingEntry.model})\\b`, "gi"),
+                ""
+            );
+
+            // Enhanced engine extraction logic
+            let engineMatch = filteredLine.match(/\b([1-2]?[0-9](\.\d)?)\b/)?.[0] || "N/A"; // Matches numbers up to 30
+            let engine = engineMatch !== "N/A"
+                ? (engineMatch.includes(".") ? `${engineMatch}L` : `${engineMatch}.0L`)
+                : "N/A";
+
+            // Ensure engine is not enclosed in parentheses
+            if (filteredLine.includes(`(${engineMatch})`)) {
+                console.log("Engine is enclosed in parentheses, setting engine to 'Please Check'.");
+                engine = "Please Check";
+            }
+
+            const formattedYearMakeModel = `${yearRange} ${matchingEntry.make} ${matchingEntry.model}`;
+            if (addedEntries.has(formattedYearMakeModel)) {
+                console.log("Duplicate entry skipped:", formattedYearMakeModel);
+                return;
+            }
+            addedEntries.add(formattedYearMakeModel);
+
+            const row = document.createElement("tr");
+
+            const cells = [
+                formattedYearMakeModel,
+                "N/A",
+                engine,
+                "N/A",
+                "N/A"
+            ];
+
+            cells.forEach(cellText => {
+                const cell = document.createElement("td");
+                cell.textContent = cellText;
+                row.appendChild(cell);
+            });
+
+            tableBody.appendChild(row);
+        }
+    });
+}
+function clearAll() {
+    // Clear the input textarea
+    document.getElementById("inputText").value = "";
+
+    // Clear the table body
+    document.getElementById("outputTableBody").innerHTML = "";
+}
+
+function copyTableToClipboard() {
+    const table = document.getElementById("outputTableBody");
+    const rows = table.getElementsByTagName("tr");
+    let clipboardText = "";
+
+    for (let row of rows) {
+        const cells = row.getElementsByTagName("td");
+        let rowText = Array.from(cells).map(cell => cell.textContent).join("\t");
+        clipboardText += rowText + "\n";
+    }
+
+    navigator.clipboard.writeText(clipboardText)
+        .then(() => alert("Table contents copied to clipboard!"))
+        .catch(err => console.error("Could not copy text: ", err));
+}
+
+    </script>
+</head>
+<body>
+    <div class="header">
+        <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="KarParts360 Logo">
+        <h1>BMC Fitment Processor</h1>
+    </div>
+    <div class="container">
+        <label for="fileUpload">Upload Compatibility.xlsx here:</label>
+        <input type="file" id="fileUpload" accept=".xlsx, .xls" onchange="loadExcelFile(event)">
+        <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+        <div class="buttons">
+            <button onclick="processInput()">Convert to Table</button>
+            <button onclick="copyTableToClipboard()">Copy to Clipboard</button>
+            <button onclick="clearAll()">Clear</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>YEAR/MAKE/MODEL</th>
+                    <th>SUBMODEL/TRIM</th>
+                    <th>ENGINE</th>
+                    <th>FITMENT NOTES/BODY TYPE</th>
+                    <th>DRIVE TYPE</th>
+                </tr>
+            </thead>
+            <tbody id="outputTableBody"></tbody>
+        </table>
+    </div>
+</body>
+</html>

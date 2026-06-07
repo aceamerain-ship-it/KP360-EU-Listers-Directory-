@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LKQ & Carparts Product Processors</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background-color: #f2f2f2; }
+
+    .tab { overflow: hidden; background-color: #333; }
+    .tab button {
+      background-color: inherit;
+      float: left;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      transition: 0.3s;
+      font-size: 17px;
+      color: white;
+    }
+    .tab button:hover { background-color: #575757; }
+    .tab button.active { background-color: #de9b14; color: black; }
+
+    .tabcontent {
+      display: none;
+      padding: 20px;
+      background-color: #fff;
+    }
+
+    .lkq-container {
+      background-color: #B0B0B0;
+      padding: 20px;
+    }
+    .lkq-logo {
+      display: block;
+      margin: 0 auto 20px auto;
+      max-width: 100%;
+      height: auto;
+    }
+    .lkq-container textarea {
+      width: 100%;
+      height: 150px;
+      margin-bottom: 10px;
+    }
+    .lkq-container button {
+      background-color: #de9b14;
+      color: black;
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    .lkq-container table { width: 100%; }
+
+    header.interchange-header {
+      background-color: #4a4a4a;
+      color: white;
+      display: flex;
+      align-items: center;
+      padding: 10px 20px;
+    }
+    header.interchange-header img { height: 20px; margin-right: 20px; }
+    header.interchange-header h1 { font-size: 24px; margin: 0; }
+
+    .interchange-container {
+      padding: 20px;
+      max-width: 1200px;
+      margin: auto;
+      background-color: #fff;
+      border-radius: 5px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+    .interchange-container textarea,
+    #USAUTO textarea {
+      width: 100%;
+      height: 200px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    .interchange-container .buttons,
+    #USAUTO .buttons {
+      margin: 20px 0;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .interchange-container button,
+    #USAUTO button {
+      background-color: #f7c948;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .interchange-container button:hover,
+    #USAUTO button:hover {
+      background-color: #e6b840;
+    }
+    .interchange-container table,
+    #USAUTO table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    .interchange-container th,
+    .interchange-container td,
+    #USAUTO th,
+    #USAUTO td {
+      border: 1px solid #ddd;
+      text-align: center;
+      padding: 8px;
+    }
+    .interchange-container th,
+    #USAUTO th {
+      background-color: #f7c948;
+      color: black;
+    }
+    .interchange-container tr:nth-child(even),
+    #USAUTO tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    .interchange-container tr:hover,
+    #USAUTO tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #f2f2f2;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .header img { height: 15px; margin-right: 20px; }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover { background-color: #b4800e; color: white; }
+
+    #fullScreenPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      font-size: 60px;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    #fullScreenPopup span { cursor: pointer; }
+
+    .flag-box {
+      display: none;
+      margin: -10px auto 15px auto;
+      background: #fff8d8;
+      border: 1px solid #f7c948;
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 14px;
+      max-width: 900px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      filter: grayscale(0.3);
+    }
+
+    #detailsTableUSAUTO td:nth-child(1),
+    #detailsTableUSAUTO td:nth-child(2),
+    #detailsTableUSAUTO td:nth-child(3) {
+      background-color: #fbe3dd;
+    }
+    #detailsTableUSAUTO td:nth-child(4),
+    #detailsTableUSAUTO td:nth-child(5),
+    #detailsTableUSAUTO td:nth-child(6) {
+      background-color: #d9eefb;
+    }
+    #detailsTableUSAUTO td:nth-child(7),
+    #detailsTableUSAUTO td:nth-child(8),
+    #detailsTableUSAUTO td:nth-child(9) {
+      background-color: #e8f8e4;
+    }
+    #detailsTableUSAUTO tr:nth-child(even) { background-color: #f9f9f9; }
+    #detailsTableUSAUTO tr:hover { background-color: #f1f1f1; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo">
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+      <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+      <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+      <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+      <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+      <button class="back-btn" onclick="history.back();">← Back</button>
+      <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+    </div>
+  </header>
+
+  <div id="fullScreenPopup"><span>Please Check Supplier Title and Compatibility</span></div>
+
+  <div class="tab">
+    <button class="tablinks" onclick="openTab(event, 'ProductInfo')" id="defaultOpen">LKQ Product Info Processor</button>
+    <button class="tablinks" onclick="openTab(event, 'ProductInterchange')">LKQ Product Interchange Processor</button>
+    <button class="tablinks" onclick="openTab(event, 'USAUTO')">Carparts USAUTO Set Processor</button>
+  </div>
+
+  <!-- LKQ Product Info tab -->
+  <div id="ProductInfo" class="tabcontent">
+    <div class="lkq-container">
+      <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo" class="lkq-logo" />
+      <h2>Enter Product Info:</h2>
+      <textarea id="productInfo"></textarea><br />
+      <div style="margin-bottom:10px;">
+        <button id="lkqProcessBtn" onclick="processProductInfo()">Process</button>
+        <button id="lkqCopyBtn" onclick="copyToClipboardLKQ()">Copy to Clipboard</button>
+        <button onclick="clearProductInfo()">Clear</button>
+      </div>
+      <div class="flag-box" id="flagBoxLKQ">
+        <label><input type="checkbox" id="flagCheckLKQ"> Flagged terms detected: <span id="flagTermsLKQ"></span></label>
+      </div>
+      <table id="productTable" class="display">
+        <thead>
+          <tr>
+            <th>Certification</th>
+            <th>Part</th>
+            <th>Position</th>
+            <th>Material</th>
+            <th>Finish</th>
+            <th>Color</th>
+            <th>Lens Color</th>
+            <th>Housing Color</th>
+            <th>Light Source</th>
+            <th>Housing Material</th>
+            <th>Lens Material</th>
+            <th>Design</th>
+            <th>Classification</th>
+            <th>Type</th>
+            <th>Detail 14</th>
+            <th>Detail 15</th>
+            <th>Detail 16</th>
+            <th>Detail 17</th>
+            <th>Detail 18</th>
+            <th>Detail 19</th>
+            <th>Detail 20</th>
+            <th>Detail 21</th>
+            <th>Detail 22</th>
+            <th>Detail 23</th>
+            <th>Detail 24</th>
+            <th>Detail 25</th>
+            <th>Detail 26</th>
+            <th>Detail 27</th>
+            <th>With Bulbs</th>
+            <th>Content</th>
+            <th>Quantity Sold</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LKQ Product Interchange tab -->
+  <div id="ProductInterchange" class="tabcontent">
+    <header class="interchange-header">
+      <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="KarParts360 Logo">
+      <h1>LKQ Product Interchange Processor</h1>
+    </header>
+    <div class="interchange-container">
+      <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+      <div class="buttons">
+        <button id="interchangeConvertBtn" onclick="extractDetails()">Convert to Table</button>
+        <button id="interchangeCopyBtn" onclick="copyToClipboardDimension()">Copy to Clipboard</button>
+        <button onclick="clearFields()">Clear</button>
+      </div>
+      <div class="flag-box" id="flagBoxInterchange">
+        <label><input type="checkbox" id="flagCheckInterchange"> Flagged terms detected: <span id="flagTermsInterchange"></span></label>
+      </div>
+      <h2>Details Table:</h2>
+      <table id="detailsTable" border="1">
+        <tr>
+          <th>PARTSLINK 1</th>
+          <th>PARTSLINK 2</th>
+          <th>PARTSLINK 3</th>
+          <th>OEM 1</th>
+          <th>OEM 2</th>
+          <th>OEM 3</th>
+          <th>Interchange Part Number 1</th>
+          <th>Interchange Part Number 2</th>
+          <th>Interchange Part Number 3</th>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Carparts USAUTO Set tab -->
+  <div id="USAUTO" class="tabcontent">
+    <h2>Carparts Product Info &amp; Interchange Processor (USAUTO Set)</h2>
+    <textarea id="inputTextUSAUTO" placeholder="Paste your USAUTO Set text here..."></textarea>
+    <div class="buttons">
+      <button id="convertUSAUTOBtn" onclick="convertUSAUTO()">Convert</button>
+      <button onclick="clearAllUSAUTO()">Clear</button>
+    </div>
+
+    <div class="flag-box" id="flagBoxUSAUTO">
+      <label>
+        <input type="checkbox" id="flagCheckUSAUTO">
+        Flagged terms detected: <span id="flagTermsUSAUTO"></span>
+      </label>
+    </div>
+
+    <h3>Product Interchange Table</h3>
+    <div class="buttons">
+      <button id="copyDetailsUSAUTOBtn" onclick="copyDetailsTableUSAUTO()">Copy Product Interchange</button>
+    </div>
+    <table id="detailsTableUSAUTO">
+      <tr>
+        <th>PARTSLINK 1</th>
+        <th>PARTSLINK 2</th>
+        <th>PARTSLINK 3</th>
+        <th>OEM 1</th>
+        <th>OEM 2</th>
+        <th>OEM 3</th>
+        <th>Interchange Part Number 1</th>
+        <th>Interchange Part Number 2</th>
+        <th>Interchange Part Number 3</th>
+      </tr>
+    </table>
+
+    <h3>Product Info Table</h3>
+    <div class="buttons">
+      <button id="copyProductUSAUTOBtn" onclick="copyProductTableUSAUTO()">Copy Product Info</button>
+    </div>
+    <table id="productTableUSAUTO" class="display">
+      <thead>
+        <tr>
+          <th>Certification</th>
+          <th>Part</th>
+          <th>Position</th>
+          <th>Material</th>
+          <th>Finish</th>
+          <th>Color</th>
+          <th>Lens Color</th>
+          <th>Housing Color</th>
+          <th>Light Source</th>
+          <th>Housing Material</th>
+          <th>Lens Material</th>
+          <th>Design</th>
+          <th>Classification</th>
+          <th>Type</th>
+          <th>Detail 14</th>
+          <th>Detail 15</th>
+          <th>Detail 16</th>
+          <th>Detail 17</th>
+          <th>Detail 18</th>
+          <th>Detail 19</th>
+          <th>Detail 20</th>
+          <th>Detail 21</th>
+          <th>Detail 22</th>
+          <th>Detail 23</th>
+          <th>Detail 24</th>
+          <th>Detail 25</th>
+          <th>Detail 26</th>
+          <th>Detail 27</th>
+          <th>With Bulbs</th>
+          <th>Content</th>
+          <th>Quantity Sold</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+  <script>
+    function openTab(evt, tabName) {
+      var i, tabcontent, tablinks;
+      tabcontent = document.getElementsByClassName("tabcontent");
+      for (i = 0; i < tabcontent.length; i++) { tabcontent[i].style.display = "none"; }
+      tablinks = document.getElementsByClassName("tablinks");
+      for (i = 0; i < tablinks.length; i++) { tablinks[i].className = tablinks[i].className.replace(" active", ""); }
+      document.getElementById(tabName).style.display = "block";
+      evt.currentTarget.className += " active";
+    }
+    document.getElementById("defaultOpen").click();
+
+    let convertClickCount = 0;
+    let popupThreshold = Math.floor(Math.random() * 4) + 7;
+    function showPopup() { document.getElementById('fullScreenPopup').style.display = 'flex'; }
+    function hidePopup() { document.getElementById('fullScreenPopup').style.display = 'none'; }
+    document.addEventListener("DOMContentLoaded", function(){
+      showPopup();
+      document.getElementById('fullScreenPopup').addEventListener('click', hidePopup);
+      var lkqProcessBtn = document.getElementById('lkqProcessBtn');
+      var interchangeConvertBtn = document.getElementById('interchangeConvertBtn');
+      var usaConvertBtn = document.getElementById('convertUSAUTOBtn');
+      function hook(btn){
+        if(!btn) return;
+        btn.addEventListener('click', function(){
+          convertClickCount++;
+          if(convertClickCount >= popupThreshold){
+            showPopup();
+            convertClickCount = 0;
+            popupThreshold = Math.floor(Math.random() * 4) + 7;
+          }
+        });
+      }
+      hook(lkqProcessBtn);
+      hook(interchangeConvertBtn);
+      hook(usaConvertBtn);
+    });
+
+    const triggerTerms = [
+      "100% natural","100% quality guaranteed","Acquired Immune Deficiency Syndrome","ADD","added value","ADHD","Price","Pricing","AIDS","All Natural","ALS","Alzheimers","Antibacterial","Anti-bacterial","antifungal","Anti-Fungal","Anti-Microbial","anxiety","approved","Arrive faster","Attention Deficit Disorder Drug","Authentic","award winning","bacteria","best deal","Best price","Best seller","Best selling","big sale","biodegradable","biological contaminants","bpa free","brand new","buy now","buy with confidence","Cancer","Cancroid","Cataract","certified","Chlamydia","closeout","close-out","CMV","compostable","Concusuion","Coronavirus","covid","COVID-19","Crabs","Crystic Fibrosis","cure","Cytomegalovirus","decomposable","degradable","Dementia","Depression","detoxification","detoxify","Diabetes","Diabetic","Diabetic Neuropathy","Discounted price","disease","diseases","don’t miss out","dotoxifying","eco friendly","ecofriendly","eco-friendly","environmentally friendly","etc.","fall sale","fda","FDA Approval","FedEx","filter","flawless","Flu","free gift","fnatual","Free shipping Guaranteed","fungal","Fungicide","Fungicides","fungus","gift idea","Glaucoma","Gororrhea","Great as","Great for","green","guarantee","guaranteed","Hassle free","heal","Hepatitis A","Hepatitis B","Hepatitis C","Herpes","Herpes Simplex Virus 1","Herpes Simplex Virus 2","highest rated","HIV","Hodgkins Lymphoma","home compostable","hot item","HPV","HSV1","HSV2","huge sale","Human Immunodeficiency Virus","Human Papiloma Virus","imported from","indian","inflammation","Influenza","Kidney Disease","Lasting quality","LGV","limited time offer","Liver disease","Lupus","Lymphogranuloma Venereum","Lymphoma","Made in","mail rebate","make excellent","makes awesome","makes great","makes perfect","makes spectacular","makes the best","makes wonderful","marine degradable","massive sale","Meningitis","mildew","money back guarantee","Mono","Mononucleosis","mould","mould resistant","mould spores","Multiple Sclerosis","Muscular Dystrophy","Mycoplasma Genitalium","Nano Silver","native american","Native American Indian or tribes","natural","newest version","NGU","non toxic","noncorrosive","Nongonococcal Urethritis","non-toxi","non-toxic","now together","On sale","over- stock","overstock","parasitic","Parkinson","Parkinsons","patented","peal","Pelvic Inflammatory Disease","Perfect for","Perfect gift","pesticide","pesticides","PID","platinum","plus free","Professional quality","proven","Public lice","quality","Ready to ship","recommended by","remedies","remedy","Retail box","SAD","sanitize","sanitizes","Satisfaction","Save $","Save cash","Save money","scabies","Seasonal Affective Disorder","seen on tv","Ships faster","shop with confidence","Special offer","Special promo","spring sale","Stroke","Top notch","top quality","top rated","top selling","toxic","toxin","toxins","Traumatic Brain Injuries","treat","treatment","tribes","Trich","trichomoniasis","tricht","Tumor","unbeatable price","UPS","Used","validated","viral","virus","viruses","weight loss","wholesale price","winter sale","Within hours","worlds best",
+      "Pipe","Exhaust Pipe","Test Pipe","Down Pipe","Race pipe","Emblem","Air Intake System","Viton","EGR Cooler","Blow Off Valve","Blow-Off Valve","BOV","Seatbelt","Seat belt","Cat-Back","Cat Back","Catalytic Converter","Tuner","Airbag","Air bag","Oxygen Sensor","Malfunction indicator light eliminators","Muffler","Diverter Valve","Cam Phaser","Rifle","Rifle Barrel","Flash Hider","HID Kit","High-Intensity Discharge Kit","Underbed Box","Tire","Wheel","Door Lock Opener","Block-off plates","Sparkplug non-fouler","Diesel Particulate Filter – DPF","Conversion Kit","Refrigerant Oil","Dust","Turbine Housing","Bypass Valve","Mercedes-Benz","ACDelco","Bosch","Genuine","Factory","Valeo","Mahle","EGR","Diesel","Exhaust","Exhaust pipe","Oxygen","Spark plug Non-Foulers","Hose","Seat Heater","Block Off Plates","Racing Parts","Turbocharger","Steering Angle Sensor","Air Injection","Tesla parts except License plate bracket/Floor liners","PCV Valve","EGR Valve","Secondary Air injection","Air Inject","NOx Trap","VVT System","Turbocharger","Diesel Oxidation Catalysts","Onboard Diagnostic OBD System","Fuel System Component","mm.","in.","in","mm","Remanufacture","Refurbish","|1|","US","CANADA",",Side",", Side","ACDelco","AC Delco","Pinches","Minches","Minch","\"","\"","more details","lb","promotion",": 0","Plainches","inches millimeters","inch millimeter","°","deg","Amperage","DC","Family","db","reusable","Very","PVC","PVC Valve","Polyvinyl Chloride","Valve","Kit","summer sale","super sale","supplies won’t last","TBIs","tbis","tested","tested","The Clap","the clap","TPMS","Tire Pressure","Valve Kit"
+    ];
+    function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }
+    function termRegex(term){
+      const t=escapeRegex(term);
+      if(term.toLowerCase()==="mm"){ return new RegExp("(^|[^A-Za-z])"+t+"($|[^A-Za-z])","i"); }
+      return new RegExp("(^|[^A-Za-z0-9])"+t+"($|[^A-Za-z0-9])","i");
+    }
+    function detectFlaggedTerms(text){
+      const found=[];
+      for(const term of triggerTerms){ if(termRegex(term).test(text)) found.push(term); }
+      return Array.from(new Set(found));
+    }
+    function getScopeEls(scope){
+      if(scope==="LKQ"){
+        return {
+          productTable: document.getElementById("productTable"),
+          interchangeTable: null,
+          flagBox: document.getElementById("flagBoxLKQ"),
+          flagSpan: document.getElementById("flagTermsLKQ"),
+          flagChk: document.getElementById("flagCheckLKQ")
+        };
+      }
+      if(scope==="Interchange"){
+        return {
+          productTable: null,
+          interchangeTable: document.getElementById("detailsTable"),
+          flagBox: document.getElementById("flagBoxInterchange"),
+          flagSpan: document.getElementById("flagTermsInterchange"),
+          flagChk: document.getElementById("flagCheckInterchange")
+        };
+      }
+      if(scope==="USAUTO"){
+        return {
+          productTable: document.getElementById("productTableUSAUTO"),
+          interchangeTable: document.getElementById("detailsTableUSAUTO"),
+          flagBox: document.getElementById("flagBoxUSAUTO"),
+          flagSpan: document.getElementById("flagTermsUSAUTO"),
+          flagChk: document.getElementById("flagCheckUSAUTO")
+        };
+      }
+      return {
+        productTable: null,
+        interchangeTable: null,
+        flagBox: null,
+        flagSpan: null,
+        flagChk: null
+      };
+    }
+    function tableText(scope){
+      const {productTable,interchangeTable}=getScopeEls(scope);
+      const t1=productTable?productTable.innerText:"";
+      const t2=interchangeTable?interchangeTable.innerText:"";
+      return (t1+" "+t2).trim();
+    }
+    function updateFlagUI(scope){
+      const {flagBox,flagSpan,flagChk}=getScopeEls(scope);
+      if(!flagBox || !flagSpan) return;
+      const matches=detectFlaggedTerms(tableText(scope));
+      if(matches.length){
+        flagBox.style.display="block";
+        flagSpan.textContent=matches.join(", ");
+      } else {
+        flagBox.style.display="none";
+        if(flagChk) flagChk.checked=false;
+        flagSpan.textContent="";
+      }
+    }
+    function getCopyButtons(scope){
+      if(scope==="LKQ"){
+        return [document.getElementById("lkqCopyBtn")].filter(Boolean);
+      }
+      if(scope==="Interchange"){
+        return [document.getElementById("interchangeCopyBtn")].filter(Boolean);
+      }
+      if(scope==="USAUTO"){
+        return [
+          document.getElementById("copyProductUSAUTOBtn"),
+          document.getElementById("copyDetailsUSAUTOBtn")
+        ].filter(Boolean);
+      }
+      return [];
+    }
+    function setCopyDisabled(scope,disabled){
+      getCopyButtons(scope).forEach(btn=>{ btn.disabled=disabled; });
+    }
+    function recomputeDisable(scope){
+      const matches=detectFlaggedTerms(tableText(scope));
+      const {flagChk}=getScopeEls(scope);
+      const shouldDisable=matches.length>0 && !(flagChk && flagChk.checked);
+      setCopyDisabled(scope,shouldDisable);
+    }
+    function watchTables(scope){
+      const {productTable,interchangeTable}=getScopeEls(scope);
+      const obs=new MutationObserver(()=>{ updateFlagUI(scope); recomputeDisable(scope); });
+      const cfg={ childList:true, subtree:true, characterData:true };
+      if(productTable) obs.observe(productTable,cfg);
+      if(interchangeTable) obs.observe(interchangeTable,cfg);
+      return obs;
+    }
+    document.addEventListener("DOMContentLoaded", function () {
+      ["LKQ","Interchange","USAUTO"].forEach(scope=>{
+        updateFlagUI(scope);
+        recomputeDisable(scope);
+        watchTables(scope);
+        const {flagChk}=getScopeEls(scope);
+        if(flagChk) flagChk.addEventListener("change", ()=>recomputeDisable(scope));
+      });
+    });
+
+    const prefixes = ["Front","Rear","Front And Rear"];
+    const suffixes = ["Lower","Upper","Rearward","Frontward","Center","Inner","Outer"];
+    const sides = ["Driver Side","Passenger Side","Driver Or Passenger Side","Driver And Passenger Side"];
+    const infoFinish = [
+      "Textured","Primed","Chrome","Satin","Bright","Glossy","Gloss","Matte","Dull","Natural",
+      "Oil Painted","Oil-Painted","Paint To Match","Paint to Match",
+      "Painted","Plain","Powder-Coated","Powder-coated","Powdercoated",
+      "Phosphate Coated","Shiny","Smoked","Smooth","Electroplated",
+      "Zinc Plated","Zinc-Plated","Zinc Coated","Zinc-Coated","Paintable"
+    ];
+    const commonColors = ["Red","Blue","Green","Yellow","Black","White","Gray","Silver","Orange","Purple","Brown","Beige","Maroon","Navy","Gold","Ivory","Turquoise","Teal","Lime","Pink","Cyan","Magenta","Charcoal","Copper","Burgundy","Pearl","Olive","Tan","Mint","Lavender","Peach","Bronze","Coral","Slate","Rust","Ochre","Aquamarine","Platinum","Emerald","Amber","Sapphire","Crimson"];
+    const commonMaterials = ["ABS Plastic","Aluminum","Steel","Plastic","Rubber","Glass","Carbon Fiber","Copper","Brass","Ceramic","Composite","Fiberglass","Magnesium","Polyurethane","PVC","Silicone","Titanium","Iron","Cast Iron","Leather","Vinyl","Wood","Polycarbonate","Bakelite","Stainless Steel","Carbon","Nickel","Zinc","Resin","Composite Material"];
+    const blockedParts = ["Pipe","Exhaust Pipe","Diverter Valve","Test Pipe","Cam Phaser","Down Pipe","Internal Parts of TESLA","Race pipe","Emblem","Air Intake System","Viton","EGR Cooler","Blow Off Valve","Seatbelt","Cat-Back","Tuner","Airbag","Oxygen Sensor","Malfunction indicator light eliminators","Muffler","Lexus Grille","Toyota Tacoma Grille","Rifle","Flash Hider","HID Kit","Underbed Box","Tire","Door Lock Opener","Block-off plates","Sparkplug non-fouler","Diesel Particulate Filter","Conversion Kit","Refrigerant Oil"];
+    const lightSources = ["High-Intensity Discharge","Halogen","Xenon","HID","LED"];
+    const abbreviations = ["LED", "HID", "DRL", "AFS", "HALO", "FOG", "H1", "H3", "H4", "H7", "D1S", "D2S", "D3S", "ABS", "ESC", "ESP", "TCS", "EBD", "BA", "BAS",
+    "SRS", "TPMS", "LDW", "LKA", "AEB", "FCW", "BSM", "RCTA", "ACC", "HUD", "ISOFIX", "LATCH", "AWD", "FWD", "RWD", "4WD", "4X4", "DOHC", "SOHC", "VVT", "VVT-i", "VTEC",
+    "TDI", "TSI", "TFSI", "GDI", "MPI", "CDI", "CRDI", "ECU", "PCM", "TCU", "AT", "MT", "CVT", "DCT", "DSG", "6MT", "5MT", "6AT", "8AT", "SUV", "CUV", "MPV", "MUV", "EV",
+    "HEV", "PHEV", "BEV", "ICE", "RPM", "MPH", "KPH", "PSI", "A/C", "HVAC", "NAV", "GPS", "USB", "AUX", "OBD", "OBD2", "OBD-II", "EGR", "MAF", "MAP", "TPS", "IAT", "ECT",
+    "O2", "LH", "RH", "LF", "RF", "LR", "RR", "FR", "FRT", "DR", "PAS", "CAPA", "DOT", "SAE", "OEM", "OES", "OE", "AM", "LHD", "RHD", "VIN", "PP", "PE", "PT", "PET"];
+    const columnTitles = ["Certification","Part","Position","Material","Finish","Color","Lens Color","Housing Color","Light Source","Housing Material","Lens Material","Design","Classification","Type","Detail 14","Detail 15","Detail 16","Detail 17","Detail 18","Detail 19","Detail 20","Detail 21","Detail 22","Detail 23","Detail 24","Detail 25","Detail 26","Detail 27","With Bulbs","Content","Quantity Sold","Notes"];
+
+    function toTitleCase(str){
+      return str.split(/\s+/).map(word=>{
+        if(word==="") return "";
+        let prefix="";
+        let core=word;
+        let suffix="";
+        const m=word.match(/^([^A-Za-z0-9]*)([A-Za-z0-9\/\-]+)([^A-Za-z0-9]*)$/);
+        if(m){
+          prefix=m[1];
+          core=m[2];
+          suffix=m[3];
+        }
+        const matchedAbbrev=abbreviations.find(abbrev=>core.toLowerCase()===abbrev.toLowerCase());
+        if(matchedAbbrev){
+          return prefix+matchedAbbrev+suffix;
+        }
+        const lowerCore=core.toLowerCase();
+        const titledCore=lowerCore.charAt(0).toUpperCase()+lowerCore.slice(1);
+        return prefix+titledCore+suffix;
+      }).join(" ");
+    }
+
+    function pickDistinctMatchesFromList(text, list){
+      const matches=[];
+      for(const item of list){
+        const re=new RegExp("\\b"+item.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b","i");
+        if(re.test(text)) matches.push(item);
+      }
+      const sorted=[...matches].sort((a,b)=>b.length-a.length);
+      const kept=[];
+      for(const m of sorted){
+        if(!kept.some(k=>k.toLowerCase().includes(m.toLowerCase()) && k.length>m.length)){
+          kept.push(m);
+        }
+      }
+      return Array.from(new Set(kept));
+    }
+    function extractFinishAndColor(text){
+      const lowerText=text.toLowerCase();
+      const finishes=pickDistinctMatchesFromList(lowerText, infoFinish);
+      const colors=pickDistinctMatchesFromList(lowerText, commonColors);
+      return {finish:finishes,color:colors};
+    }
+    function extractMaterial(tokenText){
+      const lowerText=tokenText.toLowerCase();
+      for(let material of commonMaterials){
+        const re=new RegExp("\\b"+material.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b");
+        if(re.test(lowerText)){ return [tokenText]; }
+      }
+      return [];
+    }
+    function extractMaterialsFromFreeText(text){
+      return pickDistinctMatchesFromList(text.toLowerCase(), commonMaterials);
+    }
+    function extractFinishesFromFreeText(text){
+      return pickDistinctMatchesFromList(text.toLowerCase(), infoFinish);
+    }
+    function extractColorsFromFreeText(text){
+      return pickDistinctMatchesFromList(text.toLowerCase(), commonColors);
+    }
+    function detectLightSourceInText(text){
+      const sorted=[...lightSources].sort((a,b)=>b.length-a.length);
+      for(const ls of sorted){
+        const re=new RegExp("(^|\\s)"+escapeRegex(ls)+"(?=\\s|$)",'i');
+        if(re.test(text)){ return ls; }
+      }
+      return null;
+    }
+    function extractPositionFromPart(partText){
+      let src = partText;
+      let found = [];
+      function takeToken(token){
+        const pattern = new RegExp("(^|\\s)"+escapeRegex(token)+"(?=\\s|$)", 'i');
+        if(pattern.test(src)){
+          found.push(token);
+          src = src.replace(pattern, ' ').replace(/\s\s+/g,' ').trim();
+        }
+      }
+      function takeList(list){
+        const sorted = [...list].sort((a,b)=>b.length - a.length);
+        for(const token of sorted){ takeToken(token); }
+      }
+      takeList(prefixes);
+      takeList(sides);
+      takeList(suffixes);
+      let positionStr = "N/A";
+      if(found.length===1){ positionStr = found[0]; }
+      else if(found.length>1){ positionStr = found.slice(0,-1).join(" ") + ", " + found[found.length-1]; }
+      return { partField: src || "N/A", position: positionStr };
+    }
+    function normalizeInfo(val){
+      return val
+        .replace(/\bNom\. Thickness\b/gi,"Nominal Thickness")
+        .replace(/\bMin\. Thickness\b/gi,"Minimum Thickness")
+        .replace(/\bOD\b/g,"Outside Diameter")
+        .replace(/\bID\b/g,"Inside Diameter")
+        .replace(/(\d+)\s*mm\.?(?!\w)/gi,'$1 millimeters')
+        .replace(/(\d+)\s*MM\.?(?!\w)/gi,'$1 millimeters')
+        .replace(/(\d+)\s*in\.?(?!\w)/gi,'$1 inches')
+        .replace(/(\d+)\s*IN\.?(?!\w)/gi,'$1 inches')
+        .replace(/(\d+)\s*lb\.?(?!\w)/gi,'$1 Pounds')
+        .replace(/(\d+)\s*LB\.?(?!\w)/gi,'$1 Pounds')
+        .replace(/(\d+)\s*"/g,'$1 inches')
+        .replace(/(\d+)\s*''/g,'$1 inches')
+        .replace(/\s[xX]\s/g,' By ');
+    }
+    function removeTermsFromPart(text){
+      let res=text;
+      const terms=[...infoFinish,...commonColors,...commonMaterials,...lightSources].sort((a,b)=>b.length-a.length);
+      for(const t of terms){
+        const re=new RegExp("(^|\\s|\\(|\\[|\\-|\\/|,)"+escapeRegex(t)+"(?=$|\\s|\\)|\\]|\\-|\\/|,)","gi");
+        res=res.replace(re,'$1');
+      }
+      res=res.replace(/\s{2,}/g,' ').replace(/\s([\-\/,])\s*/g,'$1').replace(/^[\s\-\/,]+|[\s\-\/,]+$/g,'').trim();
+      return res || "N/A";
+    }
+
+    function processSingleProductInfo(productInfo){
+      let fields = productInfo.split(";").map(field => toTitleCase(field.trim())).filter(f=>f!=="");
+      let result = new Array(32).fill("N/A");
+      if(fields.length===0) return result;
+      let extraction = extractPositionFromPart(fields[0]);
+      if(blockedParts.includes(extraction.partField)){ alert("The Part provided is NOT for listing:\n"+extraction.partField); return null; }
+      let finishArr = [];
+      let colorArr = [];
+      let materialArr = [];
+      let lensColorArr = [];
+      let housingColorArr = [];
+      let lensMatArr = [];
+      let housingMatArr = [];
+      let remainingDetails = [];
+      let lightSet = false;
+      let contentSet = false;
+      let withBulbsSet = false;
+      const titleText = extraction.partField;
+      const titleLight = detectLightSourceInText(titleText);
+      if(titleLight){ result[8] = titleLight; lightSet = true; }
+      let titleUsed = false;
+      if(/\bhousing\b/i.test(titleText)){
+        const mats = extractMaterialsFromFreeText(titleText);
+        if(mats.length){ housingMatArr.push(...mats); titleUsed = true; }
+        const cols = extractColorsFromFreeText(titleText);
+        if(cols.length){ housingColorArr.push(...cols); titleUsed = true; }
+      }
+      if(/\blens(es)?\b/i.test(titleText)){
+        const mats = extractMaterialsFromFreeText(titleText);
+        if(mats.length){ lensMatArr.push(...mats); titleUsed = true; }
+        const cols = extractColorsFromFreeText(titleText);
+        if(cols.length){ lensColorArr.push(...cols); titleUsed = true; }
+      }
+      if(!titleUsed){
+        const tFinishes = extractFinishesFromFreeText(titleText);
+        if(tFinishes.length) finishArr.push(tFinishes.join(" / "));
+        const tColors = extractColorsFromFreeText(titleText);
+        if(tColors.length) colorArr.push(tColors.join(" / "));
+        const tMaterials = extractMaterialsFromFreeText(titleText);
+        if(tMaterials.length) materialArr.push(tMaterials.join(" / "));
+      }
+      let detailFields = fields.slice(1);
+      for(let raw of detailFields){
+        if(!raw) continue;
+        let val = normalizeInfo(raw);
+        if(val.trim()==="0") continue;
+        let used=false;
+        if(!used && !lightSet){
+          const ls = detectLightSourceInText(val);
+          if(ls){ result[8]=ls; used=true; lightSet=true; }
+        }
+        if(!used){
+          let routed = false;
+          if(/\bhousing\b/i.test(val)){
+            const mats = extractMaterialsFromFreeText(val);
+            const cols = extractColorsFromFreeText(val);
+            if(mats.length){ housingMatArr.push(...mats); routed = true; }
+            if(cols.length){ housingColorArr.push(...cols); routed = true; }
+          }
+          if(/\blens(es)?\b/i.test(val)){
+            const mats = extractMaterialsFromFreeText(val);
+            const cols = extractColorsFromFreeText(val);
+            if(mats.length){ lensMatArr.push(...mats); routed = true; }
+            if(cols.length){ lensColorArr.push(...cols); routed = true; }
+          }
+          if(routed){ used = true; }
+        }
+        if(!used && /\bwith(?:out)?\s*bulbs?\b/i.test(val) && !withBulbsSet){ result[28]=val; used=true; withBulbsSet=true; }
+        if(!used && infoFinish.some(f=>new RegExp("\\b"+f+"\\b","i").test(val))){
+          let fc=extractFinishAndColor(val);
+          if(fc.finish.length) finishArr.push(fc.finish.join(" / "));
+          if(fc.color.length) colorArr.push(fc.color.join(" / "));
+          used=true;
+        }
+        if(!used && commonColors.some(c=>new RegExp("\\b"+c+"\\b","i").test(val))){ colorArr.push(val); used=true; }
+        if(!used){
+          let mats=extractMaterial(val);
+          if(mats.length){ materialArr.push(...mats); used=true; }
+        }
+        if(!used && /^Includes:|^Components:|^Content:/i.test(val)){
+          if(!contentSet){ result[29]=val; contentSet=true; used=true; }
+        }
+        if(!used){ remainingDetails.push(val); }
+      }
+      let finishVal = finishArr.length ? Array.from(new Set(finishArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let colorVal = colorArr.length ? Array.from(new Set(colorArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let materialVal = materialArr.length ? Array.from(new Set(materialArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let lensColorVal = lensColorArr.length ? Array.from(new Set(lensColorArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let housingColorVal = housingColorArr.length ? Array.from(new Set(housingColorArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let lensMatVal = lensMatArr.length ? Array.from(new Set(lensMatArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let housingMatVal = housingMatArr.length ? Array.from(new Set(housingMatArr.join(" / ").split(" / "))).join(" / ") : "N/A";
+      let cleanedPart = removeTermsFromPart(extraction.partField);
+      result[1] = cleanedPart;
+      result[2] = extraction.position;
+      result[3] = materialVal;
+      result[4] = finishVal;
+      result[5] = colorVal;
+      result[6] = lensColorVal;
+      result[7] = housingColorVal;
+      result[9] = housingMatVal;
+      result[10] = lensMatVal;
+      let detailStart = 14;
+      for (let i = 0; i < remainingDetails.length && i < 14; i++) { result[detailStart + i] = remainingDetails[i]; }
+      for (let i = 1; i <= 13; i++) {
+        if (result[i] !== "N/A" && !new RegExp("^"+escapeRegex(columnTitles[i])+":\\s*","i").test(result[i])) {
+          result[i] = columnTitles[i] + ": " + result[i];
+        }
+      }
+      return result;
+    }
+
+    function processProductInfo(){
+      let rawText = document.getElementById("productInfo").value.trim();
+      if(!rawText){ alert("Please enter Product Info."); return; }
+      let productEntries = rawText.split("\n");
+      let allEntries = productEntries.map(processSingleProductInfo).filter(entry => entry !== null);
+      $('#productTable').DataTable({
+        destroy: true,
+        data: allEntries,
+        columns: [
+          { title: "Certification" },
+          { title: "Part" },
+          { title: "Position" },
+          { title: "Material" },
+          { title: "Finish" },
+          { title: "Color" },
+          { title: "Lens Color" },
+          { title: "Housing Color" },
+          { title: "Light Source" },
+          { title: "Housing Material" },
+          { title: "Lens Material" },
+          { title: "Design" },
+          { title: "Classification" },
+          { title: "Type" },
+          { title: "Detail 14" },
+          { title: "Detail 15" },
+          { title: "Detail 16" },
+          { title: "Detail 17" },
+          { title: "Detail 18" },
+          { title: "Detail 19" },
+          { title: "Detail 20" },
+          { title: "Detail 21" },
+          { title: "Detail 22" },
+          { title: "Detail 23" },
+          { title: "Detail 24" },
+          { title: "Detail 25" },
+          { title: "Detail 26" },
+          { title: "Detail 27" },
+          { title: "With Bulbs" },
+          { title: "Content" },
+          { title: "Quantity Sold" },
+          { title: "Notes" }
+        ],
+        order: []
+      });
+    }
+
+    function extractDetails(){
+      const inputText = document.getElementById("inputText").value.trim();
+      const lines = inputText.split(/\n/).map(line => line.trim()).filter(line => line !== "");
+      let partslinkWithoutC = [];
+      let partslinkWithC = [];
+      let oemNumbers = [];
+      const partslinkPattern = /^[A-Z]{2}\d{7}C?$/i;
+      for(const value of lines){
+        if(partslinkPattern.test(value)){
+          if(value.toUpperCase().endsWith("C")){ partslinkWithC.push(value.toUpperCase()); } else { partslinkWithoutC.push(value.toUpperCase()); }
+        } else {
+          oemNumbers.push(value);
+        }
+      }
+      function uniquePreserve(arr){
+        const seen=new Set();
+        const out=[];
+        for(const x of arr){ if(!seen.has(x)){ seen.add(x); out.push(x); } }
+        return out;
+      }
+      partslinkWithoutC = uniquePreserve(partslinkWithoutC);
+      partslinkWithC = uniquePreserve(partslinkWithC);
+      const derivedBases = uniquePreserve(partslinkWithC.map(c=>c.slice(0,-1)));
+      let partslink1 = "N/A";
+      let partslink2 = "N/A";
+      let partslink3 = "N/A";
+      if(partslinkWithoutC.length===0 && partslinkWithC.length>0){
+        partslink1 = derivedBases[0] || "N/A";
+        partslink2 = partslinkWithC[0] || "N/A";
+        const remWithC = partslinkWithC.slice(1);
+        partslink3 = remWithC.length? remWithC.join(", ") : "N/A";
+      } else if(partslinkWithoutC.length>0 && partslinkWithC.length===0){
+        partslink1 = partslinkWithoutC[0];
+        partslink2 = partslinkWithoutC[1] || "N/A";
+        const remNoC = partslinkWithoutC.slice(2);
+        partslink3 = remNoC.length? remNoC.join(", ") : "N/A";
+      } else if(partslinkWithoutC.length>0 && partslinkWithC.length>0){
+        const derivedExcl = derivedBases.filter(b=>!partslinkWithoutC.includes(b));
+        const baseSeq = partslinkWithoutC.concat(derivedExcl);
+        partslink1 = baseSeq[0] || "N/A";
+        partslink2 = baseSeq[1] || "N/A";
+        const extrasBases = baseSeq.slice(2);
+        const orderMap = new Map(baseSeq.map((b,i)=>[b,i]));
+        const sortedWithC = partslinkWithC.slice().sort((a,b)=>{
+          const ia = orderMap.has(a.slice(0,-1)) ? orderMap.get(a.slice(0,-1)) : 1e9;
+          const ib = orderMap.has(b.slice(0,-1)) ? orderMap.get(b.slice(0,-1)) : 1e9;
+          if(ia!==ib) return ia-ib;
+          return partslinkWithC.indexOf(a)-partslinkWithC.indexOf(b);
+        });
+        const combined = uniquePreserve(sortedWithC.concat(extrasBases));
+        partslink3 = combined.length? combined.join(", ") : "N/A";
+      }
+      const oem1 = oemNumbers[0] || "N/A";
+      const oem2 = oemNumbers[1] || "N/A";
+      const oem3 = oemNumbers.slice(2).join(", ") || "N/A";
+      const interchange1 = "N/A";
+      const interchange2 = "N/A";
+      const interchange3 = "N/A";
+      const table = document.getElementById("detailsTable");
+      table.innerHTML = `
+        <tr>
+          <th>PARTSLINK 1</th>
+          <th>PARTSLINK 2</th>
+          <th>PARTSLINK 3</th>
+          <th>OEM 1</th>
+          <th>OEM 2</th>
+          <th>OEM 3</th>
+          <th>Interchange Part Number 1</th>
+          <th>Interchange Part Number 2</th>
+          <th>Interchange Part Number 3</th>
+        </tr>
+        <tr>
+          <td>${partslink1}</td>
+          <td>${partslink2}</td>
+          <td>${partslink3}</td>
+          <td>${oem1}</td>
+          <td>${oem2}</td>
+          <td>${oem3}</td>
+          <td>${interchange1}</td>
+          <td>${interchange2}</td>
+          <td>${interchange3}</td>
+        </tr>
+      `;
+    }
+
+    function copyToClipboardLKQ(){
+      let table = $('#productTable').DataTable();
+      let data = table.rows().data().toArray().map(row => row.join("\t")).join("\n");
+      navigator.clipboard.writeText(data).then(()=>{ alert("Data copied to clipboard!"); }).catch(()=>{ alert("Failed to copy data to clipboard."); });
+    }
+    function clearProductInfo(){
+      document.getElementById("productInfo").value = "";
+      if ($.fn.DataTable.isDataTable('#productTable')) {
+        let table = $('#productTable').DataTable();
+        table.clear().draw();
+      }
+    }
+    $(document).ready(function () { $('#productTable').DataTable(); });
+
+    function copyToClipboardDimension(){
+      const table = document.getElementById("detailsTable");
+      const rows = Array.from(table.querySelectorAll("tr:not(:first-child)"));
+      const text = rows.map(row => Array.from(row.querySelectorAll("td")).map(cell => cell.textContent.trim()).join("\t")).join("\n");
+      navigator.clipboard.writeText(text).then(()=>{ alert("Table content copied to clipboard!"); });
+    }
+    function clearFields(){
+      document.getElementById("inputText").value = "";
+      document.getElementById("detailsTable").innerHTML = `
+        <tr>
+          <th>PARTSLINK 1</th>
+          <th>PARTSLINK 2</th>
+          <th>PARTSLINK 3</th>
+          <th>OEM 1</th>
+          <th>OEM 2</th>
+          <th>OEM 3</th>
+          <th>Interchange Part Number 1</th>
+          <th>Interchange Part Number 2</th>
+          <th>Interchange Part Number 3</th>
+        </tr>
+      `;
+    }
+
+    function initialsKeyFromLabel(s) {
+      if (!s) return "~";
+      const label = String(s).split(":")[0].trim();
+      if (!label) return "~";
+      const words = label.split(/[^A-Za-z0-9]+/).filter(Boolean);
+      const initials = words.map(w => w[0].toUpperCase()).join(" ");
+      return initials || "~";
+    }
+    function isPriorityTitle(s) {
+      if (!s) return false;
+      const label = String(s).split(":")[0];
+      return /(?:^|\s)(Material|Finish|Color|Lens\s*Color|Housing\s*Color|Light\s*Source|Bulb\s*Technology|Housing\s*Material|Lens\s*Material|Design|Classification|Type)(?:\s|$)/i.test(label);
+    }
+    function splitLabelValue(s) {
+      const str = String(s);
+      const idx = str.indexOf(":");
+      if (idx === -1) return { label: str.trim(), value: "" };
+      return { label: str.slice(0, idx).trim(), value: str.slice(1 + idx).trim() };
+    }
+    function hasNumberValue(s) {
+      const { value } = splitLabelValue(s);
+      return /\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b/.test(value);
+    }
+    function isYesValue(s) {
+      const { value } = splitLabelValue(s);
+      return /^\s*yes\b/i.test(value);
+    }
+    function isNoValue(s) {
+      const { value } = splitLabelValue(s);
+      return /^\s*no\b/i.test(value);
+    }
+    function sortByInitials(a, b) {
+      const ka = initialsKeyFromLabel(a);
+      const kb = initialsKeyFromLabel(b);
+      if (ka < kb) return -1;
+      if (ka > kb) return 1;
+      return String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
+    }
+    function limitAdditionalData(additionalData, capacity) {
+      let items = additionalData.filter(v => v && v !== "N/A").map(v => String(v).trim());
+      const seen = new Set();
+      items = items.filter(x => (seen.has(x) ? false : (seen.add(x), true)));
+
+      const A = [], B = [], C = [], D = [], E = [];
+      for (const s of items) {
+        if (isPriorityTitle(s)) A.push(s);
+        else if (isNoValue(s)) E.push(s);
+        else if (isYesValue(s)) D.push(s);
+        else if (hasNumberValue(s)) C.push(s);
+        else B.push(s);
+      }
+      A.sort(sortByInitials);
+      B.sort(sortByInitials);
+      C.sort(sortByInitials);
+      D.sort(sortByInitials);
+      E.sort(sortByInitials);
+
+      let ordered = A.concat(B, C, D, E);
+      if (ordered.length > capacity) ordered = ordered.slice(0, capacity);
+      while (ordered.length < capacity) ordered.push("N/A");
+      return ordered;
+    }
+
+    const excludedTitles = [
+      "Brand", "Product Fit", "Recommended Use", "Prop 65 Warning", "Interchange Part Number",
+      "Replaces OE Number", "Replaces Partslink Number", "Warranty", "Returns Policy",
+      "Condition", "Deals", "Series", "Vehicle Body Type", "Oil Type", "Refrigerant Type", "Reusable",
+      "Replaces DPI Number", "Replaces NAGS Number", "Gas Charged", "Additional part numbers"
+    ];
+    const includedTitles = [
+      "Certification", "Part", "Position", "Material", "Finish", "Color", "Lens Color",
+      "Housing Color", "Light Source", "Housing Material", "Lens Material", "Design",
+      "Classification", "Type", "Detail 14", "Detail 15", "Detail 16", "Detail 17",
+      "Detail 18", "Detail 19", "Detail 20", "Detail 21", "Detail 22", "Detail 23",
+      "Detail 24", "Detail 25", "Detail 26", "Detail 27", "With Bulbs", "Content",
+      "Quantity Sold", "Notes"
+    ];
+    const disregardedInfos = ["OE comparable", "OE Replacement"];
+
+    function canonicalKeyOE(s) {
+      if (s == null) return "";
+      const raw = String(s).trim();
+      const collapsed = raw.replace(/[\s-]+/g, "");
+      const upper = collapsed.toUpperCase();
+      if (/^\d+$/.test(upper)) return upper.replace(/^0+/, "");
+      return upper.replace(/^0(?=[A-Z0-9])/, "");
+    }
+    function dedupByCanonicalOE(arr) {
+      const chosen = new Map();
+      const order = [];
+      for (const item of (arr || [])) {
+        const k = canonicalKeyOE(item);
+        if (!k) continue;
+        if (!chosen.has(k)) {
+          chosen.set(k, item);
+          order.push(k);
+        } else {
+          const existing = chosen.get(k);
+          const exCollapsed = String(existing).trim().replace(/[\s-]+/g, "");
+          const itCollapsed = String(item).trim().replace(/[\s-]+/g, "");
+          const exLeading0 = /^0[A-Za-z0-9]/.test(exCollapsed);
+          const itLeading0 = /^0[A-Za-z0-9]/.test(itCollapsed);
+          if (exLeading0 && !itLeading0) {
+            chosen.set(k, item);
+          }
+        }
+      }
+      return order.map(key => chosen.get(key));
+    }
+
+    function stripUnitFromInfo(info, unitLetter) {
+      const U = String(unitLetter || "").toUpperCase();
+      return String(info)
+        .replace(new RegExp('(\\d[\\d.,]*(?:\\s*(?:-|–|to|~)\\s*\\d[\\d.,]*)?)\\s*' + U + '\\b', 'gi'), '$1')
+        .trim()
+        .replace(/\s{2,}/g, ' ');
+    }
+
+    function collapseSpacesInCode(s) {
+      return String(s).replace(/\s+/g, '').trim();
+    }
+
+    function formatOutputUSAUTO(title, info) { return (title.trim() === info.trim()) ? info : title + ": " + info; }
+
+    function extractDetailsUSAUTO() {
+      const inputText = document.getElementById("inputTextUSAUTO").value;
+      let partslink1 = "N/A", partslink2 = "N/A", partslink3 = "N/A";
+      let oem1 = "N/A", oem2 = "N/A", oem3 = "N/A";
+      let interchange1 = "N/A", interchange2 = "N/A", interchange3 = "N/A";
+
+      const oldPartslinkPattern = /Replaces Partslink Number\s+([\s\S]+?)(?:\n|$)/i;
+      const oldOENumbersPattern = /Replaces OE Number\s+([\s\S]+?)(?:\n|$)/i;
+      const oldInterchangePattern = /Interchange Part Number\s+([\s\S]+?)(?:\n|$)/i;
+      const newPartNumberPattern = /Part Number:\s*([A-Z]{2}\d{7}C?)/i;
+      const newOENumbersPattern = /OE Numbers:\s*([\s\S]+?)(\n|$)/i;
+      const partslinkPattern = /\b[A-Z]{2}\d{7}C?\b/i;
+
+      function assignPL(tokens) {
+        const uniqTokens = Array.from(new Set(tokens));
+        const baseMap = {};
+        const baseOrder = [];
+        uniqTokens.forEach((tok, idx) => {
+          const base = tok.replace(/C$/i, "");
+          const isC = /C$/i.test(tok);
+          if (!baseMap[base]) { baseMap[base] = { baseToken: null, capaTokens: [], firstIndex: idx }; baseOrder.push(base); }
+          if (isC) { if (!baseMap[base].capaTokens.includes(tok)) baseMap[base].capaTokens.push(tok); }
+          else { if (!baseMap[base].baseToken) baseMap[base].baseToken = tok; }
+        });
+        let pl1 = "N/A", pl2 = "N/A", pl3List = [];
+        if (baseOrder.length >= 2) {
+          const b1 = baseOrder[0], b2 = baseOrder[1];
+          pl1 = baseMap[b1].baseToken || b1;
+          pl2 = baseMap[b2].baseToken || b2;
+          baseOrder.forEach(b => { pl3List = pl3List.concat(baseMap[b].capaTokens); });
+          baseOrder.slice(2).forEach(b => { pl3List.push(baseMap[b].baseToken || b); });
+        } else if (baseOrder.length === 1) {
+          const b = baseOrder[0];
+          const baseTok = baseMap[b].baseToken || b;
+          const caps = baseMap[b].capaTokens;
+          pl1 = baseTok;
+          if (caps.length > 0) { pl2 = caps[0]; pl3List = caps.slice(1); }
+        }
+        return { pl1, pl2, pl3: pl3List.length ? pl3List.join(", ") : "N/A", usedSet: new Set([pl1, pl2, ...pl3List].filter(x => x !== "N/A")) };
+      }
+
+      if (oldPartslinkPattern.test(inputText) || oldOENumbersPattern.test(inputText)) {
+        const partslinkMatch = inputText.match(oldPartslinkPattern);
+        const oeNumbersMatch = inputText.match(oldOENumbersPattern);
+        const interchangeMatch = inputText.match(oldInterchangePattern);
+
+        const partslinkNumbers = partslinkMatch ? partslinkMatch[1].split(/,\s*/) : [];
+        const oeNumbers = oeNumbersMatch ? oeNumbersMatch[1].split(/,\s*/) : [];
+        const interchangeParts = interchangeMatch ? interchangeMatch[1].split(/,\s*/) : [];
+
+        const candidates = [...new Set([...partslinkNumbers, ...interchangeParts])].filter(part => partslinkPattern.test(part));
+        const assigned = assignPL(candidates);
+
+        partslink1 = assigned.pl1; partslink2 = assigned.pl2; partslink3 = assigned.pl3;
+
+        const oeNumbersDedup = dedupByCanonicalOE(oeNumbers);
+        const filteredOENumbers = oeNumbersDedup
+          .filter(oe => !partslinkPattern.test(oe))
+          .map(collapseSpacesInCode);
+
+        oem1 = filteredOENumbers[0] || oem1;
+        oem2 = filteredOENumbers[1] || oem2;
+        oem3 = filteredOENumbers.slice(2).join(", ") || oem3;
+
+        const canonOE = new Set(oeNumbersDedup.map(canonicalKeyOE));
+        const canonPL = new Set(partslinkNumbers.map(canonicalKeyOE));
+        const canonUsed = new Set(Array.from(assigned.usedSet).map(canonicalKeyOE));
+
+        const uniqueInterchangeParts = interchangeParts.filter(part => {
+          const key = canonicalKeyOE(part);
+          return key && !canonOE.has(key) && !canonPL.has(key) && !canonUsed.has(key) && !/\b[A-Z]{2}\d{7}C?\b/i.test(part);
+        });
+        const uniqueInterchangePartsEnhanced = dedupByCanonicalOE(uniqueInterchangeParts);
+        const cleanedInterchange = uniqueInterchangePartsEnhanced.map(collapseSpacesInCode);
+
+        interchange1 = cleanedInterchange[0] || "N/A";
+        interchange2 = cleanedInterchange[1] || "N/A";
+        interchange3 = cleanedInterchange.slice(2).join(", ") || "N/A";
+      }
+
+      if (newPartNumberPattern.test(inputText) || newOENumbersPattern.test(inputText)) {
+        const partNumberMatch = inputText.match(newPartNumberPattern);
+        const oeNumbersMatch = inputText.match(newOENumbersPattern);
+        const partNumber = partNumberMatch ? partNumberMatch[1] : null;
+        const oeNumbers = oeNumbersMatch ? oeNumbersMatch[1].split(/,\s*/) : [];
+        const matchingOENumbers = oeNumbers.filter(oe => partslinkPattern.test(oe));
+        const tokens = [];
+        if (partNumber && partslinkPattern.test(partNumber)) tokens.push(partNumber);
+        tokens.push(...matchingOENumbers);
+        const assignedNew = assignPL(tokens);
+        partslink1 = assignedNew.pl1; partslink2 = assignedNew.pl2; partslink3 = assignedNew.pl3;
+
+        const oeNumbersDedup = dedupByCanonicalOE(oeNumbers);
+        const filteredOENumbers = oeNumbersDedup
+          .filter(oe => !partslinkPattern.test(oe))
+          .map(collapseSpacesInCode);
+
+        oem1 = filteredOENumbers[0] || oem1;
+        oem2 = filteredOENumbers[1] || oem2;
+        oem3 = filteredOENumbers.slice(2).join(", ") || oem3;
+
+        interchange1 = "N/A"; interchange2 = "N/A"; interchange3 = "N/A";
+      }
+
+      if (!oldPartslinkPattern.test(inputText) && !oldOENumbersPattern.test(inputText) && oldInterchangePattern.test(inputText)) {
+        const interchangeMatch = inputText.match(oldInterchangePattern);
+        const interchangeParts = interchangeMatch ? interchangeMatch[1].split(/,\s*/) : [];
+        const uniqueInterchangeParts = dedupByCanonicalOE(interchangeParts);
+        const cleanedInterchange = uniqueInterchangeParts.map(collapseSpacesInCode);
+
+        interchange1 = cleanedInterchange[0] || "N/A";
+        interchange2 = cleanedInterchange[1] || "N/A";
+        interchange3 = cleanedInterchange.slice(2).join(", ") || "N/A";
+      }
+
+      const table = document.getElementById("detailsTableUSAUTO");
+      table.innerHTML =
+        "<tr>" +
+        "<th>PARTSLINK 1</th>" +
+        "<th>PARTSLINK 2</th>" +
+        "<th>PARTSLINK 3</th>" +
+        "<th>OEM 1</th>" +
+        "<th>OEM 2</th>" +
+        "<th>OEM 3</th>" +
+        "<th>Interchange Part Number 1</th>" +
+        "<th>Interchange Part Number 2</th>" +
+        "<th>Interchange Part Number 3</th>" +
+        "</tr>" +
+        "<tr>" +
+        "<td>" + partslink1 + "</td>" +
+        "<td>" + partslink2 + "</td>" +
+        "<td>" + partslink3 + "</td>" +
+        "<td>" + oem1 + "</td>" +
+        "<td>" + oem2 + "</td>" +
+        "<td>" + oem3 + "</td>" +
+        "<td>" + interchange1 + "</td>" +
+        "<td>" + interchange2 + "</td>" +
+        "<td>" + interchange3 + "</td>" +
+        "</tr>";
+    }
+
+    function copyDetailsTableUSAUTO() {
+      const table = document.getElementById("detailsTableUSAUTO");
+      const rows = Array.from(table.querySelectorAll("tr:not(:first-child)"));
+      const text = rows.map(row => Array.from(row.querySelectorAll("td")).map(cell => cell.textContent.trim()).join("\t")).join("\n");
+      navigator.clipboard.writeText(text).then(() => { alert("Product Interchange table content copied to clipboard!"); });
+    }
+
+    function handleColorFinishUSAUTO(title, info, productDict) {
+      if (commonColors.includes(info)) { productDict["Color"] = formatOutputUSAUTO("Color", info); return null; }
+      const foundFinish = infoFinish.find(finish => info.includes(finish));
+      if (foundFinish) {
+        const otherCharacters = info.replace(foundFinish, "").trim();
+        productDict["Finish"] = formatOutputUSAUTO("Finish", foundFinish);
+        if (otherCharacters) { productDict["Color"] = formatOutputUSAUTO("Color", otherCharacters); }
+        return null;
+      }
+      return { title, value: info };
+    }
+
+    function processSingleProductInfoUSAUTO(productInfo) {
+      const blockedArr = (typeof blockedPartsUSAUTO !== 'undefined') ? blockedPartsUSAUTO : ((typeof blockedParts !== 'undefined') ? blockedParts : []);
+      const excludedArr = (typeof excludedTitlesUSAUTO !== 'undefined') ? excludedTitlesUSAUTO : ((typeof excludedTitles !== 'undefined') ? excludedTitles : []);
+      const includedArr = (typeof includedTitlesUSAUTO !== 'undefined') ? includedTitlesUSAUTO : ((typeof includedTitles !== 'undefined') ? includedTitles : []);
+      const infoFinishArr = (typeof infoFinishUSAUTO !== 'undefined') ? infoFinishUSAUTO : ((typeof infoFinish !== 'undefined') ? infoFinish : []);
+      const commonColorsArr = (typeof commonColorsUSAUTO !== 'undefined') ? commonColorsUSAUTO : ((typeof commonColors !== 'undefined') ? commonColors : []);
+      const disregardedArr = (typeof disregardedInfosUSAUTO !== 'undefined') ? disregardedInfosUSAUTO : ((typeof disregardedInfos !== 'undefined') ? disregardedInfos : []);
+      const fmt = (typeof formatOutputUSAUTO === "function") ? formatOutputUSAUTO : (k, v) => (String(k).trim() === String(v).trim() ? v : `${k}: ${v}`);
+
+      const lines = productInfo.split("\n").map(s => s.trim()).filter(Boolean);
+      const productDict = {};
+      const extraColorValues = [], extraHousingColorValues = [], extraLensColorValues = [];
+      const extraMaterialValues = [], extraHousingMaterialValues = [], extraLensMaterialValues = [];
+
+      for (let i = 0; i < lines.length; i += 2) {
+        let title = lines[i];
+        let info = lines[i + 1] ? lines[i + 1] : "N/A";
+
+        if (title === "Part") {
+          info = info.replace(/Assembly/gi, "").trim();
+          if (typeof pluralize === "function") info = pluralize(info);
+          if (info.toLowerCase() === "mirrors") info = "Door Mirrors";
+          productDict["Part"] = fmt("Part", info);
+          continue;
+        }
+        if (title.toLowerCase().includes("assembly") && (info.toLowerCase().includes("with bulb") || info.toLowerCase().includes("without bulb"))) {
+          productDict["With Bulbs"] = fmt(title, info); continue;
+        }
+        if (title.toLowerCase() === "numberof lugs") title = "Number of Lugs";
+
+        if (title === "Includes" || title === "Components") {
+          if (!productDict["Content"] || productDict["Content"] === "N/A") productDict["Content"] = fmt(title, info);
+          else { if (!productDict.additionalData) productDict.additionalData = []; productDict.additionalData.push(fmt(title, info)); }
+          continue;
+        }
+        if (title === "Content") {
+          if (productDict["Content"] && productDict["Content"] !== "N/A" && !productDict.explicitContentAssigned) {
+            if (!productDict.additionalData) productDict.additionalData = [];
+            productDict.additionalData.push(productDict["Content"]);
+          }
+          productDict["Content"] = fmt(title, info);
+          productDict.explicitContentAssigned = true;
+          continue;
+        }
+        if (title === "Bulb Technology") { productDict["Light Source"] = fmt(title, info); continue; }
+
+        if (title === "Location") {
+          const normalized = info.split(',').map(w => w.trim().toLowerCase());
+          const Main = ["Front", "Rear"];
+          const Side = ["Driver Side", "Passenger Side", "Driver or Passenger Side", "Driver and Passenger Side"];
+          const Extra = ["Inner", "Outer", "Lower", "Upper", "Rearward", "Frontward", "Forward"];
+          let main = Main.find(p => normalized.includes(p.toLowerCase())) || '';
+          let sidesArr = Side.filter(p => normalized.includes(p.toLowerCase())).sort((a, b) => b.length - a.length);
+          let ex = Extra.filter(p => normalized.includes(p.toLowerCase()));
+          let exStr = ex.length > 1 ? ex.slice(0, -1).join(' ') + ', ' + ex[ex.length - 1] : (ex[0] || '');
+          let pos = '';
+          if (main && !sidesArr.length && !ex.length) pos = main;
+          else if (main && sidesArr.length && !ex.length) pos = main + ", " + sidesArr.join(' ');
+          else if (!main && sidesArr.length && !ex.length) pos = sidesArr.join(' ');
+          else if (main && sidesArr.length && ex.length === 1) pos = main + " " + sidesArr.join(' ') + ", " + exStr;
+          else if (main && sidesArr.length && ex.length > 1) pos = main + " " + sidesArr.join(' ') + " " + exStr;
+          else if (!main && sidesArr.length && ex.length === 1) pos = sidesArr.join(' ') + ", " + exStr;
+          else if (!main && sidesArr.length && ex.length > 1) pos = sidesArr.join(' ') + " " + exStr;
+          else if (main && !sidesArr.length && ex.length === 1) pos = main + ", " + exStr;
+          else if (main && !sidesArr.length && ex.length > 1) pos = main + " " + exStr;
+          if (pos) productDict["Position"] = fmt("Position", pos);
+          continue;
+        }
+
+        if (/lens\s*color/i.test(title)) {
+          const preserved = `${title}: ${info}`;
+          if (!productDict["Lens Color"] || productDict["Lens Color"] === "N/A") productDict["Lens Color"] = preserved;
+          else extraLensColorValues.push(preserved);
+          continue;
+        }
+        if (/housing\s*color/i.test(title)) {
+          const preserved = `${title}: ${info}`;
+          if (!productDict["Housing Color"] || productDict["Housing Color"] === "N/A") productDict["Housing Color"] = preserved;
+          else extraHousingColorValues.push(preserved);
+          continue;
+        }
+        if (/color/i.test(title)) {
+          const preserved = `${title}: ${info}`;
+          if (!productDict["Color"] || productDict["Color"] === "N/A") productDict["Color"] = preserved;
+          else extraColorValues.push(preserved);
+          continue;
+        }
+
+        if (title === "Color Finish") {
+          const foundFinish = infoFinishArr.find(f => info.toLowerCase().includes(f.toLowerCase()));
+          if (foundFinish) {
+            const remainder = info.replace(new RegExp(foundFinish, "i"), "").trim();
+            productDict["Finish"] = fmt("Finish", foundFinish);
+            if (remainder) {
+              const preserved = fmt("Color", remainder);
+              if (!productDict["Color"] || productDict["Color"] === "N/A") productDict["Color"] = preserved;
+              else extraColorValues.push(preserved);
+            }
+            continue;
+          }
+        }
+
+        if (/finish/i.test(title) && title !== "Finish") {
+          if (!productDict["Finish"] || productDict["Finish"] === "N/A") productDict["Finish"] = `${title}: ${info}`;
+          continue;
+        }
+
+        if (title === "Housing Material" || /housing\s*material/i.test(title)) {
+          const preserved = `${title}: ${info}`;
+          if (!productDict["Housing Material"] || productDict["Housing Material"] === "N/A") productDict["Housing Material"] = preserved;
+          else extraHousingMaterialValues.push(preserved);
+          continue;
+        }
+        if (title === "Lens Material" || /lens\s*material/i.test(title)) {
+          const preserved = `${title}: ${info}`;
+          if (!productDict["Lens Material"] || productDict["Lens Material"] === "N/A") productDict["Lens Material"] = preserved;
+          else extraLensMaterialValues.push(preserved);
+          continue;
+        }
+        if (title === "Material") {
+          const preserved = fmt("Material", info);
+          if (!productDict["Material"] || productDict["Material"] === "N/A") productDict["Material"] = preserved;
+          else extraMaterialValues.push(preserved);
+          continue;
+        }
+        if (/material/i.test(title)) {
+          const preserved = `${title}: ${info}`;
+          if (/housing\s*material/i.test(title)) extraHousingMaterialValues.push(preserved);
+          else if (/lens\s*material/i.test(title)) extraLensMaterialValues.push(preserved);
+          else extraMaterialValues.push(preserved);
+          continue;
+        }
+
+        info = info
+          .replace(/\bNom\. Thickness\b/gi, "Nominal Thickness")
+          .replace(/\bMin\. Thickness\b/gi, "Minimum Thickness")
+          .replace(/\bOD\b/g, "Outside Diameter")
+          .replace(/\bID\b/g, "Inside Diameter")
+          .replace(/(\d+)\s*mm\.?(?!\w)/gi, '$1 millimeters')
+          .replace(/(\d+)\s*in\.?(?!\w)/gi, '$1 inches')
+          .replace(/(\d+)\s*lb\.?(?!\w)/gi, '$1 Pounds')
+          .replace(/(\d+)\s*"/g, '$1 inches')
+          .replace(/(\d+)\s*''/g, '$1 inches')
+          .replace(/(\d+)\s*MM\.?(?!\w)/gi, '$1 millimeters')
+          .replace(/(\d+)\s*IN\.?(?!\w)/gi, '$1 inches')
+          .replace(/(\d+)\s*LB\.?(?!\w)/gi, '$1 Pounds')
+          .replace(/\s[xX]\s/g, ' By ');
+
+        if (/voltage/i.test(title)) {
+          info = stripUnitFromInfo(info, 'V');
+        }
+        if (/amperage/i.test(title)) {
+          info = stripUnitFromInfo(info, 'A');
+        }
+
+        if (info.trim() === "0") continue;
+
+        if (!excludedArr.includes(title) && !disregardedArr.includes(info)) {
+          productDict[title] = fmt(title, info);
+        }
+      }
+
+      if (blockedArr.includes(productDict["Part"])) {
+        alert("The Part provided is NOT for listing:\n" + productDict["Part"]);
+        return null;
+      }
+
+      const processedEntry = includedArr.reduce((acc, k) => (acc[k] = "N/A", acc), {});
+      let additionalData = [];
+
+      for (const [k, v] of Object.entries(productDict)) {
+        if (k === "Position") { processedEntry[k] = v.replace("And", "and"); continue; }
+        if (["explicitContentAssigned", "additionalData"].includes(k)) continue;
+        if (includedArr.includes(k)) processedEntry[k] = v;
+        else additionalData.push(v);
+      }
+
+      if (productDict.additionalData && Array.isArray(productDict.additionalData)) {
+        additionalData.push(...productDict.additionalData);
+      }
+
+      const uniq = arr => Array.from(new Set(arr));
+      additionalData.push(...uniq(extraColorValues));
+      additionalData.push(...uniq(extraHousingColorValues));
+      additionalData.push(...uniq(extraLensColorValues));
+      additionalData.push(...uniq(extraMaterialValues));
+      additionalData.push(...uniq(extraHousingMaterialValues));
+      additionalData.push(...uniq(extraLensMaterialValues));
+
+      if (typeof limitAdditionalData === "function") {
+        additionalData = limitAdditionalData(additionalData, 14);
+      } else {
+        additionalData = additionalData.slice(0, 14).concat(Array(Math.max(0, 14 - additionalData.length)).fill("N/A"));
+      }
+
+      return [
+        processedEntry["Certification"],
+        processedEntry["Part"],
+        processedEntry["Position"],
+        processedEntry["Material"],
+        processedEntry["Finish"],
+        processedEntry["Color"] || "N/A",
+        processedEntry["Lens Color"],
+        processedEntry["Housing Color"],
+        processedEntry["Light Source"],
+        processedEntry["Housing Material"],
+        processedEntry["Lens Material"],
+        processedEntry["Design"] || "N/A",
+        processedEntry["Classification"] || "N/A",
+        processedEntry["Type"]
+      ].concat(additionalData.slice(0, 14)).concat([
+        processedEntry["With Bulbs"] || "N/A",
+        processedEntry["Content"] || "N/A",
+        processedEntry["Quantity Sold"],
+        processedEntry["Notes"]
+      ]);
+    }
+
+    function processProductInfoUSAUTO() {
+      let rawText = document.getElementById("inputTextUSAUTO").value;
+      if (!rawText.trim()) { alert("Please enter Product Info."); return; }
+      let lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== "");
+      if (lines.length % 2 !== 0) { alert("The input appears to have an odd number of non-empty lines. Please check your input."); return; }
+      rawText = lines.join("\n");
+      let entry = processSingleProductInfoUSAUTO(rawText);
+      if (entry === null) return;
+
+      if ($.fn.DataTable.isDataTable('#productTableUSAUTO')) {
+        $('#productTableUSAUTO').DataTable().clear().destroy();
+        $('#productTableUSAUTO tbody').empty();
+      }
+      $('#productTableUSAUTO').DataTable({
+        destroy: true,
+        data: [entry],
+        columns: [
+          { title: "Certification" }, { title: "Part" }, { title: "Position" },
+          { title: "Material" }, { title: "Finish" }, { title: "Color" },
+          { title: "Lens Color" }, { title: "Housing Color" }, { title: "Light Source" },
+          { title: "Housing Material" }, { title: "Lens Material" }, { title: "Design" },
+          { title: "Classification" }, { title: "Type" },
+          { title: "Detail 14" }, { title: "Detail 15" }, { title: "Detail 16" }, { title: "Detail 17" },
+          { title: "Detail 18" }, { title: "Detail 19" }, { title: "Detail 20" }, { title: "Detail 21" },
+          { title: "Detail 22" }, { title: "Detail 23" }, { title: "Detail 24" }, { title: "Detail 25" },
+          { title: "Detail 26" }, { title: "Detail 27" },
+          { title: "With Bulbs" }, { title: "Content" }, { title: "Quantity Sold" }, { title: "Notes" }
+        ],
+        order: []
+      });
+    }
+
+    function copyProductTableUSAUTO() {
+      let table = $('#productTableUSAUTO').DataTable();
+      let data = table.rows().data().toArray().map(row => row.join("\t")).join("\n");
+      navigator.clipboard.writeText(data).then(() => { alert("Product Info table data copied to clipboard!"); })
+        .catch(() => { alert("Failed to copy product table data to clipboard."); });
+    }
+
+    function convertUSAUTO() { extractDetailsUSAUTO(); processProductInfoUSAUTO(); }
+
+    function clearAllUSAUTO() {
+      document.getElementById("inputTextUSAUTO").value = "";
+      document.getElementById("detailsTableUSAUTO").innerHTML =
+        "<tr>" +
+        "<th>PARTSLINK 1</th>" +
+        "<th>PARTSLINK 2</th>" +
+        "<th>PARTSLINK 3</th>" +
+        "<th>OEM 1</th>" +
+        "<th>OEM 2</th>" +
+        "<th>OEM 3</th>" +
+        "<th>Interchange Part Number 1</th>" +
+        "<th>Interchange Part Number 2</th>" +
+        "<th>Interchange Part Number 3</th>" +
+        "</tr>";
+      if ($.fn.DataTable.isDataTable('#productTableUSAUTO')) {
+        $('#productTableUSAUTO').DataTable().clear().destroy();
+      }
+      $('#productTableUSAUTO tbody').empty();
+    }
+
+    function pluralize(word) {
+      if (!word) return word;
+      if (/[^aeiou]y$/i.test(word)) return word.slice(0, -1) + "ies";
+      if (/(s|x|z|ch|sh)$/i.test(word)) return word + "es";
+      return word + "s";
+    }
+
+    $(document).ready(function () {
+      $('#productTableUSAUTO').DataTable();
+    });
+  </script>
+
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">Created by: Justin Perez 2025</footer>
+</body>
+</html>

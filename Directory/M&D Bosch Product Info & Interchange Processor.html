@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bosch Product Info & Interchange Processor</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
+  <style>
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #f2f2f2;
+    }
+    .header2 {
+      display: flex;
+      align-items: center;
+      padding: 0px 20px 0px 20px;
+      background-color: #d6d6d6;
+    }
+    .headerbrand {
+      display: flex;
+      justify-content: space-between;
+      padding: 0px 20px 0px 20px;
+      align-items: center;
+      background-color: #f2f2f2;
+    }
+    .header img {
+      height: 15px;
+      margin-right: 20px;
+    }
+    .header h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #333;
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn2 {
+      background-color: #ffffff00;
+      color: #333;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 24px;
+      color: #333;
+      margin: 20px 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f2f2f2;
+    }
+    textarea {
+      width: 100%;
+      height: 250px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #f7c948;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #e6b840;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th,
+    td {
+      border: 1px solid #ddd;
+      text-align: center;
+      padding: 8px;
+    }
+    th {
+      background-color: #f7c948;
+      color: black;
+    }
+    #detailsTableGeneric td:nth-child(1),
+    #detailsTableGeneric td:nth-child(2),
+    #detailsTableGeneric td:nth-child(3) {
+      background-color: #fbe3dd;
+    }
+    #detailsTableGeneric td:nth-child(4),
+    #detailsTableGeneric td:nth-child(5),
+    #detailsTableGeneric td:nth-child(6) {
+      background-color: #d9eefb;
+    }
+    #detailsTableGeneric td:nth-child(7),
+    #detailsTableGeneric td:nth-child(8),
+    #detailsTableGeneric td:nth-child(9) {
+      background-color: #e8f8e4;
+    }
+    #detailsTableGeneric tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    #detailsTableGeneric tr:hover {
+      background-color: #f1f1f1;
+    }
+    #fullScreenPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      font-size: 60px;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    #fullScreenPopup span {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo" class="logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+  <div class="header2">
+    <h4>Other M&D Brands:</h4>
+    <div class="headerbrand">
+      <button class="back-btn2" onclick="window.location.href='Meat&Doria Index.html';">Meat&Doria Index</button>
+    </div>
+    <div class="headerbrand">
+      <button class="back-btn2" onclick="window.location.href='M&D Standard Processor.html';">Standard</button>
+      <button class="back-btn2" onclick="window.location.href='M&D Delphi Processor.html';">Delphi</button>
+      <button class="back-btn2" onclick="window.location.href='M&D Febi Bilstein Processor.html';">Febi Bilstein</button>
+      <button class="back-btn2" onclick="window.location.href='M&D CarpartsCarID Product Information & Interchange.html';">Carparts/CarID</button>
+    </div>
+  </div>
+
+  <div id="fullScreenPopup">
+    <span>Please Check Supplier Title and Compatibility</span>
+  </div>
+
+  <h1 class="page-title">Bosch Product Info & Interchange Processor</h1>
+
+  <div id="Generic" class="tabcontent" style="display: block;">
+    <textarea id="inputTextGeneric" placeholder="Paste your text here..."></textarea>
+    <div class="buttons">
+      <button onclick="convertGeneric()">Convert</button>
+      <button onclick="clearAllGeneric()">Clear</button>
+    </div>
+
+    <h2>Product Interchange Table</h2>
+    <div class="buttons">
+      <button onclick="copyDetailsTableGeneric()">Copy Product Interchange</button>
+    </div>
+    <table id="detailsTableGeneric">
+      <tr>
+        <th>PARTSLINK 1</th>
+        <th>PARTSLINK 2</th>
+        <th>PARTSLINK 3</th>
+        <th>OEM 1</th>
+        <th>OEM 2</th>
+        <th>OEM 3</th>
+        <th>Interchange Part Number 1</th>
+        <th>Interchange Part Number 2</th>
+        <th>Interchange Part Number 3</th>
+      </tr>
+    </table>
+
+    <h2>Product Info Table</h2>
+    <div class="buttons">
+      <button onclick="copyProductTableGeneric()">Copy Product Info</button>
+    </div>
+    <table id="productTableGeneric" class="display">
+      <thead>
+        <tr>
+          <th>Certification</th>
+          <th>Part</th>
+          <th>Position</th>
+          <th>Material</th>
+          <th>Finish</th>
+          <th>Color</th>
+          <th>Lens Color</th>
+          <th>Housing Color</th>
+          <th>Light Source</th>
+          <th>Housing Material</th>
+          <th>Lens Material</th>
+          <th>Design</th>
+          <th>Classification</th>
+          <th>Type</th>
+          <th>Detail 14</th>
+          <th>Detail 15</th>
+          <th>Detail 16</th>
+          <th>Detail 17</th>
+          <th>Detail 18</th>
+          <th>Detail 19</th>
+          <th>Detail 20</th>
+          <th>Detail 21</th>
+          <th>Detail 22</th>
+          <th>Detail 23</th>
+          <th>Detail 24</th>
+          <th>Detail 25</th>
+          <th>Detail 26</th>
+          <th>Detail 27</th>
+          <th>With Bulbs</th>
+          <th>Content</th>
+          <th>Quantity Sold</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script>
+    function openTab(evt, tabName) {
+      var i, tabcontent, tablinks;
+      tabcontent = document.getElementsByClassName("tabcontent");
+      for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].style.display = "none";
+      }
+      tablinks = document.getElementsByClassName("tablinks");
+      for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].className = tablinks[i].className.replace(" active", "");
+      }
+      document.getElementById(tabName).style.display = "block";
+      evt.currentTarget.className += " active";
+    }
+
+    let convertClickCount = 0;
+    let popupThreshold = Math.floor(Math.random() * 4) + 7;
+
+    function showPopup() {
+      document.getElementById('fullScreenPopup').style.display = 'flex';
+    }
+    function hidePopup() {
+      document.getElementById('fullScreenPopup').style.display = 'none';
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      showPopup();
+      document.getElementById('fullScreenPopup').addEventListener('click', hidePopup);
+
+      var genericConvertBtn = document.querySelector('button[onclick="convertGeneric()"]');
+      var usautoConvertBtn = document.querySelector('button[onclick="convertUSAUTO()"]');
+
+      if (genericConvertBtn) {
+        genericConvertBtn.addEventListener('click', function () {
+          convertClickCount++;
+          if (convertClickCount >= popupThreshold) {
+            showPopup();
+            convertClickCount = 0;
+            popupThreshold = Math.floor(Math.random() * 4) + 7;
+          }
+        });
+      }
+      if (usautoConvertBtn) {
+        usautoConvertBtn.addEventListener('click', function () {
+          convertClickCount++;
+          if (convertClickCount >= popupThreshold) {
+            showPopup();
+            convertClickCount = 0;
+            popupThreshold = Math.floor(Math.random() * 4) + 7;
+          }
+        });
+      }
+    });
+
+    function pluralize(word) {
+      if (!word) return word;
+      if (/[^aeiou]y$/i.test(word)) {
+        return word.slice(0, -1) + "ies";
+      }
+      if (/(s|x|z|ch|sh)$/i.test(word)) {
+        return word + "es";
+      }
+      return word + "s";
+    }
+
+    function formatOutputGeneric(title, info) {
+      return (title.trim() === info.trim()) ? info : title + ": " + info;
+    }
+
+    function extractDetailsGeneric() {
+      const inputText = document.getElementById("inputTextGeneric").value;
+      let partslink1 = "N/A", partslink2 = "N/A", partslink3 = "N/A";
+      let oem1 = "N/A", oem2 = "N/A", oem3 = "N/A";
+      let interchange1 = "N/A", interchange2 = "N/A", interchange3 = "N/A";
+      const oldPartslinkPattern = /Partslink Number\s+([\s\S]+?)(?:\n|$)/i;
+      const oldOENumbersPattern = /OE Number\s+([\s\S]+?)(?:\n|$)/i;
+      const oldInterchangePattern = /Interchange Part Number\s+([\s\S]+?)(?:\n|$)/i;
+      const newPartNumberPattern = /Part Number:\s*([A-Z]{2}\d{7}C?)/i;
+      const newOENumbersPattern = /OE Numbers:\s*([\s\S]+?)(\n|$)/i;
+      const partslinkPattern = /\b[A-Z]{2}\d{7}C?\b/i;
+
+      if (oldPartslinkPattern.test(inputText) || oldOENumbersPattern.test(inputText)) {
+        const partslinkMatch = inputText.match(oldPartslinkPattern);
+        const oeNumbersMatch = inputText.match(oldOENumbersPattern);
+        const interchangeMatch = inputText.match(oldInterchangePattern);
+
+        const partslinkNumbers = partslinkMatch ? partslinkMatch[1].split(/,\s*/) : [];
+        const oeNumbers = oeNumbersMatch ? oeNumbersMatch[1].split(/,\s*/) : [];
+        const interchangeParts = interchangeMatch ? interchangeMatch[1].split(/,\s*/) : [];
+
+        const combinedParts = [...new Set([...partslinkNumbers, ...interchangeParts])];
+        const validParts = combinedParts.filter(part => partslinkPattern.test(part));
+
+        let partsWithC = validParts.filter(part => /C$/i.test(part));
+        let partsWithoutC = validParts.filter(part => !/C$/i.test(part));
+
+        if (partsWithC.length > 0) {
+          let candidate = partsWithC[0];
+          let candidateTrim = candidate.replace(/C$/i, "");
+          partslink2 = candidate;
+          partslink1 = candidateTrim;
+          partsWithoutC = partsWithoutC.filter(part => part !== candidateTrim);
+          let remainingParts = partsWithoutC.concat(partsWithC.slice(1));
+          partslink3 = remainingParts.length > 0 ? remainingParts.join(", ") : "N/A";
+        } else {
+          if (validParts.length > 0) {
+            partslink1 = validParts[0];
+            partslink3 = validParts.length > 1 ? validParts.slice(1).join(", ") : "N/A";
+          }
+        }
+
+        const filteredOENumbers = oeNumbers.filter(oe => !partslinkPattern.test(oe));
+        oem1 = filteredOENumbers[0] || oem1;
+        oem2 = filteredOENumbers[1] || oem2;
+        oem3 = filteredOENumbers.slice(2).join(", ") || oem3;
+        const uniqueInterchangeParts = interchangeParts.filter(part => {
+          return (
+            !oeNumbers.includes(part) &&
+            !partslinkNumbers.includes(part) &&
+            !/C$/i.test(part) &&
+            part !== partslink1 &&
+            part !== partslink3 &&
+            part !== partslink2 &&
+            !/\b[A-Z]{2}\d{7}C?\b/i.test(part)
+          );
+        });
+        const uniqueInterchangePartsEnhanced = [...new Set(uniqueInterchangeParts)];
+        interchange1 = uniqueInterchangePartsEnhanced[0] || "N/A";
+        interchange2 = uniqueInterchangePartsEnhanced[1] || "N/A";
+        interchange3 = uniqueInterchangePartsEnhanced.slice(2).join(", ") || "N/A";
+      }
+
+      if (newPartNumberPattern.test(inputText) || newOENumbersPattern.test(inputText)) {
+        const partNumberMatch = inputText.match(newPartNumberPattern);
+        const oeNumbersMatch = inputText.match(newOENumbersPattern);
+        const partNumber = partNumberMatch ? partNumberMatch[1] : null;
+        const oeNumbers = oeNumbersMatch ? oeNumbersMatch[1].split(/,\s*/) : [];
+        const strictPartslinkPattern = /\b[A-Z]{2}\d{7}\b/i;
+        if (partNumber && strictPartslinkPattern.test(partNumber)) {
+          partslink1 = partNumber;
+        }
+        if (partNumber && /\b[A-Z]{2}\d{7}C\b/i.test(partNumber)) {
+          partslink2 = partNumber;
+        }
+        const matchingOENumbers = oeNumbers.filter(oe => partslinkPattern.test(oe));
+        const filteredOENumbers = oeNumbers.filter(oe => !partslinkPattern.test(oe));
+        if (partslink1 === "N/A" && partslink2 !== "N/A") {
+          partslink1 = partslink2.replace(/C$/i, "");
+        }
+        if (partslink1 === "N/A") {
+          partslink1 = matchingOENumbers.find(oe => strictPartslinkPattern.test(oe)) || partslink1;
+        }
+        partslink3 = matchingOENumbers.filter(oe => oe !== partslink1 && oe !== partslink2).join(", ") || partslink3;
+        oem1 = filteredOENumbers[0] || oem1;
+        oem2 = filteredOENumbers[1] || oem2;
+        oem3 = filteredOENumbers.slice(2).join(", ") || oem3;
+        interchange1 = "N/A";
+        interchange2 = "N/A";
+        interchange3 = "N/A";
+      }
+
+      if (!oldPartslinkPattern.test(inputText) && !oldOENumbersPattern.test(inputText) && oldInterchangePattern.test(inputText)) {
+        const interchangeMatch = inputText.match(oldInterchangePattern);
+        const interchangeParts = interchangeMatch ? interchangeMatch[1].split(/,\s*/) : [];
+        const uniqueInterchangeParts = [...new Set(interchangeParts)];
+        interchange1 = uniqueInterchangeParts[0] || "N/A";
+        interchange2 = uniqueInterchangeParts[1] || "N/A";
+        interchange3 = uniqueInterchangeParts.slice(2).join(", ") || "N/A";
+      }
+
+      const table = document.getElementById("detailsTableGeneric");
+      table.innerHTML =
+        "<tr>" +
+        "<th>PARTSLINK 1</th>" +
+        "<th>PARTSLINK 2</th>" +
+        "<th>PARTSLINK 3</th>" +
+        "<th>OEM 1</th>" +
+        "<th>OEM 2</th>" +
+        "<th>OEM 3</th>" +
+        "<th>Interchange Part Number 1</th>" +
+        "<th>Interchange Part Number 2</th>" +
+        "<th>Interchange Part Number 3</th>" +
+        "</tr>" +
+        "<tr>" +
+        "<td>" + partslink1 + "</td>" +
+        "<td>" + partslink2 + "</td>" +
+        "<td>" + partslink3 + "</td>" +
+        "<td>" + oem1 + "</td>" +
+        "<td>" + oem2 + "</td>" +
+        "<td>" + oem3 + "</td>" +
+        "<td>" + interchange1 + "</td>" +
+        "<td>" + interchange2 + "</td>" +
+        "<td>" + interchange3 + "</td>" +
+        "</tr>";
+    }
+
+    function copyDetailsTableGeneric() {
+      const table = document.getElementById("detailsTableGeneric");
+      const rows = Array.from(table.querySelectorAll("tr:not(:first-child)"));
+      const text = rows.map(row =>
+        Array.from(row.querySelectorAll("td"))
+          .map(cell => cell.textContent.trim())
+          .join("\t")
+      ).join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Product Interchange table content copied to clipboard!");
+      });
+    }
+
+    const excludedTitles = [
+      "Brand", "Product Fit", "Recommended Use", "Prop 65 Warning", "Interchange Part Number",
+      "Replaces OE Number", "Replaces Partslink Number", "Warranty", "Returns Policy",
+      "Condition", "Deals", "Series", "Vehicle Body Type", "Oil Type", "Refrigerant Type",
+      "Reusable", "Replaces DPI Number", "Replaces NAGS Number", "Gas Charged", "Prop 65 Warning Label Required?",
+      "OE Number", "Partslink Number", "New Or Remanufactured", "Mounting Hardware Included"
+    ];
+    const includedTitles = [
+      "Certification", "Part", "Position", "Material", "Finish", "Color", "Lens Color",
+      "Housing Color", "Light Source", "Housing Material", "Lens Material", "Design",
+      "Classification", "Type", "Detail 14", "Detail 15", "Detail 16", "Detail 17",
+      "Detail 18", "Detail 19", "Detail 20", "Detail 21", "Detail 22", "Detail 23",
+      "Detail 24", "Detail 25", "Detail 26", "Detail 27", "With Bulbs", "Content",
+      "Quantity Sold", "Notes"
+    ];
+    const blockedParts = [
+      "Pipe", "Exhaust Pipe", "Diverter Valve", "Test Pipe", "Cam Phaser", "Down Pipe",
+      "Internal Parts of TESLA", "Race pipe", "Emblem", "Air Intake System", "Viton", "EGR Cooler",
+      "Blow Off Valve", "Seatbelt", "Cat-Back", "Tuner", "Airbag", "Oxygen Sensor",
+      "Malfunction indicator light eliminators", "Muffler", "Lexus Grille", "Toyota Tacoma Grille",
+      "Rifle", "Flash Hider", "HID Kit", "Underbed Box", "Tire", "Door Lock Opener",
+      "Block-off plates", "Sparkplug non-fouler", "Diesel Particulate Filter", "Conversion Kit", "Refrigerant Oil"
+    ];
+    const infoFinish = [
+      "Textured", "Primed", "Chrome", "Satin", "Bright", "Glossy", "Gloss",
+      "Matte", "Dull", "Natural", "Oil Painted", "Oil-Painted", "Paint to Match",
+      "Painted", "Plain", "Powder-coated", "Powdercoated", "Phosphate Coated",
+      "Shiny", "Smoked", "Smooth", "Electroplated", "Zinc Plated", "Zinc-Plated",
+      "Zinc Coated", "Zinc-Coated", "Paintable"
+    ];
+    const commonColors = [
+      "Red", "Blue", "Green", "Yellow", "Black", "White", "Gray", "Silver", "Orange",
+      "Purple", "Brown", "Beige", "Maroon", "Navy", "Gold", "Ivory", "Turquoise",
+      "Teal", "Lime", "Pink", "Cyan", "Magenta", "Charcoal", "Copper", "Burgundy",
+      "Pearl", "Olive", "Tan", "Mint", "Lavender", "Peach", "Bronze", "Coral",
+      "Slate", "Rust", "Ochre", "Aquamarine", "Platinum", "Emerald", "Amber",
+      "Sapphire", "Crimson"
+    ];
+    const disregardedInfos = ["OE comparable", "OE Replacement"];
+
+    function handleColorFinishGeneric(title, info, productDict) {
+      if (commonColors.includes(info)) {
+        productDict["Color"] = formatOutputGeneric("Color", info);
+        return null;
+      }
+      const foundFinish = infoFinish.find(finish => info.includes(finish));
+      if (foundFinish) {
+        const otherCharacters = info.replace(foundFinish, "").trim();
+        productDict["Finish"] = formatOutputGeneric("Finish", foundFinish);
+        if (otherCharacters) {
+          productDict["Color"] = formatOutputGeneric("Color", otherCharacters);
+        }
+        return null;
+      }
+      return { title, value: info };
+    }
+
+    function processSingleProductInfoGeneric(productInfo) {
+      let lines = productInfo.split("\n").map(line => line.trim()).filter(line => line !== "");
+      let productDict = {};
+
+      for (let i = 0; i < lines.length; i += 2) {
+        let title = lines[i].trim();
+        let info = lines[i + 1] ? lines[i + 1].trim() : "N/A";
+
+        if (title.toLowerCase().includes("assembly") && (info.toLowerCase().includes("with bulb") || info.toLowerCase().includes("without bulb"))) {
+          productDict["With Bulbs"] = formatOutputGeneric(title, info);
+          continue;
+        }
+        if (title === "Part" && info.toLowerCase() === "mirror") {
+          info = "Door Mirror";
+        }
+        if (title.toLowerCase() === "numberof lugs") {
+          title = "Number of Lugs";
+        }
+        if (title === "Includes" || title === "Components") {
+          if (!productDict["Content"] || productDict["Content"] === "N/A") {
+            productDict["Content"] = formatOutputGeneric(title, info);
+          } else {
+            if (!productDict.additionalData) {
+              productDict.additionalData = [];
+            }
+            productDict.additionalData.push(formatOutputGeneric(title, info));
+          }
+          continue;
+        }
+        if (title === "Content") {
+          if (productDict["Content"] && productDict["Content"] !== "N/A" && !productDict.explicitContentAssigned) {
+            if (!productDict.additionalData) {
+              productDict.additionalData = [];
+            }
+            productDict.additionalData.push(productDict["Content"]);
+          }
+          productDict["Content"] = formatOutputGeneric(title, info);
+          productDict.explicitContentAssigned = true;
+          continue;
+        }
+        if (title === "Bulb Technology") {
+          productDict["Light Source"] = formatOutputGeneric(title, info);
+          continue;
+        }
+        if (title === "Location") {
+          title = "Position";
+          const normalizedInput = info.split(',').map(word => word.trim().toLowerCase());
+          const MainPosition = ["Front", "Rear"];
+          const SidePosition = ["Driver Side", "Passenger Side", "Driver or Passenger Side", "Driver and Passenger Side"];
+          const ExtraPosition = ["Inner", "Outer", "Lower", "Upper", "Rearward", "Frontward", "Forward"];
+          let mainPositionMatch = MainPosition.find(pos => normalizedInput.includes(pos.toLowerCase())) || '';
+          let sidePositionMatches = SidePosition.filter(pos => normalizedInput.includes(pos.toLowerCase())).sort((a, b) => b.length - a.length);
+          let extraPositionMatches = ExtraPosition.filter(pos => normalizedInput.includes(pos.toLowerCase()));
+          let extraPositionString = '';
+          if (extraPositionMatches.length > 1) {
+            extraPositionString = extraPositionMatches.slice(0, -1).join(' ') + ', ' + extraPositionMatches[extraPositionMatches.length - 1];
+          } else if (extraPositionMatches.length === 1) {
+            extraPositionString = extraPositionMatches[0];
+          }
+          let positionString = '';
+          if (mainPositionMatch && !sidePositionMatches.length && !extraPositionMatches.length) {
+            positionString = mainPositionMatch;
+          } else if (mainPositionMatch && sidePositionMatches.length && !extraPositionMatches.length) {
+            positionString = mainPositionMatch + ", " + sidePositionMatches.join(' ');
+          } else if (!mainPositionMatch && sidePositionMatches.length && !extraPositionMatches.length) {
+            positionString = sidePositionMatches.join(' ');
+          } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 1) {
+            positionString = mainPositionMatch + " " + sidePositionMatches.join(' ') + ", " + extraPositionString;
+          } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length > 1) {
+            const formattedExtraPositionString = extraPositionMatches.slice(0, -1).join(' ') + ', ' + extraPositionMatches[extraPositionMatches.length - 1];
+            positionString = mainPositionMatch + " " + sidePositionMatches.join(' ') + " " + formattedExtraPositionString;
+          } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 1) {
+            positionString = sidePositionMatches.join(' ') + ", " + extraPositionString;
+          } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length > 1) {
+            const formattedExtraPositionString = extraPositionMatches.slice(0, -1).join(' ') + ', ' + extraPositionMatches[extraPositionMatches.length - 1];
+            positionString = sidePositionMatches.join(' ') + " " + formattedExtraPositionString;
+          } else if (mainPositionMatch && !sidePositionMatches.length && extraPositionMatches.length === 1) {
+            positionString = mainPositionMatch + ", " + extraPositionString;
+          } else if (mainPositionMatch && !sidePositionMatches.length && extraPositionMatches.length > 1) {
+            positionString = mainPositionMatch + " " + extraPositionString;
+          }
+          if (positionString) {
+            info = positionString;
+            productDict[title] = formatOutputGeneric(title, info);
+            continue;
+          }
+        }
+        if (title === "Color Finish") {
+          const result = handleColorFinishGeneric(title, info, productDict);
+          if (!result) continue;
+          title = result.title;
+          info = result.value;
+        }
+
+        info = info
+          .replace(/\bNom\. Thickness\b/gi, "Nominal Thickness")
+          .replace(/\bMin\. Thickness\b/gi, "Minimum Thickness")
+          .replace(/\bOD\b/g, "Outside Diameter")
+          .replace(/\bID\b/g, "Inside Diameter");
+
+        if (!excludedTitles.includes(title) && !disregardedInfos.includes(info)) {
+          info = info
+            .replace(/(\d+)\s*mm\.?(?!\w)/gi, '$1 millimeters')
+            .replace(/(\d+)\s*in\.?(?!\w)/gi, '$1 inches')
+            .replace(/(\d+)\s*lb\.?(?!\w)/gi, '$1 Pounds')
+            .replace(/(\d+)\s*"/g, '$1 inches')
+            .replace(/(\d+)\s*''/g, '$1 inches')
+            .replace(/\s[xX]\s/g, ' By ');
+
+          if (info.trim() === "0") {
+            continue;
+          }
+          productDict[title] = formatOutputGeneric(title, info);
+        }
+      }
+
+      if (blockedParts.includes(productDict["Part"])) {
+        alert("The Part provided is NOT for listing:\n" + productDict["Part"]);
+        return null;
+      }
+
+      let processedEntry = includedTitles.reduce((acc, title) => ({ ...acc, [title]: "N/A" }), {});
+      let additionalData = Array(16).fill("N/A");
+      let additionalIndex = 0;
+      let rawExtras = [];
+
+      for (let [title, info] of Object.entries(productDict)) {
+        if (title === "explicitContentAssigned" || title === "additionalData") continue;
+        if (includedTitles.includes(title)) {
+          processedEntry[title] = info;
+        } else if (!excludedTitles.includes(title) && additionalIndex < additionalData.length) {
+          additionalData[additionalIndex++] = info;
+        }
+        if (!includedTitles.includes(title)) {
+          rawExtras.push(info);
+        }
+
+        if (rawExtras.length > 16) {
+          let toRemove = rawExtras.length - 16;
+          for (let i = rawExtras.length - 1; i >= 0 && toRemove > 0; i--) {
+            if (/:\s*No$/i.test(rawExtras[i])) {
+              rawExtras.splice(i, 1);
+              toRemove--;
+            }
+          }
+          if (toRemove > 0) {
+            rawExtras.splice(-toRemove);
+          }
+        }
+
+        let extras = Array(16).fill("N/A");
+        for (let j = 0; j < rawExtras.length && j < 16; j++) {
+          extras[j] = rawExtras[j];
+        }
+      }
+
+      if (processedEntry["Notes"] && processedEntry["Notes"].includes(";")) {
+        let notesSplit = processedEntry["Notes"]
+          .split(";")
+          .map(item => item.trim())
+          .map(item => item.replace(/^Notes:\s*/i, ""))
+          .filter(item => item !== "");
+
+        for (let i = 0; i < 16; i++) {
+          if (i < additionalData.length) {
+            if (additionalData[i] === "N/A" && notesSplit.length > 0) {
+              additionalData[i] = notesSplit.shift();
+            }
+          } else {
+            if (notesSplit.length > 0) {
+              additionalData.push(notesSplit.shift());
+            } else {
+              additionalData.push("N/A");
+            }
+          }
+        }
+        processedEntry["Notes"] = "N/A";
+      } else {
+        while (additionalData.length < 16) {
+          additionalData.push("N/A");
+        }
+        additionalData = additionalData.slice(0, 16);
+      }
+
+      for (let key in processedEntry) {
+        if (key === "Color") continue;
+        if (processedEntry[key] === "N/A") {
+          for (let i = 0; i < additionalData.length; i++) {
+            let detail = additionalData[i];
+            if (detail !== "N/A" && detail.indexOf(":") !== -1) {
+              let parts = detail.split(":");
+              let label = parts[0].trim();
+              let labelNorm = label.toLowerCase().replace(/\s+/g, " ").trim();
+              let keyNorm = key.toLowerCase().replace(/\s+/g, " ").trim();
+              if (labelNorm === keyNorm) {
+                processedEntry[key] = detail;
+                additionalData[i] = "N/A";
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      additionalData = additionalData.filter(item => item !== "N/A");
+      while (additionalData.length < 16) {
+        additionalData.push("N/A");
+      }
+      additionalData = additionalData.slice(0, 16);
+
+      return [
+        processedEntry["Certification"],
+        processedEntry["Part"],
+        processedEntry["Position"],
+        processedEntry["Material"],
+        processedEntry["Finish"],
+        processedEntry["Color"] || "N/A",
+        processedEntry["Lens Color"],
+        processedEntry["Housing Color"],
+        processedEntry["Light Source"],
+        processedEntry["Housing Material"],
+        processedEntry["Lens Material"],
+        processedEntry["Design"] || "N/A",
+        processedEntry["Classification"] || "N/A",
+        processedEntry["Type"]
+      ]
+        .concat(additionalData.slice(0, 14))
+        .concat([
+          processedEntry["With Bulbs"] || "N/A",
+          processedEntry["Content"] || "N/A",
+          processedEntry["Quantity Sold"],
+          processedEntry["Notes"]
+        ]);
+    }
+
+    function processProductInfoGeneric() {
+      let rawText = document.getElementById("inputTextGeneric").value;
+      if (!rawText.trim()) {
+        alert("Please enter Product Info.");
+        return;
+      }
+
+      let lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== "");
+      if (lines.length % 2 !== 0) {
+        alert("The input appears to have an odd number of non-empty lines. Please check your input.");
+        return;
+      }
+
+      rawText = lines.join("\n");
+      let entry = processSingleProductInfoGeneric(rawText);
+      if (entry === null) return;
+
+      $('#productTableGeneric').DataTable({
+        destroy: true,
+        data: [entry],
+        columns: includedTitles.map(title => ({ title })),
+        order: []
+      });
+    }
+
+    function copyProductTableGeneric() {
+      let table = $('#productTableGeneric').DataTable();
+      let data = table.rows().data().toArray().map(row => row.join("\t")).join("\n");
+      navigator.clipboard.writeText(data).then(() => {
+        alert("Product Info table data copied to clipboard!");
+      }).catch(() => {
+        alert("Failed to copy product table data to clipboard.");
+      });
+    }
+
+    function convertGeneric() {
+      extractDetailsGeneric();
+      processProductInfoGeneric();
+    }
+
+    function clearAllGeneric() {
+      document.getElementById("inputTextGeneric").value = "";
+      document.getElementById("detailsTableGeneric").innerHTML =
+        "<tr>" +
+        "<th>PARTSLINK 1</th><th>PARTSLINK 2</th><th>PARTSLINK 3</th>" +
+        "<th>OEM 1</th><th>OEM 2</th><th>OEM 3</th>" +
+        "<th>Interchange Part Number 1</th><th>Interchange Part Number 2</th><th>Interchange Part Number 3</th>" +
+        "</tr>";
+      let productTable = $('#productTableGeneric').DataTable();
+      productTable.clear().draw();
+    }
+
+    $(document).ready(function () {
+      $('#productTableGeneric').DataTable();
+    });
+  </script>
+
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025
+  </footer>
+</body>
+</html>

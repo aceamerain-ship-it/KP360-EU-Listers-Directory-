@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Meat & Doria Index</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f0f0f0;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px 10px 30px;
+            background-color: #D3D3D3;
+        }
+        .logo {
+            height: 15px;
+        }
+        .back-btn {
+            background-color: #ffffff00;
+            color: #5f5f5f;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .back-btn:hover {
+            background-color: #b4800e;
+        }
+        .page-title {
+            text-align: center;
+            font-size: 24px;
+            color: #333;
+            margin: 16px 0;
+        }
+        /* Processor Section */
+        .processor-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            flex: 1;
+            padding: 40px;
+            min-height: 70vh;
+        }
+        .processor-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            width: 350px;
+            padding: 40px 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            background: #fff;
+            background-repeat: no-repeat;
+            background-size: contain;
+            position: relative;
+            cursor: pointer;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: rgb(71, 71, 71);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 10px 0;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .processor-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            border-color: #de9b14;
+        }
+        @media (max-width: 900px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .processor-section {
+                flex-direction: column;
+                gap: 24px;
+                padding: 20px;
+            }
+            .processor-card {
+                width: 90vw;
+                padding: 28px 8px;
+            }
+            .back-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img class="logo" src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Karparts360 Logo">
+        <button class="back-btn" onclick="history.back();">← Back</button>
+    </div>
+    <div class="page-title">
+        Welcome to Karparts360 Tools
+    </div>
+    <div class="processor-section">
+        <a class="processor-card" href="../index.html">Home</a>
+        <a class="processor-card" href="M&D Website Product Information & Interchange.html">Meat and Doria</a>
+        <a class="processor-card" href="M&D CarpartsCarID Product Information & Interchange.html">CarParts/CarID</a>
+        <a class="processor-card" href="M&D Bosch Product Info & Interchange Processor.html">Bosch</a>
+        <a class="processor-card" href="M&D Standard Processor.html">Standard</a>
+        <a class="processor-card" href="M&D Delphi Processor.html">Delphi</a>
+        <a class="processor-card" href="M&D Febi Bilstein Processor.html">Febi Bilstein</a>
+    </div>
+          <footer style="text-align:center; font-size:12px; color:#e8e8e8; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+</html>

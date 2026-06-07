@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partslink/OEM Fitment Locator (11-26)</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #D3D3C4; color: #333; padding: 20px; }
+        h1 { color: #000; }
+        .input-container { margin-bottom: 20px; }
+        #searchValue { padding: 8px; width: 300px; font-size: 16px; }
+        .button { background-color: orange; color: black; border: none; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        .button:hover { background-color: darkorange; }
+        #result { margin-top: 20px; background-color: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #f2f2f2; }
+        .file-info { margin-top: 10px; }
+        .checkmark { color: green; font-size: 20px; margin-left: 10px; }
+                .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px 10px 30px;
+            background-color: #D3D3C4;
+        }
+
+        .logo {
+            height: 15px;
+        }
+
+        .back-btn {
+            background-color: #ffffff00;
+            color: #5f5f5f;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #b4800e;
+        }
+    </style>
+</head>
+<body>
+        <div class="header">
+        <img class="logo" src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Karparts360 Logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    </div>
+    <h1>Partslink/OEM Fitment Locator (11-26)</h1>
+    <div class="input-container">
+        <input type="file" id="excelFile" class="button" />
+    </div>
+    <div class="file-info" id="fileInfo"></div>
+    <div class="input-container">
+        <label for="searchValue"><strong>Search:</strong></label>
+        <input type="text" id="searchValue" placeholder="Enter PLINK or OEM" />
+    </div>
+    <div id="result"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script>
+        let excelData = null;
+        let ebayData = null;
+
+        document.getElementById('excelFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const data = ev.target.result;
+                const workbook = XLSX.read(data, { type: 'binary' });
+
+                // Load EXPORT_NEW_US
+                const exportSheet = workbook.Sheets['EXPORT_NEW_US'];
+                excelData = XLSX.utils.sheet_to_json(exportSheet);
+
+                // Load EBAY_MASTER
+                const ebaySheet = workbook.Sheets['EBAY_MASTER'];
+                ebayData = XLSX.utils.sheet_to_json(ebaySheet);
+
+                // Compute S.Fitment
+                excelData = excelData.map(r => {
+                    const y1 = r['Y1'] || '';
+                    const y2 = r['Y2'] || '';
+                    const make = r['MAKE'] || '';
+                    const model = r['MODEL'] || '';
+                    r['S.Fitment'] = `${y1}-${y2}|${make}|${model}`;
+                    return r;
+                });
+
+                document.getElementById('fileInfo').innerHTML = `<span class='checkmark'>&#10003;</span> File loaded.`;
+                searchInExcel();
+            };
+            reader.readAsBinaryString(file);
+        });
+
+        function searchInExcel() {
+            if (!excelData) {
+                document.getElementById('result').innerHTML = "Please upload an Excel file first.";
+                return;
+            }
+            const searchVal = document.getElementById('searchValue').value.trim();
+            if (searchVal.length < 8) {
+                document.getElementById('result').innerHTML = '';
+                return;
+            }
+
+            const matches = excelData.filter(r =>
+                (r['PLINK'] && r['PLINK'].toString().includes(searchVal)) ||
+                (r['OEM'] && r['OEM'].toString().includes(searchVal))
+            );
+
+            if (!matches.length) {
+                document.getElementById('result').innerHTML = 'No results found.';
+                return;
+            }
+
+            let html = '<table><tr>';
+            const columns = Object.keys(matches[0]);
+            columns.forEach(col => html += `<th>${col}</th>`);
+            html += '<th>E-bay Fitment</th></tr>';
+
+            matches.forEach(row => {
+                html += '<tr>';
+                columns.forEach(col => html += `<td>${row[col]||''}</td>`);
+
+                // Filter EBAY_MASTER by year range and make/model
+                const y1 = parseInt(row['Y1'], 10);
+                const y2 = parseInt(row['Y2'], 10);
+                const make = (row['MAKE'] || '').toString().toLowerCase();
+                const model = (row['MODEL'] || '').toString().toLowerCase();
+                const raw = ebayData.filter(e => {
+                    const yr = parseInt(e['Year'], 10);
+                    return yr >= y1 && yr <= y2 &&
+                           e['Make'].toString().toLowerCase() === make &&
+                           e['Model'].toString().toLowerCase() === model;
+                }).map(e => e['Complete Fitment Format']);
+
+                // Group by detail and compress years
+                const groups = {};
+                raw.forEach(f => {
+                    const noSuffix = f.replace(/\^\^$/, '');
+                    const parts = noSuffix.split('|');
+                    const year = parseInt(parts[0], 10);
+                    const detail = parts.slice(1).join('|');
+                    if (!groups[detail]) groups[detail] = [];
+                    groups[detail].push(year);
+                });
+
+                const aggregatedArr = [];
+                Object.keys(groups).forEach(detail => {
+                    const years = groups[detail].sort((a, b) => a - b);
+                    const ranges = [];
+                    let start = years[0], end = years[0];
+                    for (let i = 1; i < years.length; i++) {
+                        if (years[i] === end + 1) {
+                            end = years[i];
+                        } else {
+                            ranges.push(start === end ? `${start}` : `${start}-${end}`);
+                            start = years[i];
+                            end = years[i];
+                        }
+                    }
+                    ranges.push(start === end ? `${start}` : `${start}-${end}`);
+                    ranges.forEach(r => aggregatedArr.push(`${r}|${detail}^^`));
+                });
+
+                let aggregated = aggregatedArr.join('');
+                if (aggregated.endsWith('^^')) aggregated = aggregated.slice(0, -2);
+
+                html += `<td>${aggregated}</td>`;
+                html += '</tr>';
+            });
+
+            html += '</table>';
+            document.getElementById('result').innerHTML = html;
+        }
+
+        document.getElementById('searchValue').addEventListener('input', searchInExcel);
+    </script>
+</body>
+</html>

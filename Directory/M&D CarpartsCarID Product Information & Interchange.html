@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carparts/CarID Product Info &amp; Interchange Processor</title>
+  <!-- DataTables CSS (from both versions) -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
+
+  <!-- Styles from code 1 -->
+  <style>
+    /* Header styling */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #f2f2f2;
+    }
+    .header2 {
+      display: flex;
+      align-items: center;
+      padding: 0px 20px 0px 20px;
+      background-color: #d6d6d6;
+    }
+    .headerbrand {
+      display: flex;
+      justify-content: space-between;
+      padding: 0px 20px 0px 20px;
+      align-items: center;
+      background-color: #f2f2f2;
+    }
+
+    .header img {
+      height: 15px;
+      margin-right: 20px;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #333;
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn2 {
+      background-color: #ffffff00;
+      color: #333;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+
+    /* Main title styling placed below header */
+    .page-title {
+      text-align: center;
+      font-size: 24px;
+      color: #333;
+      margin: 20px 0;
+    }
+
+    /* Rest of page styling */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f2f2f2;
+    }
+
+    textarea {
+      width: 100%;
+      height: 250px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background-color: #f7c948;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    button:hover {
+      background-color: #e6b840;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    th,
+    td {
+      border: 1px solid #ddd;
+      text-align: center;
+      padding: 8px;
+    }
+
+    th {
+      background-color: #f7c948;
+      color: black;
+    }
+
+    /* Extra styling for the Product Interchange Table */
+    #detailsTableGeneric td:nth-child(1),
+    #detailsTableGeneric td:nth-child(2),
+    #detailsTableGeneric td:nth-child(3) {
+      background-color: #fbe3dd;
+    }
+
+    #detailsTableGeneric td:nth-child(4),
+    #detailsTableGeneric td:nth-child(5),
+    #detailsTableGeneric td:nth-child(6) {
+      background-color: #d9eefb;
+    }
+
+    #detailsTableGeneric td:nth-child(7),
+    #detailsTableGeneric td:nth-child(8),
+    #detailsTableGeneric td:nth-child(9) {
+      background-color: #e8f8e4;
+    }
+
+    #detailsTableGeneric tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    #detailsTableGeneric tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    #fullScreenPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      font-size: 60px;
+      display: none;
+      /* Hidden by default */
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    #fullScreenPopup span {
+      cursor: pointer;
+    }
+  </style>
+
+  <!-- Styles from code 2 (tab styles & additional interchange table styling) -->
+  <style>
+    /* Extra styling for USAUTO interchange table */
+    #detailsTableUSAUTO td:nth-child(1),
+    #detailsTableUSAUTO td:nth-child(2),
+    #detailsTableUSAUTO td:nth-child(3) {
+      background-color: #fbe3dd;
+    }
+
+    #detailsTableUSAUTO td:nth-child(4),
+    #detailsTableUSAUTO td:nth-child(5),
+    #detailsTableUSAUTO td:nth-child(6) {
+      background-color: #d9eefb;
+    }
+
+    #detailsTableUSAUTO td:nth-child(7),
+    #detailsTableUSAUTO td:nth-child(8),
+    #detailsTableUSAUTO td:nth-child(9) {
+      background-color: #e8f8e4;
+    }
+
+    #detailsTableUSAUTO tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    #detailsTableUSAUTO tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    /* Tab styles */
+    .tab {
+      overflow: hidden;
+      border-bottom: 1px solid #ccc;
+      background-color: #f1f1f1;
+      margin-bottom: 20px;
+    }
+
+    .tab button {
+      background-color: inherit;
+      float: left;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      transition: 0.3s;
+      font-size: 17px;
+    }
+
+    .tab button:hover {
+      background-color: #ddd;
+    }
+
+    .tab button.active {
+      background-color: #ccc;
+    }
+
+    .tabcontent {
+      display: none;
+      padding: 6px 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Logo" class="logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+
+  <div class="header2">
+    <h4>Other M&D Brands:</h4>
+    <div class="headerbrand">
+    <button class="back-btn2" onclick="window.location.href='Meat&Doria Index.html';">Meat&Doria Index</button>
+    </div>
+    <div class="headerbrand">
+    <button class="back-btn2" onclick="window.location.href='M&D Website Product Information & Interchange.html';">Meat&Doria</button>
+    <button class="back-btn2" onclick="window.location.href='M&D Bosch Product Info & Interchange Processor.html';">Bosch</button>
+    <button class="back-btn2" onclick="window.location.href='M&D Standard Processor.html';">Standard</button>
+    <button class="back-btn2" onclick="window.location.href='M&D Delphi Processor.html';">Delphi</button>
+    <button class="back-btn2" onclick="window.location.href='M&D Febi Bilstein Processor.html';">Febi Bilstein</button>
+    </div>
+  </div>
+
+  <div id="fullScreenPopup">
+    <span>Please Check Supplier Title and Compatibility</span>
+  </div>
+
+  <h1 class="page-title">Carparts/CarID Product Info &amp; Interchange Processor</h1>
+  <!-- USAUTO Tab Content -->
+  <div id="USAUTO">
+    <textarea id="inputTextUSAUTO" placeholder="Paste your text here..."></textarea>
+    <div class="buttons">
+      <button onclick="convertUSAUTO()">Convert</button>
+      <button onclick="clearAllUSAUTO()">Clear</button>
+    </div>
+    <h2>Product Info Table</h2>
+    <div class="buttons">
+      <button onclick="copyProductTableUSAUTO()">Copy Product Info</button>
+    </div>
+    <table id="productTableUSAUTO" class="display">
+      <thead>
+        <tr>
+          <th>Certification</th>
+          <th>Part</th>
+          <th>Position</th>
+          <th>Material</th>
+          <th>Finish</th>
+          <th>Color</th>
+          <th>Lens Color</th>
+          <th>Housing Color</th>
+          <th>Light Source</th>
+          <th>Housing Material</th>
+          <th>Lens Material</th>
+          <th>Design</th>
+          <th>Classification</th>
+          <th>Type</th>
+          <th>Detail 14</th>
+          <th>Detail 15</th>
+          <th>Detail 16</th>
+          <th>Detail 17</th>
+          <th>Detail 18</th>
+          <th>Detail 19</th>
+          <th>Detail 20</th>
+          <th>Detail 21</th>
+          <th>Detail 22</th>
+          <th>Detail 23</th>
+          <th>Detail 24</th>
+          <th>Detail 25</th>
+          <th>Detail 26</th>
+          <th>Detail 27</th>
+          <th>With Bulbs</th>
+          <th>Content</th>
+          <th>Quantity Sold</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <h2>Product Interchange Table</h2>
+    <div class="buttons">
+      <button onclick="copyDetailsTableUSAUTO()">Copy Product Interchange</button>
+    </div>
+    <table id="detailsTableUSAUTO">
+      <tr>
+        <th>PARTSLINK 1</th>
+        <th>PARTSLINK 2</th>
+        <th>PARTSLINK 3</th>
+        <th>OEM 1</th>
+        <th>OEM 2</th>
+        <th>OEM 3</th>
+        <th>Interchange Part Number 1</th>
+        <th>Interchange Part Number 2</th>
+        <th>Interchange Part Number 3</th>
+      </tr>
+    </table>
+  </div>
+
+  <!-- jQuery & DataTables scripts (from both versions) -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+  <!-- Popup & convert-button listener -->
+  <script>
+    let convertClickCount = 0;
+    let popupThreshold = Math.floor(Math.random() * 4) + 7;
+
+    function showPopup() {
+      document.getElementById('fullScreenPopup').style.display = 'flex';
+    }
+
+    function hidePopup() {
+      document.getElementById('fullScreenPopup').style.display = 'none';
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      showPopup();
+      document.getElementById('fullScreenPopup').addEventListener('click', hidePopup);
+
+      var usautoConvertBtn = document.querySelector('button[onclick="convertUSAUTO()"]');
+
+      if (genericConvertBtn) {
+        genericConvertBtn.addEventListener('click', function () {
+          convertClickCount++;
+          if (convertClickCount >= popupThreshold) {
+            showPopup();
+            convertClickCount = 0;
+            popupThreshold = Math.floor(Math.random() * 4) + 7;
+          }
+        });
+      }
+      if (usautoConvertBtn) {
+        usautoConvertBtn.addEventListener('click', function () {
+          convertClickCount++;
+          if (convertClickCount >= popupThreshold) {
+            showPopup();
+            convertClickCount = 0;
+            popupThreshold = Math.floor(Math.random() * 4) + 7;
+          }
+        });
+      }
+    });
+  </script>
+  <!-- USAUTO TAB FUNCTIONS (from code 2) -->
+  <script>
+    /**********************
+     * HELPER FUNCTION FOR PLURALIZATION (USAUTO TAB)
+     **********************/
+    function pluralize(word) {
+      if (!word) return word;
+      if (/[^aeiou]y$/i.test(word)) {
+        return word.slice(0, -1) + "ies";
+      }
+      if (/(s|x|z|ch|sh)$/i.test(word)) {
+        return word + "es";
+      }
+      return word + "s";
+    }
+
+    const excludedTitlesUSAUTO = [
+      "Brand", "Product Fit", "Recommended Use", "Prop 65 Warning", "Interchange Part Number",
+      "Replaces OE Number", "Replaces Partslink Number", "Warranty", "Returns Policy",
+      "Condition", "Deals", "Series", "Vehicle Body Type", "Oil Type", "Refrigerant Type", "Reusable", "Replaces DPI Number", "Replaces NAGS Number", "Gas Charged",
+      "UPC"
+    ];
+    const includedTitlesUSAUTO = [
+      "Certification", "Part", "Position", "Material", "Finish", "Color", "Lens Color",
+      "Housing Color", "Light Source", "Housing Material", "Lens Material", "Design",
+      "Classification", "Type", "Detail 14", "Detail 15", "Detail 16", "Detail 17",
+      "Detail 18", "Detail 19", "Detail 20", "Detail 21", "Detail 22", "Detail 23",
+      "Detail 24", "Detail 25", "Detail 26", "Detail 27", "With Bulbs", "Content",
+      "Quantity Sold", "Notes"
+    ];
+    const blockedPartsUSAUTO = [
+      "Pipe", "Exhaust Pipe", "Diverter Valve", "Test Pipe", "Cam Phaser", "Down Pipe",
+      "Internal Parts of TESLA", "Race pipe", "Emblem", "Air Intake System", "Viton", "EGR Cooler",
+      "Blow Off Valve", "Seatbelt", "Cat-Back", "Tuner", "Airbag", "Oxygen Sensor",
+      "Malfunction indicator light eliminators", "Muffler", "Lexus Grille", "Toyota Tacoma Grille",
+      "Rifle", "Flash Hider", "HID Kit", "Underbed Box", "Tire", "Door Lock Opener",
+      "Block-off plates", "Sparkplug non-fouler", "Diesel Particulate Filter", "Conversion Kit", "Refrigerant Oil"
+    ];
+    const infoFinishUSAUTO = [
+      "Textured", "Primed", "Chrome", "Satin", "Bright", "Glossy", "Gloss",
+      "Matte", "Dull", "Natural", "Oil Painted", "Oil-Painted", "Paint to Match",
+      "Painted", "Plain", "Powder-coated", "Powdercoated", "Phosphate Coated",
+      "Shiny", "Smoked", "Smooth", "Electroplated", "Zinc Plated", "Zinc-Plated",
+      "Zinc Coated", "Zinc-Coated", "Paintable"
+    ];
+    const commonColorsUSAUTO = [
+      "Red", "Blue", "Green", "Yellow", "Black", "White", "Gray", "Silver", "Orange", "Purple", "Brown", "Beige",
+      "Maroon", "Navy", "Gold", "Ivory", "Turquoise", "Teal", "Lime", "Pink", "Cyan", "Magenta",
+      "Charcoal", "Copper", "Burgundy", "Pearl", "Olive", "Tan", "Mint", "Lavender", "Peach", "Bronze",
+      "Coral", "Slate", "Rust", "Ochre", "Aquamarine", "Platinum", "Emerald", "Amber", "Sapphire", "Crimson"
+    ];
+    const disregardedInfosUSAUTO = ["OE comparable", "OE Replacement"];
+
+    function formatOutputUSAUTO(title, info) {
+      return (title.trim() === info.trim()) ? info : title + ": " + info;
+    }
+
+function extractDetailsUSAUTO() {
+  const inputText = document.getElementById("inputTextUSAUTO").value;
+  let partslink1 = "N/A", partslink2 = "N/A", partslink3 = "N/A";
+  let oem1 = "N/A", oem2 = "N/A", oem3 = "N/A";
+  let interchange1 = "N/A", interchange2 = "N/A", interchange3 = "N/A";
+
+  // -- helper to strip leading zeros for comparison only --
+  function normalizeZeros(str) {
+    const s = String(str).trim();
+    const without = s.replace(/^0+/, "");
+    return without === "" ? "0" : without;
+  }
+
+  const oldPartslinkPattern   = /Replaces Partslink Number\s+([\s\S]+?)(?:\n|$)/i;
+  const oldOENumbersPattern   = /Replaces OE Number\s+([\s\S]+?)(?:\n|$)/i;
+  const oldInterchangePattern = /Interchange Part Number\s+([\s\S]+?)(?:\n|$)/i;
+  const newPartNumberPattern  = /Part Number:\s*([A-Z]{2}\d{7}C?)/i;
+  const newOENumbersPattern   = /OE Numbers:\s*([\s\S]+?)(\n|$)/i;
+  const partslinkPattern      = /\b[A-Z]{2}\d{7}C?\b/i;
+
+  // --- Branch: old-style Partslink / OE blocks ---
+  if (oldPartslinkPattern.test(inputText) || oldOENumbersPattern.test(inputText)) {
+    const partslinkMatch   = inputText.match(oldPartslinkPattern);
+    const oeNumbersMatch   = inputText.match(oldOENumbersPattern);
+    const interchangeMatch = inputText.match(oldInterchangePattern);
+
+    const partslinkNumbers = partslinkMatch   ? partslinkMatch[1].split(/,\s*/) : [];
+    const oeNumbers        = oeNumbersMatch   ? oeNumbersMatch[1].split(/,\s*/) : [];
+    const interchangeParts = interchangeMatch ? interchangeMatch[1].split(/,\s*/) : [];
+
+    // combine & dedupe exact (letter-digit codes only)
+    const combinedParts = [...new Set([...partslinkNumbers, ...interchangeParts])];
+    const validParts    = combinedParts.filter(part => partslinkPattern.test(part));
+
+    // split into those ending in "C" vs. not
+    const partsWithC    = validParts.filter(part => /C$/i.test(part));
+    let   partsWithoutC = validParts.filter(part => !/C$/i.test(part));
+
+    if (partsWithC.length > 0) {
+      const candidate     = partsWithC[0];
+      const candidateTrim = candidate.replace(/C$/i, "");
+      partslink2 = candidate;
+      partslink1 = candidateTrim;
+      partsWithoutC = partsWithoutC.filter(p => p !== candidateTrim);
+      const remaining = partsWithoutC.concat(partsWithC.slice(1));
+      partslink3 = remaining.length > 0 ? remaining.join(", ") : "N/A";
+    } else if (validParts.length > 0) {
+      partslink1 = validParts[0];
+      partslink3 = validParts.length > 1 ? validParts.slice(1).join(", ") : "N/A";
+    }
+
+    // OEM = those OE numbers that aren't partslink codes
+    const filteredOENumbers = oeNumbers.filter(oe => !partslinkPattern.test(oe));
+    // dedupe OEMs by normalized zeros
+    const uniqueOENumbers = [];
+    const seenOeNorm = new Set();
+    filteredOENumbers.forEach(oe => {
+      const norm = normalizeZeros(oe);
+      if (!seenOeNorm.has(norm)) {
+        seenOeNorm.add(norm);
+        uniqueOENumbers.push(oe);
+      }
+    });
+    oem1 = uniqueOENumbers[0] || oem1;
+    oem2 = uniqueOENumbers[1] || oem2;
+    oem3 = uniqueOENumbers.slice(2).join(", ") || oem3;
+
+    // unique interchange parts (exclude used and letter-digit codes)
+    const uniqueInterchangeParts = interchangeParts.filter(part => {
+      return (
+        !oeNumbers.includes(part) &&
+        !partslinkNumbers.includes(part) &&
+        !partsWithC.includes(part) &&
+        part !== partslink1 &&
+        part !== partslink2 &&
+        part !== partslink3 &&
+        !partslinkPattern.test(part)
+      );
+    });
+    // dedupe interchange by normalized zeros
+    const seenNorm = new Set();
+    const uniqueInterchangePartsEnhanced = [];
+    uniqueInterchangeParts.forEach(part => {
+      const norm = normalizeZeros(part);
+      if (!seenNorm.has(norm)) {
+        seenNorm.add(norm);
+        uniqueInterchangePartsEnhanced.push(part);
+      }
+    });
+    interchange1 = uniqueInterchangePartsEnhanced[0] || "N/A";
+    interchange2 = uniqueInterchangePartsEnhanced[1] || "N/A";
+    interchange3 = uniqueInterchangePartsEnhanced.slice(2).join(", ") || "N/A";
+  }
+
+  // --- Branch: new-style Part Number / OE Numbers ---
+  if (newPartNumberPattern.test(inputText) || newOENumbersPattern.test(inputText)) {
+    const partNumberMatch = inputText.match(newPartNumberPattern);
+    const oeNumbersMatch  = inputText.match(newOENumbersPattern);
+    const partNumber      = partNumberMatch ? partNumberMatch[1] : null;
+    const oeNumbers       = oeNumbersMatch  ? oeNumbersMatch[1].split(/,\s*/) : [];
+    const strictPartslinkPattern = /\b[A-Z]{2}\d{7}\b/i;
+
+    if (partNumber && strictPartslinkPattern.test(partNumber)) {
+      partslink1 = partNumber;
+    }
+    if (partNumber && /\b[A-Z]{2}\d{7}C\b/i.test(partNumber)) {
+      partslink2 = partNumber;
+    }
+    const matchingOENumbers = oeNumbers.filter(oe => partslinkPattern.test(oe));
+    const filteredOENumbers = oeNumbers.filter(oe => !partslinkPattern.test(oe));
+    // dedupe OEMs by normalized zeros
+    const uniqueOENumbers2 = [];
+    const seenOeNorm2 = new Set();
+    filteredOENumbers.forEach(oe => {
+      const norm = normalizeZeros(oe);
+      if (!seenOeNorm2.has(norm)) {
+        seenOeNorm2.add(norm);
+        uniqueOENumbers2.push(oe);
+      }
+    });
+
+    if (partslink1 === "N/A" && partslink2 !== "N/A") {
+      partslink1 = partslink2.replace(/C$/, "");
+    }
+    if (partslink1 === "N/A") {
+      partslink1 = matchingOENumbers.find(oe => strictPartslinkPattern.test(oe)) || partslink1;
+    }
+    partslink3 = matchingOENumbers
+      .filter(oe => oe !== partslink1 && oe !== partslink2)
+      .join(", ") || partslink3;
+
+    oem1 = uniqueOENumbers2[0] || oem1;
+    oem2 = uniqueOENumbers2[1] || oem2;
+    oem3 = uniqueOENumbers2.slice(2).join(", ") || oem3;
+
+    // clear out interchange in the new format
+    interchange1 = interchange2 = interchange3 = "N/A";
+  }
+
+  // --- Branch: ONLY old interchange block present ---
+  if (!oldPartslinkPattern.test(inputText)
+      && !oldOENumbersPattern.test(inputText)
+      &&  oldInterchangePattern.test(inputText)) {
+    const interchangeMatch = inputText.match(oldInterchangePattern);
+    const interchangeParts = interchangeMatch
+      ? interchangeMatch[1].split(/,\s*/)
+      : [];
+    // dedupe interchange by normalized zeros
+    const seenNorm2 = new Set();
+    const uniqueInterchangePartsEnhanced = [];
+    interchangeParts.forEach(part => {
+      const norm = normalizeZeros(part);
+      if (!seenNorm2.has(norm)) {
+        seenNorm2.add(norm);
+        uniqueInterchangePartsEnhanced.push(part);
+      }
+    });
+    interchange1 = uniqueInterchangePartsEnhanced[0] || "N/A";
+    interchange2 = uniqueInterchangePartsEnhanced[1] || "N/A";
+    interchange3 = uniqueInterchangePartsEnhanced.slice(2).join(", ") || "N/A";
+  }
+
+  // --- render the table ---
+  const table = document.getElementById("detailsTableUSAUTO");
+  table.innerHTML =
+    "<tr>" +
+      "<th>PARTSLINK 1</th><th>PARTSLINK 2</th><th>PARTSLINK 3</th>" +
+      "<th>OEM 1</th><th>OEM 2</th><th>OEM 3</th>" +
+      "<th>Interchange Part Number 1</th>" +
+      "<th>Interchange Part Number 2</th>" +
+      "<th>Interchange Part Number 3</th>" +
+    "</tr>" +
+    "<tr>" +
+      `<td>${partslink1}</td><td>${partslink2}</td><td>${partslink3}</td>` +
+      `<td>${oem1}</td><td>${oem2}</td><td>${oem3}</td>` +
+      `<td>${interchange1}</td><td>${interchange2}</td><td>${interchange3}</td>` +
+    "</tr>";
+}
+
+    function copyDetailsTableUSAUTO() {
+      const table = document.getElementById("detailsTableUSAUTO");
+      const rows = Array.from(table.querySelectorAll("tr:not(:first-child)"));
+      const text = rows.map(row =>
+        Array.from(row.querySelectorAll("td"))
+          .map(cell => cell.textContent.trim())
+          .join("\t")
+      ).join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Product Interchange table content copied to clipboard!");
+      });
+    }
+
+    function processSingleProductInfoUSAUTO(productInfo) {
+      let lines = productInfo.split("\n").map(line => line.trim()).filter(line => line !== "");
+      let productDict = {};
+      for (let i = 0; i < lines.length; i += 2) {
+        let title = lines[i].trim();
+        let info = lines[i + 1] ? lines[i + 1].trim() : "N/A";
+        if (/UPC/i.test(title)) {
+          continue;
+        }
+        if (title.toLowerCase().includes("assembly") &&
+          (info.toLowerCase().includes("with bulb") || info.toLowerCase().includes("without bulb"))) {
+          productDict["With Bulbs"] = formatOutputUSAUTO(title, info);
+          continue;
+        }
+        if (title === "Part" && info.toLowerCase() === "mirror") {
+          info = "Door Mirror";
+        }
+        if (title.toLowerCase() === "numberof lugs") {
+          title = "Number of Lugs";
+        }
+        if (title === "Includes" || title === "Components") {
+          if (!productDict["Content"] || productDict["Content"] === "N/A") {
+            productDict["Content"] = formatOutputUSAUTO(title, info);
+          } else {
+            if (!productDict.additionalData) {
+              productDict.additionalData = [];
+            }
+            productDict.additionalData.push(formatOutputUSAUTO(title, info));
+          }
+          continue;
+        }
+        if (title === "Content") {
+          if (productDict["Content"] && productDict["Content"] !== "N/A" && !productDict.explicitContentAssigned) {
+            if (!productDict.additionalData) {
+              productDict.additionalData = [];
+            }
+            productDict.additionalData.push(productDict["Content"]);
+          }
+          productDict["Content"] = formatOutputUSAUTO(title, info);
+          productDict.explicitContentAssigned = true;
+          continue;
+        }
+        if (title === "Bulb Technology") {
+          productDict["Light Source"] = formatOutputUSAUTO(title, info);
+          continue;
+        }
+        if (title === "Location") {
+          title = "Position";
+          const normalizedInput = info.split(',').map(word => word.trim().toLowerCase());
+          const MainPosition = ["Front", "Rear"];
+          const SidePosition = ["Driver Side", "Passenger Side", "Driver or Passenger Side", "Driver and Passenger Side"];
+          const ExtraPosition = ["Inner", "Outer", "Lower", "Upper", "Rearward", "Frontward", "Forward"];
+          let mainPositionMatch = MainPosition.find(pos => normalizedInput.includes(pos.toLowerCase())) || '';
+          let sidePositionMatches = SidePosition.filter(pos => normalizedInput.includes(pos.toLowerCase()))
+            .sort((a, b) => b.length - a.length);
+          let extraPositionMatches = ExtraPosition.filter(pos => normalizedInput.includes(pos.toLowerCase()));
+          let extraPositionString = '';
+          if (extraPositionMatches.length > 1) {
+            extraPositionString = extraPositionMatches.slice(0, -1).join(' ') + ', ' + extraPositionMatches[extraPositionMatches.length - 1];
+          } else if (extraPositionMatches.length === 1) {
+            extraPositionString = extraPositionMatches[0];
+          }
+          let positionString = '';
+          if (mainPositionMatch && !sidePositionMatches.length && !extraPositionMatches.length) {
+            positionString = mainPositionMatch;
+          } else if (mainPositionMatch && sidePositionMatches.length && !extraPositionMatches.length) {
+            positionString = mainPositionMatch + ", " + sidePositionMatches.join(' ');
+          } else if (!mainPositionMatch && sidePositionMatches.length && !extraPositionMatches.length) {
+            positionString = sidePositionMatches.join(' ');
+          } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 1) {
+            positionString = mainPositionMatch + " " + sidePositionMatches.join(' ') + ", " + extraPositionString;
+          } else if (mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length > 1) {
+            const formattedExtraPositionString = extraPositionMatches.slice(0, -1).join(' ') + ', ' + extraPositionMatches[extraPositionMatches.length - 1];
+            positionString = mainPositionMatch + " " + sidePositionMatches.join(' ') + " " + formattedExtraPositionString;
+          } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length === 1) {
+            positionString = sidePositionMatches.join(' ') + ", " + extraPositionString;
+          } else if (!mainPositionMatch && sidePositionMatches.length && extraPositionMatches.length > 1) {
+            const formattedExtraPositionString = extraPositionMatches.slice(0, -1).join(' ') + ', ' + extraPositionMatches[extraPositionMatches.length - 1];
+            positionString = sidePositionMatches.join(' ') + " " + formattedExtraPositionString;
+          } else if (mainPositionMatch && !sidePositionMatches.length && extraPositionMatches.length === 1) {
+            positionString = mainPositionMatch + ", " + extraPositionString;
+          } else if (mainPositionMatch && !sidePositionMatches.length && extraPositionMatches.length > 1) {
+            positionString = mainPositionMatch + " " + extraPositionString;
+          }
+          if (positionString) {
+            info = positionString;
+            productDict[title] = formatOutputUSAUTO(title, info);
+            continue;
+          }
+        }
+        if (title === "Color Finish") {
+          const foundFinish = infoFinishUSAUTO.find(f => info.includes(f));
+          if (foundFinish) {
+            const otherChars = info.replace(foundFinish, "").trim();
+            productDict["Finish"] = formatOutputUSAUTO("Finish", foundFinish);
+            if (otherChars) {
+              productDict["Color"] = formatOutputUSAUTO("Color", otherChars);
+            }
+            continue;
+          }
+        }
+
+        info = info
+          .replace(/\bNom\. Thickness\b/gi, "Nominal Thickness")
+          .replace(/\bMin\. Thickness\b/gi, "Minimum Thickness")
+          .replace(/\bOD\b/g, "Outside Diameter")
+          .replace(/\bID\b/g, "Inside Diameter");
+
+        if (!excludedTitlesUSAUTO.includes(title) && !disregardedInfosUSAUTO.includes(info)) {
+          info = info.replace(/(\d+)\s*mm\.?(?!\w)/gi, '$1 millimeters')
+            .replace(/(\d+)\s*in\.?(?!\w)/gi, '$1 inches')
+            .replace(/(\d+)\s*lb\.?(?!\w)/gi, '$1 Pounds')
+            .replace(/(\d+)\s*"/g, '$1 inches')
+            .replace(/(\d+)\s*''/g, '$1 inches')
+            .replace(/(\d+)\s*MM\.?(?!\w)/gi, '$1 millimeters')
+            .replace(/(\d+)\s*IN\.?(?!\w)/gi, '$1 inches')
+            .replace(/(\d+)\s*LB\.?(?!\w)/gi, '$1 Pounds')
+            .replace(/\s[xX]\s/g, ' By ')
+            .replace(/(^|\s)(\.\d+)(\s*(inches?|mm|millimeters?|lb|pounds?))/gi, '$10$2$3');
+
+          if (info.trim() === "0") {
+            continue;
+          }
+          productDict[title] = formatOutputUSAUTO(title, info);
+        }
+      }
+
+      if (blockedPartsUSAUTO.includes(productDict["Part"])) {
+        alert("The Part provided is NOT for listing:\n" + productDict["Part"]);
+        return null;
+      }
+
+      let processedEntry = includedTitlesUSAUTO.reduce((acc, t) => ({ ...acc, [t]: "N/A" }), {});
+      let additionalData = Array(15).fill("N/A");
+      let idx = 0;
+      for (let [t, info] of Object.entries(productDict)) {
+        if (t === "Position") info = info.replace("And", "and");
+        if (["explicitContentAssigned", "additionalData"].includes(t)) continue;
+        if (includedTitlesUSAUTO.includes(t)) {
+          processedEntry[t] = info;
+        } else if (!excludedTitlesUSAUTO.includes(t) && idx < additionalData.length) {
+          additionalData[idx++] = info;
+        }
+      }
+
+      if (processedEntry["Notes"] && processedEntry["Notes"].includes(";")) {
+        let notes = processedEntry["Notes"].split(";").map(i => i.trim().replace(/^Notes:\s*/i, "")).filter(i => i);
+        for (let i = 0; i < 14; i++) {
+          if (i < additionalData.length) {
+            if (additionalData[i] === "N/A" && notes.length) additionalData[i] = notes.shift();
+          } else {
+            additionalData.push(notes.length ? notes.shift() : "N/A");
+          }
+        }
+        processedEntry["Notes"] = "N/A";
+      } else {
+        while (additionalData.length < 14) additionalData.push("N/A");
+        additionalData = additionalData.slice(0, 14);
+      }
+
+      for (let key in processedEntry) {
+        if (key === "Color") continue;
+        if (processedEntry[key] === "N/A") {
+          for (let i = 0; i < additionalData.length; i++) {
+            let d = additionalData[i];
+            if (d !== "N/A" && d.includes(":")) {
+              let [lbl] = d.split(":");
+              if (lbl.trim().toLowerCase().includes(key.toLowerCase())) {
+                processedEntry[key] = d;
+                additionalData[i] = "N/A";
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      additionalData = additionalData.filter(i => i !== "N/A");
+      while (additionalData.length < 14) additionalData.push("N/A");
+      additionalData = additionalData.slice(0, 14);
+
+      return [
+        processedEntry["Certification"],
+        processedEntry["Part"],
+        processedEntry["Position"],
+        processedEntry["Material"],
+        processedEntry["Finish"],
+        processedEntry["Color"] || "N/A",
+        processedEntry["Lens Color"],
+        processedEntry["Housing Color"],
+        processedEntry["Light Source"],
+        processedEntry["Housing Material"],
+        processedEntry["Lens Material"],
+        processedEntry["Design"] || "N/A",
+        processedEntry["Classification"] || "N/A",
+        processedEntry["Type"]
+      ]
+        .concat(additionalData)
+        .concat([
+          processedEntry["With Bulbs"] || "N/A",
+          processedEntry["Content"] || "N/A",
+          processedEntry["Quantity Sold"],
+          processedEntry["Notes"]
+        ]);
+    }
+
+    function processProductInfoUSAUTO() {
+      let raw = document.getElementById("inputTextUSAUTO").value;
+      if (!raw.trim()) { alert("Please enter Product Info."); return; }
+      let lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l);
+      if (lines.length % 2 !== 0) { alert("The input appears to have an odd number of non-empty lines. Please check your input."); return; }
+      raw = lines.join("\n");
+      let entry = processSingleProductInfoUSAUTO(raw);
+      if (entry === null) return;
+      let table = $('#productTableUSAUTO').DataTable({
+        destroy: true,
+        data: [entry],
+        columns: [
+          { title: "Certification" }, { title: "Part" }, { title: "Position" }, { title: "Material" }, { title: "Finish" },
+          { title: "Color" }, { title: "Lens Color" }, { title: "Housing Color" }, { title: "Light Source" },
+          { title: "Housing Material" }, { title: "Lens Material" }, { title: "Design" }, { title: "Classification" },
+          { title: "Type" }, { title: "Detail 14" }, { title: "Detail 15" }, { title: "Detail 16" }, { title: "Detail 17" },
+          { title: "Detail 18" }, { title: "Detail 19" }, { title: "Detail 20" }, { title: "Detail 21" }, { title: "Detail 22" },
+          { title: "Detail 23" }, { title: "Detail 24" }, { title: "Detail 25" }, { title: "Detail 26" }, { title: "Detail 27" },
+          { title: "With Bulbs" }, { title: "Content" }, { title: "Quantity Sold" }, { title: "Notes" }
+        ], order: []
+      });
+    }
+
+    function copyProductTableUSAUTO() {
+      let table = $('#productTableUSAUTO').DataTable();
+      let data = table.rows().data().toArray().map(r => r.join("\t")).join("\n");
+      navigator.clipboard.writeText(data).then(() => { alert("Product Info table data copied to clipboard!"); })
+        .catch(() => { alert("Failed to copy product table data to clipboard."); });
+    }
+
+    function convertUSAUTO() {
+      extractDetailsUSAUTO();
+      processProductInfoUSAUTO();
+    }
+
+    function clearAllUSAUTO() {
+      document.getElementById("inputTextUSAUTO").value = "";
+      document.getElementById("detailsTableUSAUTO").innerHTML =
+        "<tr>" +
+        "<th>PARTSLINK 1</th><th>PARTSLINK 2</th><th>PARTSLINK 3</th>" +
+        "<th>OEM 1</th><th>OEM 2</th><th>OEM 3</th>" +
+        "<th>Interchange Part Number 1</th><th>Interchange Part Number 2</th><th>Interchange Part Number 3</th>" +
+        "</tr>";
+      let productTable = $('#productTableUSAUTO').DataTable();
+      productTable.clear().draw();
+    }
+
+    $(document).ready(function () {
+      $('#productTableUSAUTO').DataTable();
+    });
+  </script>
+
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>KarParts360 • Dimension Sorter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f7f8fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#5b6776;
+      --border:#d7dbe3;
+      --primary:#2f6fed;
+      --primary-600:#2658be;
+      --ring:rgba(47,111,237,.18);
+      --header:#bfbfbf;
+      --row:#ffd966;
+      --radius:14px;
+      --shadow:0 8px 24px rgba(0,0,0,.06);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans";
+      line-height:1.45;
+      padding:28px 18px 48px;
+      display:grid;
+      place-items:start center;
+    }
+    .shell{width:100%;max-width:980px;display:grid;gap:18px}
+    .brand{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:10px 12px;
+      display:flex;align-items:center;gap:12px;
+      box-shadow:var(--shadow)
+    }
+    .brand img{height:15px;width:auto;display:block}
+    .brand h1{margin:0;font-size:18px;font-weight:700}
+    .nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+    .back-btn{
+      appearance:none;border:1px solid var(--border);background:#f5f7ff;color:#1f2937;
+      padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:600;font-size:12px;
+    }
+    .back-btn:hover{background:#eef3ff}
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow)
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    label{display:block;font-size:13px;color:var(--muted);margin:6px 2px 8px}
+    .rule{
+      font-weight:700;
+      margin-bottom:6px;
+      color:#2b2b2b;
+    }
+    textarea{
+      width:100%;min-height:180px;background:#fbfcff;color:#1f2937;
+      border:1px solid var(--border);border-radius:12px;padding:14px 12px;
+      font:14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      outline:none;transition:box-shadow .2s ease, border-color .2s ease;resize:vertical
+    }
+    textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--ring)}
+    .btn{
+      appearance:none;border:1px solid var(--border);background:#f5f7ff;color:#1f2937;
+      padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600;letter-spacing:.2px;
+      transition:transform .05s ease, background .2s ease, border-color .2s ease
+    }
+    .btn:hover{background:#eef3ff}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:linear-gradient(180deg, var(--primary), var(--primary-600));border-color:transparent;color:#fff}
+    .btn.primary:hover{filter:brightness(1.03)}
+    .pill{padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#fff;color:var(--muted);font-size:12px}
+    table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+    thead th{
+      background:var(--header);
+      color:#2b2b2b;
+      text-align:center;
+      border-bottom:1px solid var(--border);
+      padding:8px 8px;
+      font-size:12px;
+      letter-spacing:.2px
+    }
+    thead th .title{display:block;font-weight:800;text-transform:uppercase}
+    thead th .unit{display:block;font-weight:600;font-size:11px}
+    tbody td{
+      background:var(--row);
+      padding:10px 10px;
+      border-bottom:2px solid #f0c441;
+      border-right:1px solid #e8c33d;
+      text-align:right;
+      font-variant-numeric:tabular-nums
+    }
+    tbody tr:last-child td{border-bottom:0}
+    #footNote{margin-top:8px;text-align:center;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand">
+      <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="KarParts360 logo" />
+      <h1>M&D Dimension Sorter</h1>
+      <div class="nav">
+        <button class="back-btn" onclick="window.location.href='M&D Website Product Information & Interchange.html';">M&D</button>
+        <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+        <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+        <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+        <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+        <button class="back-btn" onclick="history.back();">← Back</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="rule">Length = max • Width = mid • Height = min</div>
+      <label for="inp">Paste rows (3–4 numbers per line; last is weight; tabs, spaces, or semicolons; decimal comma or dot). Output uses dot decimals; values that round to 0.00 become 0.10.</label>
+      <textarea id="inp" placeholder="41,00	0,57	0,01	2,50
+7,00	10,00	1,00	3,10
+38,00	6,62	0,07	1,25
+39,00	7,95	0,19	4,00"></textarea>
+
+      <div class="row" style="justify-content:space-between;margin-top:10px">
+        <div class="row">
+          <button class="btn primary" id="convert">Convert</button>
+          <button class="btn" id="copy">Copy table (TSV)</button>
+          <button class="btn" id="clear">Clear</button>
+        </div>
+        <div class="pill" id="status">Ready</div>
+      </div>
+    </div>
+
+    <div class="card" id="outCard" style="display:none;">
+      <table id="table">
+        <thead>
+          <tr>
+            <th><span class="title">Item Length</span><span class="unit">(inch)</span></th>
+            <th><span class="title">Item Width</span><span class="unit">(inch)</span></th>
+            <th><span class="title">Item Height</span><span class="unit">(inch)</span></th>
+            <th><span class="title">Item Weight</span><span class="unit">(lb)</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div id="footNote">Converted 0 rows.</div>
+    </div>
+  </div>
+
+  <script>
+    const el = {
+      inp: document.getElementById('inp'),
+      convert: document.getElementById('convert'),
+      copy: document.getElementById('copy'),
+      clear: document.getElementById('clear'),
+      status: document.getElementById('status'),
+      outCard: document.getElementById('outCard'),
+      table: document.getElementById('table'),
+      tbody: document.querySelector('#table tbody'),
+      foot: document.getElementById('footNote')
+    };
+
+    let lastTSV = '';
+
+    function parseLine(line){
+      if(line.includes('\t')) return line.split('\t').map(s=>s.trim()).filter(Boolean);
+      if(line.includes(';')) return line.split(';').map(s=>s.trim()).filter(Boolean);
+      return line.trim().split(/\s+/).filter(Boolean);
+    }
+
+    function toNum(s){ return parseFloat(s.replace(',', '.')); }
+
+    function fmt2(n){
+      if(!Number.isFinite(n)) return '';
+      const r = Math.round((n + Number.EPSILON) * 100) / 100;
+      return r.toFixed(2);
+    }
+
+    function fmt2WithRule(n){ const s = fmt2(n); return s === '0.00' ? '0.10' : s; }
+    function setStatus(t){ el.status.textContent = t; }
+
+    function convert(){
+      const raw = el.inp.value.trim();
+      if(!raw){
+        setStatus('Nothing to convert');
+        el.outCard.style.display = 'none';
+        lastTSV = '';
+        return;
+      }
+      const lines = raw.split(/\r?\n/).filter(l=>l.trim().length>0);
+      const rows = [];
+      for(const line of lines){
+        const parts = parseLine(line);
+        if(parts.length < 3) continue;
+        const dimParts = parts.slice(0,3);
+        const weightPart = parts[3];
+        const dims = dimParts.map(s=>{
+          const t = s.trim();
+          if(t.toUpperCase() === 'N/A') return null;
+          const n = toNum(t);
+          return Number.isFinite(n) ? n : null;
+        });
+        const numeric = dims.filter(v=>typeof v==='number').sort((a,b)=>b-a);
+        const dimOut = [0,1,2].map(i=>typeof numeric[i]==='number' ? fmt2WithRule(numeric[i]) : 'N/A');
+        let weightOut = '';
+        if(weightPart !== undefined && weightPart !== ''){
+          const w = toNum(weightPart);
+          if(!Number.isNaN(w)) weightOut = fmt2WithRule(w);
+        }
+        rows.push([...dimOut, weightOut]);
+      }
+      if(rows.length === 0){
+        setStatus('No valid rows found');
+        el.outCard.style.display = 'none';
+        lastTSV = '';
+        return;
+      }
+      el.tbody.innerHTML = '';
+      rows.forEach(r=>{
+        const tr = document.createElement('tr');
+        const c1 = document.createElement('td'); c1.textContent = r[0];
+        const c2 = document.createElement('td'); c2.textContent = r[1];
+        const c3 = document.createElement('td'); c3.textContent = r[2];
+        const c4 = document.createElement('td'); c4.textContent = r[3];
+        tr.append(c1,c2,c3,c4);
+        el.tbody.appendChild(tr);
+      });
+      lastTSV = rows.map(r=>r.join('\t')).join('\n');
+      el.outCard.style.display = '';
+      el.foot.textContent = `Converted ${rows.length} row${rows.length>1?'s':''}.`;
+      setStatus('Done');
+    }
+
+    async function copyTSV(){
+      if(!lastTSV) convert();
+      if(!lastTSV) return;
+      try{
+        await navigator.clipboard.writeText(lastTSV);
+        setStatus('Copied to clipboard');
+        alert('Copied! Paste into Excel.');
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = lastTSV;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        setStatus('Copied (fallback)');
+        alert('Copied! Paste into Excel.');
+      }
+    }
+
+    function clearAll(){
+      el.inp.value = '';
+      el.tbody.innerHTML = '';
+      el.outCard.style.display = 'none';
+      lastTSV = '';
+      setStatus('Cleared');
+    }
+
+    el.convert.addEventListener('click', convert);
+    el.copy.addEventListener('click', copyTSV);
+    el.clear.addEventListener('click', clearAll);
+    el.inp.addEventListener('keydown', e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='Enter') convert(); });
+  </script>
+</body>
+</html>

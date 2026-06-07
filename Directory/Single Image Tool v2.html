@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Single Image Tool - Layer Editor</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px;
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    .app {
+      max-width: 1900px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .panel {
+      background: #1f2937;
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #bfdbfe;
+      margin: 0 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    label {
+      display: block;
+      font-size: 9px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: #e5e7eb;
+    }
+
+    input,
+    select,
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      height: 10px;
+    }
+
+    button {
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.18s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button.secondary {
+      background: #374151;
+    }
+
+    button.secondary:hover {
+      background: #4b5563;
+    }
+
+    button.warn {
+      background: #7c3aed;
+    }
+
+    button.warn:hover {
+      background: #6d28d9;
+    }
+
+    button.danger {
+      background: #dc2626;
+    }
+
+    button.danger:hover {
+      background: #b91c1c;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 10px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #93c5fd;
+      line-height: 1.5;
+      min-height: 18px;
+      white-space: pre-line;
+    }
+
+    .toolbar-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr 320px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .controls-panel {
+      display: grid;
+      gap: 8px;
+      max-height: 820px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .mini-card {
+      background: #111827;
+      border-radius: 10px;
+      padding: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .mini-card .section-title {
+      margin-bottom: 5px;
+      font-size: 10px;
+    }
+
+    .small-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .small-grid input,
+    .tool-grid input,
+    .mini-card select,
+    .mini-card button {
+      font-size: 10px;
+      padding: 5px 7px;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 1fr 58px;
+      gap: 4px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .control-row input[type="number"] {
+      text-align: center;
+      background: #111827;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 4px;
+      font-size: 9px;
+      height: 22px;
+    }
+
+    .control-row input[type="range"] {
+      width: 100%;
+      height: 10px;
+      accent-color: #60a5fa;
+    }
+
+    .canvas-box {
+      min-height: 820px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      background: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    canvas {
+      border-radius: 12px;
+      max-width: 820px;
+      max-height: 820px;
+      width: auto;
+      height: auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      cursor: grab;
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      background-color: #f8fafc;
+    }
+
+    .image-panel-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .image-panel-title {
+      min-width: 0;
+    }
+
+    .image-panel-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 210px;
+      max-width: 100%;
+    }
+
+    .image-panel-btn {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .image-list {
+      display: grid;
+      gap: 8px;
+      max-height: 790px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .thumb {
+      background: #111827;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: 60px 1fr;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .thumb.active {
+      border-color: #60a5fa;
+      background: #0f172a;
+    }
+
+    .thumb.locked {
+      border-color: #fbbf24;
+      box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+    }
+
+    .thumb img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 8px;
+      background:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #f8fafc;
+    }
+
+    .thumb-name {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .thumb-meta {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .thumb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 8px;
+    }
+
+    .thumb-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .thumb-action-btn {
+      width: auto;
+      min-width: 0;
+      padding: 5px 7px;
+      font-size: 10px;
+      border-radius: 7px;
+    }
+
+    .lock-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      padding: 3px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .empty-list {
+      font-size: 10px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      background: #111827;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    @media (max-width: 1500px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        max-width: 100%;
+        max-height: 820px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>Single Image Tool - Layer Editor</h1>
+
+    <div class="panel">
+      <div class="topbar">
+        <div>
+          <div class="section-title">File Upload</div>
+          <label>Upload Images</label>
+          <input type="file" id="upload" accept="image/*" multiple />
+          <div class="hint">Upload one or more images. The canvas shows one uploaded image at a time.</div>
+        </div>
+
+        <div>
+          <div class="toolbar-actions">
+            <button id="copyOverlay" type="button">Copy Settings</button>
+            <button id="pasteOverlayAll" type="button">Paste to All</button>
+            <button id="toggleAllLock" class="warn" type="button">Lock All</button>
+            <button id="downloadCurrent" type="button">Download Current</button>
+            <button id="downloadAll" class="secondary" type="button">Batch ZIP</button>
+          </div>
+          <div class="status" id="status">Wala pang uploaded images.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="panel">
+        <div class="controls-panel">
+          <div class="mini-card">
+            <div class="section-title">Background</div>
+            <label>Output Background</label>
+            <select id="backgroundMode">
+              <option value="transparent">Transparent Background</option>
+              <option value="white">White Background</option>
+              <option value="custom">Uploaded Background</option>
+            </select>
+
+            <label style="margin-top: 6px;">Upload Background Image</label>
+            <input type="file" id="customBackgroundUpload" accept="image/*" />
+            <div class="hint" style="margin-top: 4px;">Use this with Uploaded Background so downloads work correctly.</div>
+          </div>
+
+          <div class="mini-card">
+            <div class="section-title">Background Removal</div>
+            <label>Background Removal Mode</label>
+            <select id="removeMode">
+              <option value="instant">Instant Remove</option>
+              <option value="ai">AI Remove</option>
+            </select>
+
+            <label style="margin-top: 6px;">White Threshold</label>
+            <div class="control-row">
+              <input type="range" id="instantTolerance" min="0" max="255" step="1" value="245" />
+              <input type="number" id="instantToleranceNum" min="0" max="255" step="1" value="245" />
+            </div>
+
+            <label>White Tolerance</label>
+            <div class="control-row">
+              <input type="range" id="maskRestore" min="0" max="50" step="1" value="15" />
+              <input type="number" id="maskRestoreNum" min="0" max="50" step="1" value="15" />
+            </div>
+
+            <label>Smooth Edge</label>
+            <div class="control-row">
+              <input type="range" id="maskEdgeTolerance" min="0" max="10" step="1" value="4" />
+              <input type="number" id="maskEdgeToleranceNum" min="0" max="10" step="1" value="4" />
+            </div>
+
+            <label>Erode Edge</label>
+            <div class="control-row">
+              <input type="range" id="maskSmooth" min="0" max="10" step="1" value="1" />
+              <input type="number" id="maskSmoothNum" min="0" max="10" step="1" value="1" />
+            </div>
+
+            <label>Feather Edge</label>
+            <div class="control-row">
+              <input type="range" id="maskTrim" min="0" max="20" step="1" value="4" />
+              <input type="number" id="maskTrimNum" min="0" max="20" step="1" value="4" />
+            </div>
+
+            <label>Alpha Cut</label>
+            <div class="control-row">
+              <input type="range" id="alphaCutoff" min="0" max="255" step="1" value="70" />
+              <input type="number" id="alphaCutoffNum" min="0" max="255" step="1" value="70" />
+            </div>
+
+            <label>Despeckle</label>
+            <div class="control-row">
+              <input type="range" id="despeckle" min="0" max="10" step="1" value="2" />
+              <input type="number" id="despeckleNum" min="0" max="10" step="1" value="2" />
+            </div>
+
+            <label>Outer Trim</label>
+            <div class="control-row">
+              <input type="range" id="imageTrim" min="0" max="120" step="1" value="0" />
+              <input type="number" id="imageTrimNum" min="0" max="120" step="1" value="0" />
+            </div>
+
+            <div style="height: 8px;"></div>
+            <button id="applyEdgeToAll" class="secondary" type="button">Apply Edge Fix to All</button>
+          </div>
+
+          <div class="mini-card">
+            <div class="section-title">Main Image</div>
+            <label>Canvas Tool</label>
+            <div class="tool-grid">
+              <button id="dragToolBtn" type="button">Drag Mode</button>
+              <button id="eraseToolBtn" class="secondary" type="button">Remove Brush</button>
+              <button id="restoreToolBtn" class="secondary" type="button">Restore Brush</button>
+            </div>
+
+            <label style="margin-top: 6px;">Brush Size</label>
+            <div class="control-row">
+              <input type="range" id="eraseBrushSize" min="5" max="200" step="1" value="40" />
+              <input type="number" id="eraseBrushSizeNum" min="5" max="200" step="1" value="40" />
+            </div>
+
+            <div style="height: 8px;"></div>
+            <div class="small-grid">
+              <button id="eraseUndoBtn" class="secondary" type="button">Undo Edit</button>
+              <button id="eraseResetBtn" class="warn" type="button">Reset Edit</button>
+            </div>
+
+            <div style="height: 8px;"></div>
+            <div class="hint">Drag Mode = move image or reflection. Remove Brush = paint transparent areas. Restore Brush = paint original uploaded pixels back onto the cutout.</div>
+
+            <label style="margin-top: 8px;">Image Zoom</label>
+            <div class="control-row">
+              <input type="range" id="mainZoom" min="0.1" max="5" step="0.01" value="1" />
+              <input type="number" id="mainZoomNum" min="0.1" max="5" step="0.01" value="1" />
+            </div>
+
+            <label>Image Rotation</label>
+            <div class="control-row">
+              <input type="range" id="mainRotation" min="-180" max="180" step="1" value="0" />
+              <input type="number" id="mainRotationNum" min="-180" max="180" step="1" value="0" />
+            </div>
+
+            <div style="height: 8px;"></div>
+            <button id="centerMain" type="button">Center Image</button>
+          </div>
+
+          <div class="mini-card">
+            <div class="section-title">Shadow</div>
+            <div class="small-grid">
+              <button id="shadowOnBtn" type="button">Enable</button>
+              <button id="shadowOffBtn" class="secondary" type="button">Disable</button>
+            </div>
+
+            <label style="margin-top: 6px;">Shadow Opacity</label>
+            <div class="control-row">
+              <input type="range" id="shadowOpacity" min="0" max="1" step="0.01" value="0.28" />
+              <input type="number" id="shadowOpacityNum" min="0" max="1" step="0.01" value="0.28" />
+            </div>
+
+            <label>Shadow Blur</label>
+            <div class="control-row">
+              <input type="range" id="shadowBlur" min="0" max="80" step="1" value="24" />
+              <input type="number" id="shadowBlurNum" min="0" max="80" step="1" value="24" />
+            </div>
+
+            <label>Shadow Scale</label>
+            <div class="control-row">
+              <input type="range" id="shadowScale" min="0.5" max="2" step="0.01" value="1.02" />
+              <input type="number" id="shadowScaleNum" min="0.5" max="2" step="0.01" value="1.02" />
+            </div>
+          </div>
+
+          <div class="mini-card">
+            <div class="section-title">Reflection</div>
+            <button id="toggleReflection" type="button">Reflection Off</button>
+
+            <label style="margin-top: 8px;">Reflection Height</label>
+            <div class="control-row">
+              <input type="range" id="reflectionHeight" min="0.1" max="1" step="0.01" value="0.45" />
+              <input type="number" id="reflectionHeightNum" min="0.1" max="1" step="0.01" value="0.45" />
+            </div>
+
+            <label>Reflection Opacity</label>
+            <div class="control-row">
+              <input type="range" id="reflectionOpacity" min="0" max="1" step="0.01" value="0.22" />
+              <input type="number" id="reflectionOpacityNum" min="0" max="1" step="0.01" value="0.22" />
+            </div>
+
+            <label>Reflection Blur</label>
+            <div class="control-row">
+              <input type="range" id="reflectionBlur" min="0" max="30" step="1" value="10" />
+              <input type="number" id="reflectionBlurNum" min="0" max="30" step="1" value="10" />
+            </div>
+
+
+            <label>Reflection Fade</label>
+            <div class="control-row">
+              <input type="range" id="reflectionFade" min="0" max="1" step="0.01" value="1" />
+              <input type="number" id="reflectionFadeNum" min="0" max="1" step="0.01" value="1" />
+            </div>
+
+            <label>Reflection Angle</label>
+            <div class="control-row">
+              <input type="range" id="reflectionAngle" min="-180" max="180" step="1" value="0" />
+              <input type="number" id="reflectionAngleNum" min="-180" max="180" step="1" value="0" />
+            </div>
+
+            <label>Fade Angle</label>
+            <div class="control-row">
+              <input type="range" id="reflectionFadeAngle" min="-180" max="180" step="1" value="90" />
+              <input type="number" id="reflectionFadeAngleNum" min="-180" max="180" step="1" value="90" />
+            </div>
+
+            <div class="hint" style="margin-top: 6px;">Fade Angle controls where Reflection Height, Blur, and Fade start around the reflection center. 90 = bottom, 0 = right, -90 = top, 180/-180 = left.</div>
+
+            <div style="height: 8px;"></div>
+            <button id="rotateReflection90" class="secondary" type="button">Rotate 90 CW</button>
+
+            <div style="height: 8px;"></div>
+            <button id="centerReflection" class="secondary" type="button">Center Reflection</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="canvas-box">
+          <canvas id="canvas" width="1080" height="1080"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="image-panel-head">
+          <div class="image-panel-title">
+            <div class="section-title">Images</div>
+          </div>
+          <div class="image-panel-actions">
+            <button id="prevImageBtn" class="image-panel-btn secondary" type="button">Previous</button>
+            <button id="nextImageBtn" class="image-panel-btn secondary" type="button">Next</button>
+            <button id="lockCurrentBtn" class="image-panel-btn warn" type="button">Lock</button>
+            <button id="unlockCurrentBtn" class="image-panel-btn secondary" type="button">Unlock</button>
+          </div>
+        </div>
+        <div class="hint">Select an uploaded image to edit it on the canvas. Locked images can still be viewed, selected, and downloaded.</div>
+        <div id="imageList" class="image-list">
+          <div class="empty-list">Mag-upload ng images para automatic tanggal ang background at maging single image output na may optional reflection.</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import { removeBackground } from "https://cdn.jsdelivr.net/npm/@imgly/background-removal/+esm";
+
+      const MAX_BG_REMOVE_SIZE = 1400;
+      const PROCESS_CONCURRENCY = 2;
+      const THUMB_MAX_SIZE = 96;
+      const DEFAULT_CUSTOM_BACKGROUND_SRC = "../Image-URL-Main-Image-Generic-Box v1.jpg";
+
+      const upload = document.getElementById("upload");
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const status = document.getElementById("status");
+      const imageList = document.getElementById("imageList");
+
+      const backgroundMode = document.getElementById("backgroundMode");
+      const customBackgroundUpload = document.getElementById("customBackgroundUpload");
+      const removeMode = document.getElementById("removeMode");
+      const applyEdgeToAllBtn = document.getElementById("applyEdgeToAll");
+
+      const copyOverlayBtn = document.getElementById("copyOverlay");
+      const pasteOverlayAllBtn = document.getElementById("pasteOverlayAll");
+      const toggleAllLockBtn = document.getElementById("toggleAllLock");
+      const downloadCurrentBtn = document.getElementById("downloadCurrent");
+      const downloadAllBtn = document.getElementById("downloadAll");
+      const centerMainBtn = document.getElementById("centerMain");
+      const centerReflectionBtn = document.getElementById("centerReflection");
+      const rotateReflection90Btn = document.getElementById("rotateReflection90");
+      const toggleReflectionBtn = document.getElementById("toggleReflection");
+      const dragToolBtn = document.getElementById("dragToolBtn");
+      const eraseToolBtn = document.getElementById("eraseToolBtn");
+      const restoreToolBtn = document.getElementById("restoreToolBtn");
+      const eraseUndoBtn = document.getElementById("eraseUndoBtn");
+      const eraseResetBtn = document.getElementById("eraseResetBtn");
+      const shadowOnBtn = document.getElementById("shadowOnBtn");
+      const shadowOffBtn = document.getElementById("shadowOffBtn");
+      const prevImageBtn = document.getElementById("prevImageBtn");
+      const nextImageBtn = document.getElementById("nextImageBtn");
+      const lockCurrentBtn = document.getElementById("lockCurrentBtn");
+      const unlockCurrentBtn = document.getElementById("unlockCurrentBtn");
+
+      const sliderIds = [
+        "instantTolerance",
+        "maskRestore",
+        "maskEdgeTolerance",
+        "maskSmooth",
+        "maskTrim",
+        "alphaCutoff",
+        "despeckle",
+        "imageTrim",
+        "eraseBrushSize",
+        "mainZoom",
+        "mainRotation",
+        "shadowOpacity",
+        "shadowBlur",
+        "shadowScale",
+        "reflectionHeight",
+        "reflectionOpacity",
+        "reflectionBlur",
+        "reflectionFade",
+        "reflectionFadeAngle",
+        "reflectionAngle"
+      ];
+
+      const controls = {};
+      sliderIds.forEach(id => controls[id] = document.getElementById(id));
+      sliderIds.forEach(id => controls[id + "Num"] = document.getElementById(id + "Num"));
+
+      let items = [];
+      let activeIndex = -1;
+      let customBackgroundImg = null;
+      let customBackgroundExportSafe = false;
+      let customBackgroundName = "";
+      let maskSettingsDebounce = null;
+      let canvasTool = "drag";
+      let isDragging = false;
+      let dragTarget = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let startTargetX = 0;
+      let startTargetY = 0;
+      let isErasing = false;
+      let lastErasePoint = null;
+      let erasePreviewPoint = null;
+      let erasePreviewTarget = null;
+      let thumbElements = [];
+      let copiedOverlay = null;
+
+      const editableElements = [
+        removeMode,
+        controls.imageTrim,
+        controls.imageTrimNum,
+        controls.mainZoom,
+        controls.mainZoomNum,
+        controls.mainRotation,
+        controls.mainRotationNum,
+        controls.shadowOpacity,
+        controls.shadowOpacityNum,
+        controls.shadowBlur,
+        controls.shadowBlurNum,
+        controls.shadowScale,
+        controls.shadowScaleNum,
+        controls.reflectionHeight,
+        controls.reflectionHeightNum,
+        controls.reflectionOpacity,
+        controls.reflectionOpacityNum,
+        controls.reflectionBlur,
+        controls.reflectionBlurNum,
+        controls.reflectionFade,
+        controls.reflectionFadeNum,
+        controls.reflectionFadeAngle,
+        controls.reflectionFadeAngleNum,
+        controls.reflectionAngle,
+        controls.reflectionAngleNum,
+        controls.eraseBrushSize,
+        controls.eraseBrushSizeNum,
+        dragToolBtn,
+        eraseToolBtn,
+        restoreToolBtn,
+        eraseUndoBtn,
+        eraseResetBtn,
+        centerMainBtn,
+        centerReflectionBtn,
+        rotateReflection90Btn,
+        toggleReflectionBtn,
+        shadowOnBtn,
+        shadowOffBtn
+      ];
+
+      function setStatus(text) {
+        status.textContent = text;
+      }
+
+      function getActiveItem() {
+        return activeIndex >= 0 && activeIndex < items.length ? items[activeIndex] : null;
+      }
+
+      function isItemLocked(item) {
+        return !!item?.locked;
+      }
+
+      function ensureItemUnlocked(item, message = "Locked ang image na ito.") {
+        if (!item) return false;
+        if (isItemLocked(item)) {
+          setStatus(message);
+          return false;
+        }
+        return true;
+      }
+
+      function clearCanvas() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (backgroundMode.value === "white") {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else if (backgroundMode.value === "custom") {
+          drawCustomBackground();
+        }
+      }
+
+      function drawCustomBackground() {
+        if (!customBackgroundImg || !customBackgroundImg.complete || !customBackgroundImg.naturalWidth || !customBackgroundExportSafe) {
+          ctx.fillStyle = "#dcdcdc";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        const imgW = customBackgroundImg.naturalWidth;
+        const imgH = customBackgroundImg.naturalHeight;
+        const scale = Math.max(canvas.width / imgW, canvas.height / imgH);
+        const drawW = imgW * scale;
+        const drawH = imgH * scale;
+        const x = (canvas.width - drawW) / 2;
+        const y = (canvas.height - drawH) / 2;
+        ctx.drawImage(customBackgroundImg, x, y, drawW, drawH);
+      }
+
+      function createImageFromSrc(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      }
+
+      async function setCustomBackgroundFromDataURL(src, name = "") {
+        customBackgroundImg = await createImageFromSrc(src);
+        customBackgroundExportSafe = true;
+        customBackgroundName = name;
+        if (backgroundMode.value === "custom") drawCanvas();
+      }
+
+      async function setCustomBackgroundFromFile(file) {
+        const src = await fileToDataURL(file);
+        await setCustomBackgroundFromDataURL(src, file.name || "Uploaded background");
+        backgroundMode.value = "custom";
+        drawCanvas();
+        setStatus(`Background uploaded: ${customBackgroundName}`);
+      }
+
+      async function loadDefaultCustomBackground() {
+        try {
+          const response = await fetch(DEFAULT_CUSTOM_BACKGROUND_SRC);
+          if (!response.ok) throw new Error("Default background not available");
+          const blob = await response.blob();
+          const src = await fileToDataURL(blob);
+          await setCustomBackgroundFromDataURL(src, DEFAULT_CUSTOM_BACKGROUND_SRC);
+        } catch (error) {
+          customBackgroundImg = null;
+          customBackgroundExportSafe = false;
+          customBackgroundName = "";
+          if (backgroundMode.value === "custom") {
+            setStatus("Upload a background image first so Download Current and Batch ZIP can export correctly.");
+            drawCanvas();
+          }
+        }
+      }
+
+      function getDrawableSource(item) {
+        if (item?.editableCutoutCanvas) return item.editableCutoutCanvas;
+        return item?.cutoutImg || null;
+      }
+
+      function createThumbnailSrc(source, maxSize = THUMB_MAX_SIZE) {
+        if (!source) return "";
+        const sourceW = source.naturalWidth || source.videoWidth || source.width || 1;
+        const sourceH = source.naturalHeight || source.videoHeight || source.height || 1;
+        if (!sourceW || !sourceH) return "";
+        const scale = Math.min(maxSize / sourceW, maxSize / sourceH, 1);
+        const thumbW = Math.max(1, Math.round(sourceW * scale));
+        const thumbH = Math.max(1, Math.round(sourceH * scale));
+        const thumbCanvas = document.createElement("canvas");
+        thumbCanvas.width = thumbW;
+        thumbCanvas.height = thumbH;
+        const thumbCtx = thumbCanvas.getContext("2d");
+        thumbCtx.imageSmoothingEnabled = true;
+        thumbCtx.imageSmoothingQuality = "low";
+        thumbCtx.clearRect(0, 0, thumbW, thumbH);
+        thumbCtx.drawImage(source, 0, 0, thumbW, thumbH);
+        return thumbCanvas.toDataURL("image/png");
+      }
+
+      function updateItemThumbnail(item, source = null) {
+        const thumbSource = source || getDrawableSource(item) || item.cutoutImg || item.originalImg || null;
+        if (!thumbSource) return;
+        item.thumbSrc = createThumbnailSrc(thumbSource, THUMB_MAX_SIZE);
+      }
+
+      function getSourceTrimRect(item) {
+        const src = getDrawableSource(item);
+        if (!src) return { sx: 0, sy: 0, sw: 1, sh: 1 };
+        const imgW = src.width || src.naturalWidth || 1;
+        const imgH = src.height || src.naturalHeight || 1;
+        const maxTrim = Math.max(0, Math.floor(Math.min(imgW, imgH) / 2) - 1);
+        const trim = Math.max(0, Math.min(Number(item.imageTrim || 0), maxTrim));
+        return {
+          sx: trim,
+          sy: trim,
+          sw: Math.max(1, imgW - trim * 2),
+          sh: Math.max(1, imgH - trim * 2)
+        };
+      }
+
+      function drawTrimmedImage(item, x, y, w, h, rotation = 0) {
+        const src = getDrawableSource(item);
+        if (!src) return;
+        const { sx, sy, sw, sh } = getSourceTrimRect(item);
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2);
+        ctx.rotate((rotation * Math.PI) / 180);
+        ctx.drawImage(src, sx, sy, sw, sh, -w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+
+      function getBaseScale(item, areaWidth, areaHeight) {
+        const { sw, sh } = getSourceTrimRect(item);
+        const scaleX = areaWidth / sw;
+        const scaleY = areaHeight / sh;
+        return Math.min(scaleX, scaleY);
+      }
+
+      function getMainRect(item) {
+        const baseScale = getBaseScale(item, canvas.width, canvas.height);
+        const { sw, sh } = getSourceTrimRect(item);
+        const w = sw * baseScale * item.mainZoom;
+        const h = sh * baseScale * item.mainZoom;
+        const cx = canvas.width / 2 + item.mainX;
+        const cy = canvas.height / 2 + item.mainY;
+        const rad = Math.abs(item.mainRotation) * Math.PI / 180;
+        const boundW = Math.abs(w * Math.cos(rad)) + Math.abs(h * Math.sin(rad));
+        const boundH = Math.abs(w * Math.sin(rad)) + Math.abs(h * Math.cos(rad));
+        return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy, rotation: item.mainRotation, boundW, boundH };
+      }
+
+      function getReflectionConfig(item) {
+        return {
+          enabled: item.reflectionEnabled,
+          height: item.reflectionHeight,
+          opacity: item.reflectionOpacity,
+          blur: item.reflectionBlur,
+          zoom: item.reflectionZoom,
+          x: item.reflectionX,
+          y: item.reflectionY,
+          fade: item.reflectionFade,
+          fadeAngle: item.reflectionFadeAngle ?? 90,
+          angle: item.reflectionAngle,
+          rotation: item.reflectionRotation
+        };
+      }
+
+      function getReflectionMetrics(baseRect, options) {
+        const drawW = baseRect.w * options.zoom;
+        const drawH = baseRect.h * options.zoom;
+        const pad = Math.max(24, Math.min(120, options.blur * 2 + 32));
+        const angleRad = (((options.angle || 0) + (options.rotation || 0)) * Math.PI) / 180;
+        const boundW = Math.abs(drawW * Math.cos(angleRad)) + Math.abs(drawH * Math.sin(angleRad));
+        const boundH = Math.abs(drawW * Math.sin(angleRad)) + Math.abs(drawH * Math.cos(angleRad));
+        const totalW = Math.max(1, Math.ceil(boundW + pad * 2));
+        const totalH = Math.max(1, Math.ceil(boundH + pad * 2));
+        return { drawW, drawH, pad, totalW, totalH };
+      }
+
+      function getReflectionRect(item, baseRect, options) {
+        const metrics = getReflectionMetrics(baseRect, options);
+        const drawX = baseRect.cx + options.x - metrics.totalW / 2;
+        const drawY = baseRect.cy + options.y - metrics.totalH / 2;
+        return { x: drawX, y: drawY, w: metrics.totalW, h: metrics.totalH };
+      }
+
+      function centerReflectionToCanvas(item, resetFadePoint = true) {
+        if (!item || !item.cutoutImg) return;
+        const mainRect = getMainRect(item);
+        item.reflectionX = canvas.width / 2 - mainRect.cx;
+        item.reflectionY = canvas.height / 2 - mainRect.cy;
+        if (resetFadePoint) {
+          item.reflectionFadeAngle = 90;
+        }
+      }
+
+      function drawShadowLayer(item, rect) {
+        if (!item.shadowEnabled || item.shadowOpacity <= 0) return;
+        const src = getDrawableSource(item);
+        if (!src) return;
+        const { sx, sy, sw, sh } = getSourceTrimRect(item);
+        const drawW = rect.w * item.shadowScale;
+        const drawH = rect.h * item.shadowScale;
+        const pad = Math.max(8, item.shadowBlur * 3 + 12);
+        const off = document.createElement("canvas");
+        off.width = Math.max(1, Math.ceil(drawW + pad * 2));
+        off.height = Math.max(1, Math.ceil(drawH + pad * 2));
+        const octx = off.getContext("2d");
+
+        octx.save();
+        octx.filter = item.shadowBlur > 0 ? `blur(${item.shadowBlur}px)` : "none";
+        octx.globalAlpha = item.shadowOpacity;
+        octx.translate(off.width / 2, off.height / 2);
+        octx.rotate((rect.rotation * Math.PI) / 180);
+        octx.drawImage(src, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
+        octx.globalCompositeOperation = "source-in";
+        octx.fillStyle = "#000000";
+        octx.fillRect(-off.width, -off.height, off.width * 2, off.height * 2);
+        octx.restore();
+
+        ctx.drawImage(
+          off,
+          rect.cx - off.width / 2 + item.shadowX,
+          rect.cy - off.height / 2 + item.shadowY
+        );
+      }
+
+      function distanceToCanvasEdge(cx, cy, dx, dy, w, h) {
+        let t = Infinity;
+        if (dx > 0) t = Math.min(t, (w - cx) / dx);
+        if (dx < 0) t = Math.min(t, (0 - cx) / dx);
+        if (dy > 0) t = Math.min(t, (h - cy) / dy);
+        if (dy < 0) t = Math.min(t, (0 - cy) / dy);
+        if (!Number.isFinite(t) || t <= 0) return Math.max(w, h) / 2;
+        return t;
+      }
+
+      function createReflectionAxisMask(w, h, fadeAngle, heightFactor, fadeStrength, mode) {
+        const cx = w / 2;
+        const cy = h / 2;
+        const angle = (normalizeAngle180(Number(fadeAngle || 90)) * Math.PI) / 180;
+        const outwardX = Math.cos(angle);
+        const outwardY = Math.sin(angle);
+        const startDistance = distanceToCanvasEdge(cx, cy, outwardX, outwardY, w, h);
+        const endDistance = distanceToCanvasEdge(cx, cy, -outwardX, -outwardY, w, h);
+        const startX = cx + outwardX * startDistance;
+        const startY = cy + outwardY * startDistance;
+        const endX = cx - outwardX * endDistance;
+        const endY = cy - outwardY * endDistance;
+        const cutoff = Math.max(0.02, Math.min(1, Number(heightFactor || 1)));
+        const strength = Math.max(0, Math.min(1, Number(fadeStrength || 0)));
+        const fadeWidth = strength <= 0 ? 0.001 : Math.max(0.02, Math.min(0.85, 0.46 * strength));
+        const fadeStart = Math.max(0, cutoff - fadeWidth);
+        const transitionStart = Math.max(0.02, Math.min(0.98, cutoff * 0.18));
+        const transitionEnd = Math.max(transitionStart + 0.02, Math.min(1, cutoff));
+
+        const mask = document.createElement("canvas");
+        mask.width = w;
+        mask.height = h;
+        const mctx = mask.getContext("2d");
+        const grad = mctx.createLinearGradient(startX, startY, endX, endY);
+
+        if (mode === "blur") {
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(transitionStart, "rgba(0,0,0,0)");
+          grad.addColorStop(transitionEnd, "rgba(0,0,0,1)");
+          grad.addColorStop(1, "rgba(0,0,0,1)");
+        } else if (mode === "sharp") {
+          grad.addColorStop(0, "rgba(0,0,0,1)");
+          grad.addColorStop(transitionStart, "rgba(0,0,0,1)");
+          grad.addColorStop(transitionEnd, "rgba(0,0,0,0)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+        } else {
+          grad.addColorStop(0, "rgba(0,0,0,1)");
+          grad.addColorStop(fadeStart, "rgba(0,0,0,1)");
+          grad.addColorStop(cutoff, "rgba(0,0,0,0)");
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+        }
+
+        mctx.fillStyle = grad;
+        mctx.fillRect(0, 0, w, h);
+        return mask;
+      }
+
+      function createMaskedReflectionLayer(source, masks) {
+        const out = document.createElement("canvas");
+        out.width = source.width;
+        out.height = source.height;
+        const outCtx = out.getContext("2d");
+        outCtx.clearRect(0, 0, out.width, out.height);
+        outCtx.drawImage(source, 0, 0);
+        outCtx.globalCompositeOperation = "destination-in";
+        masks.forEach(mask => outCtx.drawImage(mask, 0, 0));
+        outCtx.globalCompositeOperation = "source-over";
+        return out;
+      }
+
+      function markItemPixelsChanged(item) {
+        if (!item) return;
+        item.renderVersion = (item.renderVersion || 0) + 1;
+        item._reflectionCacheKey = null;
+        item._reflectionCacheCanvas = null;
+      }
+
+      function drawReflection(item, image, rect, options) {
+        const metrics = getReflectionMetrics(rect, options);
+        const drawW = metrics.drawW;
+        const drawH = metrics.drawH;
+        const { sx, sy, sw, sh } = getSourceTrimRect(item);
+
+        const cacheKey = [
+          item.renderVersion || 0,
+          image.width || image.naturalWidth || 0,
+          image.height || image.naturalHeight || 0,
+          sx,
+          sy,
+          sw,
+          sh,
+          drawW.toFixed(2),
+          drawH.toFixed(2),
+          metrics.totalW,
+          metrics.totalH,
+          Number(options.height || 0).toFixed(3),
+          Number(options.blur || 0).toFixed(2),
+          Number(options.fade || 0).toFixed(3),
+          Number(options.fadeAngle || 90).toFixed(2),
+          Number(options.angle || 0).toFixed(2),
+          Number(options.rotation || 0).toFixed(2),
+          Number(options.zoom || 1).toFixed(3)
+        ].join("|");
+
+        let off = item._reflectionCacheCanvas;
+
+        if (!off || item._reflectionCacheKey !== cacheKey) {
+          off = document.createElement("canvas");
+          off.width = metrics.totalW;
+          off.height = metrics.totalH;
+          const octx = off.getContext("2d");
+          const cx = off.width / 2;
+          const cy = off.height / 2;
+
+          const base = document.createElement("canvas");
+          base.width = off.width;
+          base.height = off.height;
+          const baseCtx = base.getContext("2d");
+          baseCtx.clearRect(0, 0, base.width, base.height);
+          baseCtx.save();
+          baseCtx.translate(cx, cy);
+          baseCtx.rotate(((options.angle + options.rotation) * Math.PI) / 180);
+          baseCtx.scale(1, -1);
+          baseCtx.drawImage(image, sx, sy, sw, sh, -drawW / 2, -drawH / 2, drawW, drawH);
+          baseCtx.restore();
+
+          const heightFactor = Math.max(0.1, Math.min(1, Number(options.height ?? 1)));
+          const fadeStrength = Math.max(0, Math.min(1, Number(options.fade ?? 0)));
+          const heightMask = createReflectionAxisMask(off.width, off.height, options.fadeAngle, heightFactor, fadeStrength, "height");
+
+          octx.clearRect(0, 0, off.width, off.height);
+
+          if (options.blur > 0) {
+            const blurred = document.createElement("canvas");
+            blurred.width = off.width;
+            blurred.height = off.height;
+            const blurredCtx = blurred.getContext("2d");
+            blurredCtx.clearRect(0, 0, blurred.width, blurred.height);
+            blurredCtx.filter = `blur(${Math.max(0, Number(options.blur || 0))}px)`;
+            blurredCtx.drawImage(base, 0, 0);
+            blurredCtx.filter = "none";
+
+            const sharpMask = createReflectionAxisMask(off.width, off.height, options.fadeAngle, heightFactor, fadeStrength, "sharp");
+            const blurMask = createReflectionAxisMask(off.width, off.height, options.fadeAngle, heightFactor, fadeStrength, "blur");
+
+            const sharpLayer = createMaskedReflectionLayer(base, [heightMask, sharpMask]);
+            const blurLayer = createMaskedReflectionLayer(blurred, [heightMask, blurMask]);
+
+            octx.drawImage(sharpLayer, 0, 0);
+            octx.drawImage(blurLayer, 0, 0);
+          } else {
+            const layer = createMaskedReflectionLayer(base, [heightMask]);
+            octx.drawImage(layer, 0, 0);
+          }
+
+          item._reflectionCacheKey = cacheKey;
+          item._reflectionCacheCanvas = off;
+        }
+
+        const drawX = rect.cx + options.x - off.width / 2;
+        const drawY = rect.cy + options.y - off.height / 2;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, options.opacity));
+        ctx.drawImage(off, drawX, drawY);
+        ctx.restore();
+
+        return { x: drawX, y: drawY, w: off.width, h: off.height };
+      }
+
+      function drawMainLayer(item, rect) {
+        drawShadowLayer(item, rect);
+        drawTrimmedImage(item, rect.x, rect.y, rect.w, rect.h, rect.rotation);
+      }
+
+      function drawCanvas() {
+        clearCanvas();
+        const item = getActiveItem();
+        if (!item || !item.cutoutImg) return;
+
+        const mainRect = getMainRect(item);
+        item._mainRect = {
+          x: mainRect.cx - mainRect.boundW / 2,
+          y: mainRect.cy - mainRect.boundH / 2,
+          w: mainRect.boundW,
+          h: mainRect.boundH
+        };
+        item._reflectionRect = null;
+
+        const reflection = getReflectionConfig(item);
+        if (reflection.enabled) {
+          item._reflectionRect = getReflectionRect(item, mainRect, reflection);
+          drawReflection(item, getDrawableSource(item), mainRect, reflection);
+        }
+
+        drawMainLayer(item, mainRect);
+        drawErasePreview();
+      }
+
+      function pointInRect(px, py, rect) {
+        return rect && px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h;
+      }
+
+      function getCanvasPointer(event) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (event.clientX - rect.left) * (canvas.width / rect.width),
+          y: (event.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function getPointerTarget(item, point) {
+        if (!item) return null;
+        if (item.reflectionEnabled && pointInRect(point.x, point.y, item._reflectionRect)) return "reflection";
+        if (pointInRect(point.x, point.y, item._mainRect)) return "main";
+        return null;
+      }
+
+      function fileToDataURL(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function createImageFromCanvas(sourceCanvas) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = sourceCanvas.toDataURL("image/png");
+        });
+      }
+
+      function imageToCanvas(img) {
+        const c = document.createElement("canvas");
+        c.width = img.naturalWidth || img.width;
+        c.height = img.naturalHeight || img.height;
+        const cctx = c.getContext("2d", { willReadFrequently: true });
+        cctx.drawImage(img, 0, 0);
+        return c;
+      }
+
+      function canvasToBlob(canvasEl, type = "image/png") {
+        return new Promise(resolve => canvasEl.toBlob(resolve, type));
+      }
+
+      function createCanvasCopy(source) {
+        const c = document.createElement("canvas");
+        c.width = source.width;
+        c.height = source.height;
+        const cctx = c.getContext("2d", { willReadFrequently: true });
+        cctx.drawImage(source, 0, 0);
+        return c;
+      }
+
+      function pushEraseHistory(item) {
+        if (!item.editHistory) item.editHistory = [];
+        if (!item.editableCutoutCanvas) return;
+        item.editHistory.push(createCanvasCopy(item.editableCutoutCanvas));
+        if (item.editHistory.length > 20) item.editHistory.shift();
+      }
+
+      function ensureEditableCutout(item) {
+        if (!item?.cutoutImg) return false;
+        if (!item.editableCutoutCanvas) {
+          item.editableCutoutCanvas = document.createElement("canvas");
+          item.editableCutoutCanvas.width = item.cutoutImg.width;
+          item.editableCutoutCanvas.height = item.cutoutImg.height;
+          item.editableCutoutCtx = item.editableCutoutCanvas.getContext("2d", { willReadFrequently: true });
+          item.editableCutoutCtx.drawImage(item.cutoutImg, 0, 0);
+          item.editHistory = [];
+        }
+        return true;
+      }
+
+      async function syncEditablePreview(item) {
+        if (!item?.editableCutoutCanvas) return;
+        item.cutoutSrc = item.editableCutoutCanvas.toDataURL("image/png");
+        item.cutoutBlob = await canvasToBlob(item.editableCutoutCanvas, "image/png");
+        item.cutoutImg = await createImageFromCanvas(item.editableCutoutCanvas);
+        updateItemThumbnail(item, item.editableCutoutCanvas);
+        refreshThumbs();
+      }
+
+      function mapCanvasPointToSource(item, targetKey, px, py) {
+        const src = getDrawableSource(item);
+        if (!src) return null;
+        const { sx, sy, sw, sh } = getSourceTrimRect(item);
+
+        if (targetKey === "main") {
+          const rect = getMainRect(item);
+          const localX = px - rect.cx;
+          const localY = py - rect.cy;
+          const angle = -(rect.rotation * Math.PI / 180);
+          const rx = localX * Math.cos(angle) - localY * Math.sin(angle);
+          const ry = localX * Math.sin(angle) + localY * Math.cos(angle);
+          const nx = (rx + rect.w / 2) / rect.w;
+          const ny = (ry + rect.h / 2) / rect.h;
+          if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
+          return { x: sx + nx * sw, y: sy + ny * sh, radiusScale: sw / rect.w };
+        }
+
+        const baseRect = getMainRect(item);
+        const refl = getReflectionConfig(item);
+        const metrics = getReflectionMetrics(baseRect, refl);
+        const drawW = metrics.drawW;
+        const drawH = metrics.drawH;
+        const drawX = baseRect.cx + refl.x - metrics.totalW / 2;
+        const drawY = baseRect.cy + refl.y - metrics.totalH / 2;
+        const offX = px - drawX;
+        const offY = py - drawY;
+        if (offX < 0 || offX > metrics.totalW || offY < 0 || offY > metrics.totalH) return null;
+
+        const localX = offX - metrics.totalW / 2;
+        const localY = offY - metrics.totalH / 2;
+        const angle = -(((refl.angle + refl.rotation) * Math.PI) / 180);
+        const rotatedX = localX * Math.cos(angle) - localY * Math.sin(angle);
+        const rotatedY = localX * Math.sin(angle) + localY * Math.cos(angle);
+        const unflippedX = rotatedX;
+        const unflippedY = -rotatedY;
+        const nx = (unflippedX + drawW / 2) / drawW;
+        const ny = (unflippedY + drawH / 2) / drawH;
+        if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
+        return { x: sx + nx * sw, y: sy + ny * sh, radiusScale: sw / drawW };
+      }
+
+      function eraseCircleOnItem(item, targetKey, px, py, brushSize) {
+        if (!ensureEditableCutout(item)) return false;
+        const mapped = mapCanvasPointToSource(item, targetKey, px, py);
+        if (!mapped) return false;
+        const ectx = item.editableCutoutCtx;
+        const radius = Math.max(1, brushSize * mapped.radiusScale * 0.5);
+        ectx.save();
+        ectx.globalCompositeOperation = "destination-out";
+        const grad = ectx.createRadialGradient(mapped.x, mapped.y, 0, mapped.x, mapped.y, radius);
+        grad.addColorStop(0, "rgba(0,0,0,1)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ectx.fillStyle = grad;
+        ectx.beginPath();
+        ectx.arc(mapped.x, mapped.y, radius, 0, Math.PI * 2);
+        ectx.fill();
+        ectx.restore();
+        return true;
+      }
+
+      function eraseLineOnItem(item, targetKey, from, to, brushSize) {
+        const dist = Math.hypot(to.x - from.x, to.y - from.y);
+        const step = Math.max(1, brushSize * 0.2);
+        const count = Math.max(1, Math.ceil(dist / step));
+        let changed = false;
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const x = from.x + (to.x - from.x) * t;
+          const y = from.y + (to.y - from.y) * t;
+          if (eraseCircleOnItem(item, targetKey, x, y, brushSize)) changed = true;
+        }
+        return changed;
+      }
+
+      function updateCanvasCursor() {
+        canvas.style.cursor = canvasTool === "erase" || canvasTool === "restore" ? "none" : "grab";
+        dragToolBtn.classList.toggle("secondary", canvasTool !== "drag");
+        eraseToolBtn.classList.toggle("secondary", canvasTool !== "erase");
+        restoreToolBtn.classList.toggle("secondary", canvasTool !== "restore");
+      }
+
+      function drawErasePreview() {
+        const item = getActiveItem();
+        if (!item || !item.cutoutImg) return;
+        if (canvasTool !== "erase" && canvasTool !== "restore") return;
+        if (!erasePreviewPoint || !erasePreviewTarget) return;
+
+        const brushSize = parseFloat(controls.eraseBrushSize.value) || 40;
+        const radius = brushSize / 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(erasePreviewPoint.x, erasePreviewPoint.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(erasePreviewPoint.x, erasePreviewPoint.y, Math.max(1, radius - 1), 0, Math.PI * 2);
+        ctx.strokeStyle = canvasTool === "restore" ? "rgba(34,197,94,0.95)" : "rgba(37,99,235,0.95)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function clampCanvasPoint(point) {
+        return {
+          x: Math.max(0, Math.min(canvas.width, point.x)),
+          y: Math.max(0, Math.min(canvas.height, point.y))
+        };
+      }
+
+      function normalizeSelectionRect(rect) {
+        if (!rect) return null;
+        const x = Math.min(rect.x1, rect.x2);
+        const y = Math.min(rect.y1, rect.y2);
+        const w = Math.abs(rect.x2 - rect.x1);
+        const h = Math.abs(rect.y2 - rect.y1);
+        return { x, y, w, h };
+      }
+
+      function drawSelectionOverlay() {
+        const rect = normalizeSelectionRect(selectionRect);
+        if (!rect || rect.w < 1 || rect.h < 1) return;
+        ctx.save();
+        ctx.fillStyle = "rgba(96,165,250,0.14)";
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([14, 8]);
+        ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+        ctx.strokeStyle = "rgba(37,99,235,0.95)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.strokeRect(rect.x + 1, rect.y + 1, Math.max(0, rect.w - 2), Math.max(0, rect.h - 2));
+        ctx.restore();
+      }
+
+      function sourcePointToMainCanvasPoint(item, sourceX, sourceY) {
+        const src = getDrawableSource(item);
+        if (!src) return null;
+        const { sx, sy, sw, sh } = getSourceTrimRect(item);
+        const nx = (sourceX - sx) / sw;
+        const ny = (sourceY - sy) / sh;
+        if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null;
+        const rect = getMainRect(item);
+        const localX = nx * rect.w - rect.w / 2;
+        const localY = ny * rect.h - rect.h / 2;
+        const angle = rect.rotation * Math.PI / 180;
+        return {
+          x: rect.cx + localX * Math.cos(angle) - localY * Math.sin(angle),
+          y: rect.cy + localX * Math.sin(angle) + localY * Math.cos(angle)
+        };
+      }
+
+      function getOriginalCanvasForItem(item, width, height) {
+        const originalCanvas = document.createElement("canvas");
+        originalCanvas.width = width;
+        originalCanvas.height = height;
+        const originalCtx = originalCanvas.getContext("2d", { willReadFrequently: true });
+        originalCtx.clearRect(0, 0, width, height);
+        if (item.originalImg) originalCtx.drawImage(item.originalImg, 0, 0, width, height);
+        return originalCanvas;
+      }
+
+      function getOriginalRestoreCanvasForItem(item, width, height) {
+        if (
+          !item.originalRestoreCanvas ||
+          item.originalRestoreCanvas.width !== width ||
+          item.originalRestoreCanvas.height !== height
+        ) {
+          item.originalRestoreCanvas = getOriginalCanvasForItem(item, width, height);
+        }
+        return item.originalRestoreCanvas;
+      }
+
+      function restoreCircleOnItem(item, targetKey, px, py, brushSize) {
+        if (!ensureEditableCutout(item)) return false;
+        const mapped = mapCanvasPointToSource(item, targetKey, px, py);
+        if (!mapped) return false;
+
+        const ectx = item.editableCutoutCtx;
+        const sourceWidth = item.editableCutoutCanvas.width;
+        const sourceHeight = item.editableCutoutCanvas.height;
+        const originalCanvas = getOriginalRestoreCanvasForItem(item, sourceWidth, sourceHeight);
+        const radius = Math.max(1, brushSize * mapped.radiusScale * 0.5);
+        const diameter = Math.max(2, Math.ceil(radius * 2));
+        const startX = Math.round(mapped.x - radius);
+        const startY = Math.round(mapped.y - radius);
+        const sourceX = Math.max(0, startX);
+        const sourceY = Math.max(0, startY);
+        const sourceEndX = Math.min(sourceWidth, startX + diameter);
+        const sourceEndY = Math.min(sourceHeight, startY + diameter);
+        const sourceW = sourceEndX - sourceX;
+        const sourceH = sourceEndY - sourceY;
+
+        if (sourceW <= 0 || sourceH <= 0) return false;
+
+        const brushCanvas = document.createElement("canvas");
+        brushCanvas.width = diameter;
+        brushCanvas.height = diameter;
+        const bctx = brushCanvas.getContext("2d", { willReadFrequently: true });
+        const drawX = sourceX - startX;
+        const drawY = sourceY - startY;
+
+        bctx.clearRect(0, 0, diameter, diameter);
+        bctx.drawImage(originalCanvas, sourceX, sourceY, sourceW, sourceH, drawX, drawY, sourceW, sourceH);
+        bctx.globalCompositeOperation = "destination-in";
+        const grad = bctx.createRadialGradient(radius, radius, 0, radius, radius, radius);
+        grad.addColorStop(0, "rgba(0,0,0,1)");
+        grad.addColorStop(0.72, "rgba(0,0,0,1)");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        bctx.fillStyle = grad;
+        bctx.fillRect(0, 0, diameter, diameter);
+
+        ectx.save();
+        ectx.globalCompositeOperation = "source-over";
+        ectx.drawImage(brushCanvas, startX, startY);
+        ectx.restore();
+        return true;
+      }
+
+      function applyBrushCircleOnItem(item, targetKey, px, py, brushSize, mode) {
+        if (mode === "restore") return restoreCircleOnItem(item, targetKey, px, py, brushSize);
+        return eraseCircleOnItem(item, targetKey, px, py, brushSize);
+      }
+
+      function applyBrushLineOnItem(item, targetKey, from, to, brushSize, mode) {
+        const dist = Math.hypot(to.x - from.x, to.y - from.y);
+        const step = Math.max(1, brushSize * 0.2);
+        const count = Math.max(1, Math.ceil(dist / step));
+        let changed = false;
+        for (let i = 0; i <= count; i++) {
+          const t = i / count;
+          const x = from.x + (to.x - from.x) * t;
+          const y = from.y + (to.y - from.y) * t;
+          if (applyBrushCircleOnItem(item, targetKey, x, y, brushSize, mode)) changed = true;
+        }
+        return changed;
+      }
+
+      async function applySelectionEditToItem(item, mode) {
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi puwedeng gamitin ang selection tool.")) return;
+        if (!selectionRect) return setStatus("Walang selected area. Use Select Mode, then drag a box on the canvas.");
+        const rect = normalizeSelectionRect(selectionRect);
+        if (!rect || rect.w < 3 || rect.h < 3) return setStatus("Selected area is too small.");
+        if (!ensureEditableCutout(item)) return setStatus("Image is not ready yet.");
+
+        const { sx, sy, sw, sh } = getSourceTrimRect(item);
+        const sourceWidth = item.editableCutoutCanvas.width;
+        const sourceHeight = item.editableCutoutCanvas.height;
+        const startX = Math.max(0, Math.floor(sx));
+        const startY = Math.max(0, Math.floor(sy));
+        const endX = Math.min(sourceWidth, Math.ceil(sx + sw));
+        const endY = Math.min(sourceHeight, Math.ceil(sy + sh));
+        const ectx = item.editableCutoutCtx;
+        const editableImageData = ectx.getImageData(0, 0, sourceWidth, sourceHeight);
+        const editableData = editableImageData.data;
+        let originalData = null;
+
+        if (mode === "restore") {
+          const originalCanvas = getOriginalCanvasForItem(item, sourceWidth, sourceHeight);
+          originalData = originalCanvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, sourceWidth, sourceHeight).data;
+        }
+
+        let changedPixels = 0;
+        for (let yy = startY; yy < endY; yy++) {
+          for (let xx = startX; xx < endX; xx++) {
+            const canvasPoint = sourcePointToMainCanvasPoint(item, xx + 0.5, yy + 0.5);
+            if (!canvasPoint) continue;
+            if (canvasPoint.x < rect.x || canvasPoint.x > rect.x + rect.w || canvasPoint.y < rect.y || canvasPoint.y > rect.y + rect.h) continue;
+            const idx = (yy * sourceWidth + xx) * 4;
+            if (mode === "remove") {
+              if (editableData[idx + 3] !== 0) {
+                editableData[idx + 3] = 0;
+                changedPixels++;
+              }
+            } else {
+              if (!originalData) continue;
+              if (
+                editableData[idx] !== originalData[idx] ||
+                editableData[idx + 1] !== originalData[idx + 1] ||
+                editableData[idx + 2] !== originalData[idx + 2] ||
+                editableData[idx + 3] !== originalData[idx + 3]
+              ) {
+                editableData[idx] = originalData[idx];
+                editableData[idx + 1] = originalData[idx + 1];
+                editableData[idx + 2] = originalData[idx + 2];
+                editableData[idx + 3] = originalData[idx + 3];
+                changedPixels++;
+              }
+            }
+          }
+        }
+
+        if (!changedPixels) return setStatus("Selection did not change any visible part of the main image.");
+        pushEraseHistory(item);
+        ectx.putImageData(editableImageData, 0, 0);
+        await syncEditablePreview(item);
+        drawCanvas();
+        setStatus(`${mode === "remove" ? "Removed" : "Restored"} selected area on ${item.name}.`);
+      }
+
+      function getBackgroundRemovalSettings() {
+        return {
+          whiteThreshold: Math.max(0, Math.min(255, parseInt(controls.instantTolerance.value, 10) || 245)),
+          tolerance: Math.max(0, Math.min(50, parseInt(controls.maskRestore.value, 10) || 0)),
+          edgeSmoothing: Math.max(0, Math.min(10, parseInt(controls.maskEdgeTolerance.value, 10) || 0)),
+          erodeEdge: Math.max(0, Math.min(10, parseInt(controls.maskSmooth.value, 10) || 0)),
+          featherEdge: Math.max(0, Math.min(20, parseInt(controls.maskTrim.value, 10) || 0)),
+          alphaCutoff: Math.max(0, Math.min(255, parseInt(controls.alphaCutoff.value, 10) || 0)),
+          despeckle: Math.max(0, Math.min(10, parseInt(controls.despeckle.value, 10) || 0))
+        };
+      }
+
+      function boxBlurAlpha(alpha, w, h, radius) {
+        if (radius <= 0) return alpha;
+        const out = new Uint8ClampedArray(alpha.length);
+        const r = radius | 0;
+        const tmp = new Uint8ClampedArray(alpha.length);
+
+        for (let yy = 0; yy < h; yy++) {
+          let sum = 0;
+          const row = yy * w;
+          for (let xx = -r; xx <= r; xx++) {
+            const x2 = Math.max(0, Math.min(w - 1, xx));
+            sum += alpha[row + x2];
+          }
+          for (let xx = 0; xx < w; xx++) {
+            tmp[row + xx] = sum / (2 * r + 1);
+            const x1 = xx - r;
+            const x3 = xx + r + 1;
+            sum -= alpha[row + Math.max(0, x1)];
+            sum += alpha[row + Math.min(w - 1, x3)];
+          }
+        }
+
+        for (let xx = 0; xx < w; xx++) {
+          let sum = 0;
+          for (let yy = -r; yy <= r; yy++) {
+            const y2 = Math.max(0, Math.min(h - 1, yy));
+            sum += tmp[y2 * w + xx];
+          }
+          for (let yy = 0; yy < h; yy++) {
+            out[yy * w + xx] = sum / (2 * r + 1);
+            const y1 = yy - r;
+            const y3 = yy + r + 1;
+            sum -= tmp[Math.max(0, y1) * w + xx];
+            sum += tmp[Math.min(h - 1, y3) * w + xx];
+          }
+        }
+
+        return out;
+      }
+
+      function erodeAlphaByRadius(alpha, w, h, radius) {
+        if (radius <= 0) return alpha;
+        const out = new Uint8ClampedArray(alpha);
+        const r = radius | 0;
+
+        for (let yy = 0; yy < h; yy++) {
+          for (let xx = 0; xx < w; xx++) {
+            const p = yy * w + xx;
+            if (alpha[p] === 0) continue;
+            let nearTransparent = false;
+            for (let dy = -r; dy <= r && !nearTransparent; dy++) {
+              for (let dx = -r; dx <= r && !nearTransparent; dx++) {
+                const nx = xx + dx;
+                const ny = yy + dy;
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                  if (alpha[ny * w + nx] === 0) nearTransparent = true;
+                }
+              }
+            }
+            if (nearTransparent) out[p] = 0;
+          }
+        }
+
+        return out;
+      }
+
+      function despeckleAlpha(alpha, w, h, level) {
+        if (level <= 0) return alpha;
+        const out = new Uint8ClampedArray(alpha);
+        const minNeighbors = Math.min(8, level * 2);
+
+        for (let yy = 1; yy < h - 1; yy++) {
+          for (let xx = 1; xx < w - 1; xx++) {
+            const p = yy * w + xx;
+            if (alpha[p] === 0) continue;
+            let count = 0;
+            for (let dy = -1; dy <= 1; dy++) {
+              for (let dx = -1; dx <= 1; dx++) {
+                if (dx === 0 && dy === 0) continue;
+                if (alpha[(yy + dy) * w + (xx + dx)] > 0) count++;
+              }
+            }
+            if (count < minNeighbors) out[p] = 0;
+          }
+        }
+
+        return out;
+      }
+
+      function refineAlphaArray(alpha, w, h, settings) {
+        let out = new Uint8ClampedArray(alpha);
+
+        if (settings.erodeEdge > 0) {
+          out = erodeAlphaByRadius(out, w, h, settings.erodeEdge);
+        }
+
+        if (settings.despeckle > 0) {
+          out = despeckleAlpha(out, w, h, settings.despeckle);
+        }
+
+        if (settings.edgeSmoothing > 0) {
+          out = boxBlurAlpha(out, w, h, settings.edgeSmoothing);
+        }
+
+        if (settings.featherEdge > 0) {
+          const featherRadius = Math.max(1, Math.round(settings.featherEdge / 2));
+          out = boxBlurAlpha(out, w, h, featherRadius);
+        }
+
+        if (settings.alphaCutoff > 0) {
+          const cut = Math.min(255, Math.round(settings.alphaCutoff * 1.25));
+          for (let i = 0; i < out.length; i++) {
+            const a = out[i];
+            out[i] = a < cut ? 0 : a;
+          }
+        }
+
+        return out;
+      }
+
+      function applyAlphaToImageData(data, alphaArr) {
+        for (let i = 0; i < alphaArr.length; i++) {
+          data[i * 4 + 3] = alphaArr[i];
+        }
+      }
+
+      function removeWhiteConnectedBackgroundFromCanvas(sourceCanvas, settings) {
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = sourceCanvas.width;
+        tempCanvas.height = sourceCanvas.height;
+        const tempCtx = tempCanvas.getContext("2d", { willReadFrequently: true });
+        tempCtx.drawImage(sourceCanvas, 0, 0);
+
+        const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+        const data = imageData.data;
+        const imgWidth = tempCanvas.width;
+        const imgHeight = tempCanvas.height;
+
+        const threshold = settings.whiteThreshold;
+        const toleranceVal = settings.tolerance;
+
+        const isWhitePixel = new Uint8Array(imgWidth * imgHeight);
+        for (let yy = 0; yy < imgHeight; yy++) {
+          for (let xx = 0; xx < imgWidth; xx++) {
+            const idx = (yy * imgWidth + xx) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+            const a = data[idx + 3];
+            if (a === 0) continue;
+            const luminance = (r + g + b) / 3;
+            const variance = Math.max(Math.abs(r - g), Math.abs(g - b), Math.abs(r - b));
+            const isWhite = r >= threshold && g >= threshold && b >= threshold;
+            if (isWhite || (variance < toleranceVal && luminance >= threshold - toleranceVal)) {
+              isWhitePixel[yy * imgWidth + xx] = 1;
+            }
+          }
+        }
+
+        const isBackground = new Uint8Array(imgWidth * imgHeight);
+        const qx = new Int32Array(imgWidth * imgHeight);
+        const qy = new Int32Array(imgWidth * imgHeight);
+        let qh = 0;
+        let qt = 0;
+
+        function push(xx, yy) {
+          qx[qt] = xx;
+          qy[qt] = yy;
+          qt++;
+        }
+
+        for (let xx = 0; xx < imgWidth; xx++) {
+          if (isWhitePixel[xx]) {
+            isBackground[xx] = 1;
+            push(xx, 0);
+          }
+          const bIdx = (imgHeight - 1) * imgWidth + xx;
+          if (isWhitePixel[bIdx]) {
+            isBackground[bIdx] = 1;
+            push(xx, imgHeight - 1);
+          }
+        }
+
+        for (let yy = 0; yy < imgHeight; yy++) {
+          const lIdx = yy * imgWidth;
+          if (isWhitePixel[lIdx]) {
+            isBackground[lIdx] = 1;
+            push(0, yy);
+          }
+          const rIdx = yy * imgWidth + (imgWidth - 1);
+          if (isWhitePixel[rIdx]) {
+            isBackground[rIdx] = 1;
+            push(imgWidth - 1, yy);
+          }
+        }
+
+        while (qh < qt) {
+          const cx = qx[qh];
+          const cy = qy[qh];
+          qh++;
+
+          const nx1 = cx - 1;
+          const nx2 = cx + 1;
+          const ny1 = cy - 1;
+          const ny2 = cy + 1;
+
+          if (nx1 >= 0) {
+            const ni = cy * imgWidth + nx1;
+            if (isWhitePixel[ni] && !isBackground[ni]) {
+              isBackground[ni] = 1;
+              push(nx1, cy);
+            }
+          }
+
+          if (nx2 < imgWidth) {
+            const ni = cy * imgWidth + nx2;
+            if (isWhitePixel[ni] && !isBackground[ni]) {
+              isBackground[ni] = 1;
+              push(nx2, cy);
+            }
+          }
+
+          if (ny1 >= 0) {
+            const ni = ny1 * imgWidth + cx;
+            if (isWhitePixel[ni] && !isBackground[ni]) {
+              isBackground[ni] = 1;
+              push(cx, ny1);
+            }
+          }
+
+          if (ny2 < imgHeight) {
+            const ni = ny2 * imgWidth + cx;
+            if (isWhitePixel[ni] && !isBackground[ni]) {
+              isBackground[ni] = 1;
+              push(cx, ny2);
+            }
+          }
+        }
+
+        let alpha = new Uint8ClampedArray(imgWidth * imgHeight);
+        for (let i = 0; i < imgWidth * imgHeight; i++) {
+          alpha[i] = isBackground[i] ? 0 : data[i * 4 + 3];
+        }
+
+        alpha = refineAlphaArray(alpha, imgWidth, imgHeight, settings);
+        applyAlphaToImageData(data, alpha);
+        tempCtx.putImageData(imageData, 0, 0);
+
+        return tempCanvas;
+      }
+
+      async function buildProcessedCutoutFromRaw(rawImg, originalImg) {
+        const rawCanvas = imageToCanvas(rawImg);
+        const rawCtx = rawCanvas.getContext("2d", { willReadFrequently: true });
+        const w = rawCanvas.width;
+        const h = rawCanvas.height;
+        const rawImageData = rawCtx.getImageData(0, 0, w, h);
+        const rawData = rawImageData.data;
+
+        const originalCanvas = document.createElement("canvas");
+        originalCanvas.width = w;
+        originalCanvas.height = h;
+        const originalCtx = originalCanvas.getContext("2d", { willReadFrequently: true });
+        originalCtx.drawImage(originalImg, 0, 0, w, h);
+        const originalImageData = originalCtx.getImageData(0, 0, w, h);
+        const originalData = originalImageData.data;
+
+        let alpha = new Uint8ClampedArray(w * h);
+        for (let i = 0; i < w * h; i++) {
+          alpha[i] = rawData[i * 4 + 3];
+        }
+
+        alpha = refineAlphaArray(alpha, w, h, getBackgroundRemovalSettings());
+
+        const outCanvas = document.createElement("canvas");
+        outCanvas.width = w;
+        outCanvas.height = h;
+        const outCtx = outCanvas.getContext("2d", { willReadFrequently: true });
+        const outImageData = outCtx.createImageData(w, h);
+        const outData = outImageData.data;
+
+        for (let i = 0; i < w * h; i++) {
+          const idx = i * 4;
+          outData[idx] = originalData[idx];
+          outData[idx + 1] = originalData[idx + 1];
+          outData[idx + 2] = originalData[idx + 2];
+          outData[idx + 3] = alpha[i];
+        }
+
+        outCtx.putImageData(outImageData, 0, 0);
+        const blob = await canvasToBlob(outCanvas, "image/png");
+        const src = outCanvas.toDataURL("image/png");
+        const img = await createImageFromCanvas(outCanvas);
+        return { blob, src, img };
+      }
+
+      async function updateProcessedCutoutForItem(item) {
+        if (!item) return;
+
+        if (item.removalMode === "instant" && item.originalFile) {
+          const result = await removeBackgroundInstant(item.originalFile);
+          item.rawCutoutBlob = result.rawBlob;
+          item.rawCutoutSrc = result.rawSrc;
+          item.rawCutoutImg = result.rawImg;
+          item.cutoutBlob = result.blob;
+          item.cutoutSrc = result.src;
+          item.cutoutImg = result.img;
+          item.editableCutoutCanvas = null;
+          item.editableCutoutCtx = null;
+          item.editHistory = [];
+          updateItemThumbnail(item, result.img);
+          return;
+        }
+
+        if (!item.rawCutoutImg || !item.originalImg) return;
+        const processed = await buildProcessedCutoutFromRaw(item.rawCutoutImg, item.originalImg);
+        item.cutoutBlob = processed.blob;
+        item.cutoutSrc = processed.src;
+        item.cutoutImg = processed.img;
+        item.editableCutoutCanvas = null;
+        item.editableCutoutCtx = null;
+        item.editHistory = [];
+        updateItemThumbnail(item, processed.img);
+      }
+
+      function refreshMaskSettingsForCurrentItem() {
+        clearTimeout(maskSettingsDebounce);
+        maskSettingsDebounce = setTimeout(async () => {
+          const item = getActiveItem();
+          if (!item || !item.rawCutoutImg) return;
+          if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-update ang edge controls.")) return;
+          setStatus(`Updating edge controls: ${item.name}...`);
+          await updateProcessedCutoutForItem(item);
+          refreshThumbs();
+          drawCanvas();
+          setStatus(`Updated edge controls for ${item.name}.`);
+        }, 120);
+      }
+
+      async function removeBackgroundInstant(imageSource) {
+        const bitmap = await createImageBitmap(imageSource);
+        const sourceCanvas = document.createElement("canvas");
+        sourceCanvas.width = bitmap.width;
+        sourceCanvas.height = bitmap.height;
+        const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
+        sourceCtx.drawImage(bitmap, 0, 0);
+
+        const outCanvas = removeWhiteConnectedBackgroundFromCanvas(sourceCanvas, getBackgroundRemovalSettings());
+        const rawBlob = await canvasToBlob(outCanvas, "image/png");
+        const rawSrc = outCanvas.toDataURL("image/png");
+        const rawImg = await createImageFromCanvas(outCanvas);
+        const blob = rawBlob;
+        const src = rawSrc;
+        const img = rawImg;
+
+        return { rawBlob, rawSrc, rawImg, blob, src, img };
+      }
+
+      async function downscaleFileForBgRemoval(file, maxSize = MAX_BG_REMOVE_SIZE) {
+        const bitmap = await createImageBitmap(file);
+        const longestSide = Math.max(bitmap.width, bitmap.height);
+        if (longestSide <= maxSize) return file;
+        const scale = maxSize / longestSide;
+        const targetWidth = Math.round(bitmap.width * scale);
+        const targetHeight = Math.round(bitmap.height * scale);
+        const offscreen = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(targetWidth, targetHeight) : document.createElement("canvas");
+        offscreen.width = targetWidth;
+        offscreen.height = targetHeight;
+        const octx = offscreen.getContext("2d", { alpha: true });
+        octx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+        const blob = offscreen.convertToBlob
+          ? await offscreen.convertToBlob({ type: "image/png" })
+          : await new Promise(resolve => offscreen.toBlob(resolve, "image/png"));
+        return new File([blob], file.name.replace(/\.[^/.]+$/, "") + "_small.png", { type: "image/png" });
+      }
+
+      async function processBackgroundRemoval(file, itemIndex) {
+        try {
+          items[itemIndex].statusText = "Processing...";
+          refreshThumbs();
+          if (removeMode.value === "instant") {
+            const result = await removeBackgroundInstant(file);
+            Object.assign(items[itemIndex], {
+              rawCutoutBlob: result.rawBlob,
+              rawCutoutSrc: result.rawSrc,
+              rawCutoutImg: result.rawImg,
+              cutoutBlob: result.blob,
+              cutoutSrc: result.src,
+              cutoutImg: result.img,
+              statusText: "Ready (Instant)",
+              removalMode: "instant",
+              editableCutoutCanvas: null,
+              editableCutoutCtx: null,
+              editHistory: []
+            });
+            updateItemThumbnail(items[itemIndex], result.img);
+          } else {
+            items[itemIndex].statusText = "Preparing AI...";
+            refreshThumbs();
+            const smallerFile = await downscaleFileForBgRemoval(file, MAX_BG_REMOVE_SIZE);
+            const rawBlob = await removeBackground(smallerFile);
+            const rawUrl = URL.createObjectURL(rawBlob);
+            const rawImg = new Image();
+            await new Promise((resolve, reject) => {
+              rawImg.onload = resolve;
+              rawImg.onerror = reject;
+              rawImg.src = rawUrl;
+            });
+            const processed = await buildProcessedCutoutFromRaw(rawImg, items[itemIndex].originalImg);
+            Object.assign(items[itemIndex], {
+              rawCutoutBlob: rawBlob,
+              rawCutoutSrc: rawUrl,
+              rawCutoutImg: rawImg,
+              cutoutBlob: processed.blob,
+              cutoutSrc: processed.src,
+              cutoutImg: processed.img,
+              statusText: "Ready (AI)",
+              removalMode: "ai",
+              editableCutoutCanvas: null,
+              editableCutoutCtx: null,
+              editHistory: []
+            });
+            updateItemThumbnail(items[itemIndex], processed.img);
+          }
+          refreshThumbs();
+          drawCanvas();
+        } catch (error) {
+          console.error(error);
+          items[itemIndex].statusText = "Background removal failed";
+          refreshThumbs();
+          setStatus(`Failed background removal: ${items[itemIndex].name}`);
+        }
+      }
+
+      async function runWithConcurrency(taskFactories, limit = PROCESS_CONCURRENCY) {
+        const queue = [...taskFactories];
+        const workers = new Array(Math.min(limit, queue.length)).fill(0).map(async () => {
+          while (queue.length) {
+            const task = queue.shift();
+            if (task) await task();
+          }
+        });
+        await Promise.all(workers);
+      }
+
+      function updateImageNavigationButtons() {
+        const hasItems = items.length > 0;
+        const item = getActiveItem();
+        const allLocked = hasItems && items.every(item => item.locked);
+        prevImageBtn.disabled = !hasItems || activeIndex <= 0;
+        nextImageBtn.disabled = !hasItems || activeIndex >= items.length - 1;
+        lockCurrentBtn.disabled = !item || item.locked;
+        unlockCurrentBtn.disabled = !item || !item.locked;
+        toggleAllLockBtn.disabled = !hasItems;
+        toggleAllLockBtn.textContent = allLocked ? "Unlock All" : "Lock All";
+        toggleAllLockBtn.classList.toggle("secondary", allLocked);
+        toggleAllLockBtn.classList.toggle("warn", !allLocked);
+      }
+
+      function updateEditControlsState() {
+        const item = getActiveItem();
+        const locked = isItemLocked(item);
+        const hasItem = !!item;
+        editableElements.forEach(el => {
+          if (!el) return;
+          el.disabled = !hasItem || locked;
+        });
+        downloadCurrentBtn.disabled = !hasItem || !item?.cutoutImg;
+      }
+
+      function updateThumbActiveState() {
+        if (!thumbElements.length) return;
+        for (let i = 0; i < thumbElements.length; i++) {
+          thumbElements[i].classList.toggle("active", i === activeIndex);
+        }
+      }
+
+      function collectOverlaySettings(item) {
+        return {
+          imageTrim: item.imageTrim,
+          mainZoom: item.mainZoom,
+          mainX: item.mainX,
+          mainY: item.mainY,
+          mainRotation: item.mainRotation,
+          shadowEnabled: item.shadowEnabled,
+          shadowOpacity: item.shadowOpacity,
+          shadowBlur: item.shadowBlur,
+          shadowX: item.shadowX,
+          shadowY: item.shadowY,
+          shadowScale: item.shadowScale,
+          reflectionEnabled: item.reflectionEnabled,
+          reflectionHeight: item.reflectionHeight,
+          reflectionOpacity: item.reflectionOpacity,
+          reflectionBlur: item.reflectionBlur,
+          reflectionZoom: item.reflectionZoom,
+          reflectionX: item.reflectionX,
+          reflectionY: item.reflectionY,
+          reflectionRotation: item.reflectionRotation,
+          reflectionFade: item.reflectionFade,
+          reflectionFadeAngle: item.reflectionFadeAngle ?? 90,
+          reflectionAngle: item.reflectionAngle
+        };
+      }
+
+      function applyOverlaySettings(item, settings) {
+        item.imageTrim = settings.imageTrim;
+        item.mainZoom = settings.mainZoom;
+        item.mainX = settings.mainX;
+        item.mainY = settings.mainY;
+        item.mainRotation = settings.mainRotation;
+        item.shadowEnabled = settings.shadowEnabled;
+        item.shadowOpacity = settings.shadowOpacity;
+        item.shadowBlur = settings.shadowBlur;
+        item.shadowX = settings.shadowX;
+        item.shadowY = settings.shadowY;
+        item.shadowScale = settings.shadowScale;
+        item.reflectionEnabled = settings.reflectionEnabled;
+        item.reflectionHeight = settings.reflectionHeight;
+        item.reflectionOpacity = settings.reflectionOpacity;
+        item.reflectionBlur = settings.reflectionBlur;
+        item.reflectionZoom = settings.reflectionZoom;
+        item.reflectionX = settings.reflectionX;
+        item.reflectionY = settings.reflectionY;
+        item.reflectionRotation = settings.reflectionRotation;
+        item.reflectionFade = settings.reflectionFade;
+        item.reflectionFadeAngle = settings.reflectionFadeAngle ?? 90;
+        item.reflectionAngle = settings.reflectionAngle;
+      }
+
+      function refreshThumbs() {
+        if (!items.length) {
+          thumbElements = [];
+          imageList.innerHTML = '<div class="empty-list">Mag-upload ng images para automatic tanggal ang background at maging single image output na may optional reflection.</div>';
+          updateImageNavigationButtons();
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        thumbElements = [];
+
+        items.forEach((item, i) => {
+          const div = document.createElement("div");
+          div.className = "thumb" + (i === activeIndex ? " active" : "") + (item.locked ? " locked" : "");
+          const previewSrc = item.thumbSrc || item.cutoutSrc || item.originalSrc;
+          div.innerHTML = `
+            <img loading="lazy" decoding="async" src="${previewSrc}" alt="${item.name}">
+            <div>
+              <div class="thumb-top">
+                <div class="thumb-name">${item.name}</div>
+                ${item.locked ? '<span class="lock-chip">🔒 Locked</span>' : ''}
+              </div>
+              <div class="thumb-meta">
+                ${item.statusText || "Processing..."}<br>
+                ${item.reflectionEnabled ? "Reflection On" : "Reflection Off"}
+              </div>
+              <div class="thumb-actions">
+                <button class="thumb-action-btn secondary" data-lock-index="${i}" type="button">${item.locked ? "Unlock" : "Lock"}</button>
+                <button class="thumb-action-btn danger" data-delete-index="${i}" type="button" ${item.locked ? "disabled" : ""}>Delete</button>
+              </div>
+            </div>
+          `;
+          div.addEventListener("click", e => {
+            if (e.target.closest("button")) return;
+            setActiveItem(i);
+          });
+          thumbElements.push(div);
+          fragment.appendChild(div);
+        });
+
+        imageList.innerHTML = "";
+        imageList.appendChild(fragment);
+
+        imageList.querySelectorAll("[data-lock-index]").forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const index = parseInt(btn.dataset.lockIndex, 10);
+            const item = items[index];
+            if (!item) return;
+            item.locked = !item.locked;
+            refreshThumbs();
+            if (index === activeIndex) syncControls();
+            drawCanvas();
+            setStatus(`${item.name} ${item.locked ? "locked" : "unlocked"}.`);
+          };
+        });
+
+        imageList.querySelectorAll("[data-delete-index]").forEach(btn => {
+          btn.onclick = e => {
+            e.stopPropagation();
+            const index = parseInt(btn.dataset.deleteIndex, 10);
+            const item = items[index];
+            if (!item) return;
+            if (!confirm(`Delete "${item.name}"?`)) return;
+            deleteItem(index);
+          };
+        });
+
+        updateImageNavigationButtons();
+      }
+
+      function syncControls() {
+        const item = getActiveItem();
+        if (!item) {
+          updateEditControlsState();
+          updateImageNavigationButtons();
+          return;
+        }
+        setSliderPair("imageTrim", item.imageTrim || 0);
+        setSliderPair("mainZoom", item.mainZoom);
+        setSliderPair("mainRotation", item.mainRotation);
+        setSliderPair("shadowOpacity", item.shadowOpacity);
+        setSliderPair("shadowBlur", item.shadowBlur);
+        setSliderPair("shadowScale", item.shadowScale);
+        setSliderPair("reflectionHeight", item.reflectionHeight);
+        setSliderPair("reflectionOpacity", item.reflectionOpacity);
+        setSliderPair("reflectionBlur", item.reflectionBlur);
+        setSliderPair("reflectionFade", item.reflectionFade);
+        setSliderPair("reflectionFadeAngle", item.reflectionFadeAngle ?? 90);
+        setSliderPair("reflectionAngle", item.reflectionAngle);
+        shadowOnBtn.classList.toggle("secondary", item.shadowEnabled === false);
+        shadowOffBtn.classList.toggle("secondary", item.shadowEnabled === true);
+        toggleReflectionBtn.textContent = item.reflectionEnabled ? "Reflection On" : "Reflection Off";
+        updateEditControlsState();
+        updateImageNavigationButtons();
+      }
+
+      function setSliderPair(id, value) {
+        if (!controls[id] || !controls[id + "Num"]) return;
+        controls[id].value = value;
+        controls[id + "Num"].value = value;
+      }
+
+      function normalizeAngle180(angle) {
+        const normalized = ((angle + 180) % 360 + 360) % 360 - 180;
+        return normalized === -180 ? 180 : normalized;
+      }
+
+
+      function setActiveItem(index) {
+        if (index < 0 || index >= items.length) return;
+        const sameIndex = activeIndex === index;
+        activeIndex = index;
+        if (!sameIndex) {
+          selectionRect = null;
+          isSelecting = false;
+          selectionStartPoint = null;
+        }
+        if (!sameIndex && thumbElements.length === items.length) updateThumbActiveState();
+        else refreshThumbs();
+        syncControls();
+        drawCanvas();
+        const item = getActiveItem();
+        if (item) setStatus(`Selected: ${item.name}${item.locked ? " (Locked)" : ""}`);
+      }
+
+      function deleteItem(index) {
+        const item = items[index];
+        if (!item) return;
+        if (item.locked) return setStatus(`Locked ang ${item.name}. Hindi puwedeng i-delete.`);
+        const removedName = item.name;
+        items.splice(index, 1);
+        if (!items.length) {
+          activeIndex = -1;
+          refreshThumbs();
+          syncControls();
+          clearCanvas();
+          setStatus(`${removedName} deleted. Wala nang images.`);
+          return;
+        }
+        if (activeIndex >= items.length) activeIndex = items.length - 1;
+        if (index < activeIndex) activeIndex -= 1;
+        if (activeIndex < 0) activeIndex = 0;
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`${removedName} deleted.`);
+      }
+
+      async function addFiles(files) {
+        const startIndex = items.length;
+        let prepared = 0;
+        for (const file of files) {
+          const originalSrc = await fileToDataURL(file);
+          const img = new Image();
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = originalSrc;
+          });
+          items.push({
+            name: file.name,
+            originalFile: file,
+            originalSrc,
+            originalImg: img,
+            rawCutoutBlob: null,
+            rawCutoutSrc: null,
+            rawCutoutImg: null,
+            cutoutBlob: null,
+            cutoutSrc: null,
+            cutoutImg: null,
+            editableCutoutCanvas: null,
+            editableCutoutCtx: null,
+            editHistory: [],
+            statusText: "Queued",
+            removalMode: removeMode.value,
+            imageTrim: 0,
+            locked: false,
+            thumbSrc: createThumbnailSrc(img, THUMB_MAX_SIZE),
+            mainZoom: 1,
+            mainX: 0,
+            mainY: 0,
+            mainRotation: 0,
+            shadowEnabled: false,
+            shadowOpacity: 0.28,
+            shadowBlur: 24,
+            shadowX: 0,
+            shadowY: 28,
+            shadowScale: 1.02,
+            reflectionEnabled: false,
+            reflectionHeight: 0.45,
+            reflectionOpacity: 0.22,
+            reflectionBlur: 10,
+            reflectionZoom: 1,
+            reflectionX: 0,
+            reflectionY: 0,
+            reflectionRotation: 0,
+            reflectionFade: 1,
+            reflectionFadeAngle: 90,
+            reflectionAngle: 0,
+            _mainRect: null,
+            _reflectionRect: null
+          });
+          prepared++;
+          if (activeIndex === -1) activeIndex = 0;
+          refreshThumbs();
+          syncControls();
+          drawCanvas();
+          setStatus(`${prepared} / ${files.length} images queued.`);
+        }
+        const taskFactories = items.slice(startIndex).map((item, offset) => async () => {
+          await processBackgroundRemoval(item.originalFile, startIndex + offset);
+          const doneCount = items.filter(x => x.cutoutImg).length;
+          setStatus(`Processed ${doneCount} / ${items.length} images.`);
+        });
+        await runWithConcurrency(taskFactories, removeMode.value === "instant" ? 4 : PROCESS_CONCURRENCY);
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`Done. ${items.length} images ready.`);
+      }
+
+      function bindPair(id, onChange) {
+        const a = controls[id];
+        const b = controls[id + "Num"];
+        if (!a || !b) return;
+        const handler = value => {
+          a.value = value;
+          b.value = value;
+          onChange(parseFloat(value));
+        };
+        a.addEventListener("input", () => handler(a.value));
+        b.addEventListener("input", () => handler(b.value));
+      }
+
+      function updateItemAndRedraw(updater, lockedMessage = "Locked ang image na ito.") {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, lockedMessage)) return;
+        updater(item);
+        syncControls();
+        drawCanvas();
+      }
+
+      bindPair("instantTolerance", () => refreshMaskSettingsForCurrentItem());
+      bindPair("maskRestore", () => refreshMaskSettingsForCurrentItem());
+      bindPair("maskEdgeTolerance", () => refreshMaskSettingsForCurrentItem());
+      bindPair("maskSmooth", () => refreshMaskSettingsForCurrentItem());
+      bindPair("maskTrim", () => refreshMaskSettingsForCurrentItem());
+      bindPair("alphaCutoff", () => refreshMaskSettingsForCurrentItem());
+      bindPair("despeckle", () => refreshMaskSettingsForCurrentItem());
+      bindPair("imageTrim", v => updateItemAndRedraw(item => item.imageTrim = v, "Locked ang image na ito. Hindi ma-edit ang trim."));
+      bindPair("eraseBrushSize", () => {});
+      bindPair("mainZoom", v => updateItemAndRedraw(item => item.mainZoom = v, "Locked ang image na ito. Hindi ma-edit ang image."));
+      bindPair("mainRotation", v => updateItemAndRedraw(item => item.mainRotation = v, "Locked ang image na ito. Hindi ma-edit ang image."));
+      bindPair("shadowOpacity", v => updateItemAndRedraw(item => item.shadowOpacity = v, "Locked ang image na ito. Hindi ma-edit ang shadow."));
+      bindPair("shadowBlur", v => updateItemAndRedraw(item => item.shadowBlur = v, "Locked ang image na ito. Hindi ma-edit ang shadow."));
+      bindPair("shadowScale", v => updateItemAndRedraw(item => item.shadowScale = v, "Locked ang image na ito. Hindi ma-edit ang shadow."));
+      bindPair("reflectionHeight", v => updateItemAndRedraw(item => item.reflectionHeight = v, "Locked ang image na ito. Hindi ma-edit ang reflection."));
+      bindPair("reflectionOpacity", v => updateItemAndRedraw(item => item.reflectionOpacity = v, "Locked ang image na ito. Hindi ma-edit ang reflection."));
+      bindPair("reflectionBlur", v => updateItemAndRedraw(item => item.reflectionBlur = v, "Locked ang image na ito. Hindi ma-edit ang reflection."));
+      bindPair("reflectionFade", v => updateItemAndRedraw(item => item.reflectionFade = v, "Locked ang image na ito. Hindi ma-edit ang reflection."));
+      bindPair("reflectionFadeAngle", v => updateItemAndRedraw(item => item.reflectionFadeAngle = normalizeAngle180(v), "Locked ang image na ito. Hindi ma-edit ang reflection fade angle."));
+      bindPair("reflectionAngle", v => updateItemAndRedraw(item => item.reflectionAngle = v, "Locked ang image na ito. Hindi ma-edit ang reflection."));
+
+      copyOverlayBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!item) return setStatus("Walang selected image.");
+        copiedOverlay = JSON.parse(JSON.stringify(collectOverlaySettings(item)));
+        setStatus(`Settings copied from ${item.name}.`);
+      };
+
+      pasteOverlayAllBtn.onclick = () => {
+        if (!items.length) return setStatus("Walang images.");
+        if (!copiedOverlay) return setStatus("Wala pang naka-copy na settings.");
+        let pasted = 0;
+        items.forEach(item => {
+          if (item.locked) return;
+          applyOverlaySettings(item, copiedOverlay);
+          pasted++;
+        });
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`Settings pasted to ${pasted} unlocked image(s).`);
+      };
+
+      backgroundMode.onchange = () => {
+        drawCanvas();
+        if (backgroundMode.value === "custom" && !customBackgroundExportSafe) {
+          setStatus("Upload a background image first so downloads work correctly.");
+        }
+      };
+
+      customBackgroundUpload.onchange = async e => {
+        const file = e.target.files && e.target.files[0] ? e.target.files[0] : null;
+        if (!file) return;
+        if (!file.type || !file.type.startsWith("image/")) {
+          setStatus("Please upload an image file for the background.");
+          customBackgroundUpload.value = "";
+          return;
+        }
+        try {
+          await setCustomBackgroundFromFile(file);
+        } catch (error) {
+          console.error(error);
+          setStatus("Unable to load that background image.");
+        }
+        customBackgroundUpload.value = "";
+      };
+
+      applyEdgeToAllBtn.onclick = async () => {
+        const readyItems = items.filter(item => item.rawCutoutImg && !item.locked);
+        if (!readyItems.length) return setStatus("Walang ready unlocked images.");
+        setStatus(`Applying edge fix to ${readyItems.length} unlocked image(s)...`);
+        for (const item of readyItems) await updateProcessedCutoutForItem(item);
+        refreshThumbs();
+        drawCanvas();
+        setStatus(`Edge fix applied to ${readyItems.length} unlocked image(s).`);
+      };
+
+      centerMainBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-center ang image.")) return;
+        item.mainZoom = 1;
+        item.mainX = 0;
+        item.mainY = 0;
+        item.mainRotation = 0;
+        syncControls();
+        drawCanvas();
+        setStatus("Image centered.");
+      };
+
+      centerReflectionBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-center ang reflection.")) return;
+        item.reflectionZoom = 1;
+        item.reflectionRotation = 0;
+        item.reflectionAngle = 0;
+        centerReflectionToCanvas(item, true);
+        syncControls();
+        drawCanvas();
+        setStatus("Reflection centered on canvas.");
+      };
+
+      rotateReflection90Btn.onclick = () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-rotate ang reflection.")) return;
+        item.reflectionAngle = normalizeAngle180(Number(item.reflectionAngle || 0) + 90);
+        syncControls();
+        drawCanvas();
+        setStatus("Reflection rotated 90 degrees clockwise.");
+      };
+
+      shadowOnBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-edit ang shadow.")) return;
+        item.shadowEnabled = true;
+        syncControls();
+        drawCanvas();
+        setStatus("Shadow enabled.");
+      };
+
+      shadowOffBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-edit ang shadow.")) return;
+        item.shadowEnabled = false;
+        syncControls();
+        drawCanvas();
+        setStatus("Shadow disabled.");
+      };
+
+      toggleReflectionBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi ma-edit ang reflection.")) return;
+        const willEnable = !item.reflectionEnabled;
+        item.reflectionEnabled = willEnable;
+        if (willEnable) centerReflectionToCanvas(item, true);
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`Reflection ${item.reflectionEnabled ? "enabled and centered on canvas" : "disabled"}.`);
+      };
+
+      dragToolBtn.onclick = () => {
+        if (!ensureItemUnlocked(getActiveItem(), "Locked ang image na ito. Hindi puwedeng mag-drag.")) return;
+        canvasTool = "drag";
+        isErasing = false;
+        erasePreviewPoint = null;
+        erasePreviewTarget = null;
+        updateCanvasCursor();
+        drawCanvas();
+        setStatus("Canvas tool: Drag mode");
+      };
+
+      eraseToolBtn.onclick = () => {
+        if (!ensureItemUnlocked(getActiveItem(), "Locked ang image na ito. Hindi puwedeng mag-remove gamit ang brush.")) return;
+        canvasTool = "erase";
+        updateCanvasCursor();
+        drawCanvas();
+        setStatus("Canvas tool: Remove Brush. Paint areas to make them transparent.");
+      };
+
+      restoreToolBtn.onclick = () => {
+        if (!ensureItemUnlocked(getActiveItem(), "Locked ang image na ito. Hindi puwedeng mag-restore gamit ang brush.")) return;
+        canvasTool = "restore";
+        updateCanvasCursor();
+        drawCanvas();
+        setStatus("Canvas tool: Restore Brush. Paint areas to bring back the original uploaded pixels.");
+      };
+
+      eraseUndoBtn.onclick = async () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi puwedeng mag-undo erase.")) return;
+        if (!item.editHistory || !item.editHistory.length) return setStatus("Wala nang undo history.");
+        const prev = item.editHistory.pop();
+        item.editableCutoutCanvas = createCanvasCopy(prev);
+        item.editableCutoutCtx = item.editableCutoutCanvas.getContext("2d", { willReadFrequently: true });
+        await syncEditablePreview(item);
+        drawCanvas();
+        setStatus(`Undo erase: ${item.name}`);
+      };
+
+      eraseResetBtn.onclick = async () => {
+        const item = getActiveItem();
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi puwedeng i-reset ang erase.")) return;
+        if (!item.cutoutImg) return setStatus("Image is not ready yet.");
+        item.editableCutoutCanvas = null;
+        item.editableCutoutCtx = null;
+        item.editHistory = [];
+        await syncEditablePreview(item);
+        drawCanvas();
+        setStatus(`Edit reset: ${item.name}`);
+      };
+
+      toggleAllLockBtn.onclick = () => {
+        if (!items.length) return setStatus("Walang images.");
+        const allLocked = items.every(item => item.locked);
+        if (allLocked) {
+          if (!confirm(`Unlock all ${items.length} image(s)?`)) return;
+          items.forEach(item => item.locked = false);
+          refreshThumbs();
+          syncControls();
+          drawCanvas();
+          setStatus(`Unlocked ${items.length} image(s).`);
+          return;
+        }
+        if (!confirm(`Lock all ${items.length} image(s)?`)) return;
+        items.forEach(item => item.locked = true);
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`Locked ${items.length} image(s).`);
+      };
+
+      function getSafeCanvasDataURL() {
+        try {
+          return canvas.toDataURL("image/png");
+        } catch (error) {
+          console.error(error);
+          setStatus("Download failed because the background image is not export-safe. Upload the background using Upload Background Image, then download again.");
+          return null;
+        }
+      }
+
+      downloadCurrentBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!item || !item.cutoutImg) return setStatus("Current image is not ready yet.");
+        drawCanvas();
+        const dataURL = getSafeCanvasDataURL();
+        if (!dataURL) return;
+        const link = document.createElement("a");
+        const cleanName = item.name.replace(/\.[^/.]+$/, "");
+        link.download = `${cleanName}.JPG`;
+        link.href = dataURL;
+        link.click();
+      };
+
+      downloadAllBtn.onclick = async () => {
+        if (!items.length) return setStatus("Walang images to download.");
+        if (items.some(item => !item.cutoutImg)) return setStatus("May images pang hindi tapos i-process.");
+        const zip = new JSZip();
+        const prevIndex = activeIndex;
+        setStatus("Preparing ZIP...");
+        for (let i = 0; i < items.length; i++) {
+          activeIndex = i;
+          if (thumbElements.length === items.length) updateThumbActiveState();
+          else refreshThumbs();
+          syncControls();
+          drawCanvas();
+          const item = items[i];
+          const cleanName = item.name.replace(/\.[^/.]+$/, "");
+          const dataURL = getSafeCanvasDataURL();
+          if (!dataURL) {
+            activeIndex = prevIndex;
+            if (activeIndex >= 0) {
+              if (thumbElements.length === items.length) updateThumbActiveState();
+              else refreshThumbs();
+              syncControls();
+            }
+            drawCanvas();
+            return;
+          }
+          const data = dataURL.split(",")[1];
+          zip.file(`${cleanName}.JPG`, data, { base64: true });
+        }
+        activeIndex = prevIndex;
+        if (activeIndex >= 0) {
+          if (thumbElements.length === items.length) updateThumbActiveState();
+          else refreshThumbs();
+          syncControls();
+        }
+        drawCanvas();
+        const content = await zip.generateAsync({ type: "blob" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(content);
+        link.href = url;
+        link.download = `single_image_${backgroundMode.value}.zip`;
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatus(`ZIP ready. ${items.length} images exported.`);
+      };
+
+      prevImageBtn.onclick = () => {
+        if (activeIndex > 0) setActiveItem(activeIndex - 1);
+      };
+
+      nextImageBtn.onclick = () => {
+        if (activeIndex >= 0 && activeIndex < items.length - 1) setActiveItem(activeIndex + 1);
+      };
+
+      lockCurrentBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!item) return setStatus("Walang selected image.");
+        if (item.locked) return setStatus(`${item.name} is already locked.`);
+        item.locked = true;
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`${item.name} locked.`);
+      };
+
+      unlockCurrentBtn.onclick = () => {
+        const item = getActiveItem();
+        if (!item) return setStatus("Walang selected image.");
+        if (!item.locked) return setStatus(`${item.name} is already unlocked.`);
+        item.locked = false;
+        refreshThumbs();
+        syncControls();
+        drawCanvas();
+        setStatus(`${item.name} unlocked.`);
+      };
+
+      canvas.addEventListener("mousedown", e => {
+        const item = getActiveItem();
+        if (!item || !item.cutoutImg) return;
+        if (!ensureItemUnlocked(item, "Locked ang image na ito. Hindi puwedeng gamitin sa canvas.")) return;
+        const p = clampCanvasPoint(getCanvasPointer(e));
+
+        const pointerTarget = getPointerTarget(item, p);
+        if (!pointerTarget) return;
+
+        if (canvasTool === "erase" || canvasTool === "restore") {
+          ensureEditableCutout(item);
+          pushEraseHistory(item);
+          isErasing = true;
+          lastErasePoint = p;
+          dragTarget = pointerTarget;
+          const brushSize = parseFloat(controls.eraseBrushSize.value);
+          applyBrushCircleOnItem(item, pointerTarget, p.x, p.y, brushSize, canvasTool);
+          drawCanvas();
+          setStatus(`${canvasTool === "restore" ? "Restoring" : "Removing"}: ${item.name}`);
+          return;
+        }
+
+        isDragging = true;
+        dragTarget = pointerTarget;
+        dragStartX = p.x;
+        dragStartY = p.y;
+        if (pointerTarget === "main") {
+          startTargetX = item.mainX;
+          startTargetY = item.mainY;
+        } else {
+          startTargetX = item.reflectionX;
+          startTargetY = item.reflectionY;
+        }
+      });
+
+      window.addEventListener("mousemove", e => {
+        const item = getActiveItem();
+        if (!item || !item.cutoutImg) return;
+        const p = clampCanvasPoint(getCanvasPointer(e));
+
+        erasePreviewPoint = p;
+        erasePreviewTarget = getPointerTarget(item, p);
+
+        if (isErasing) {
+          const brushSize = parseFloat(controls.eraseBrushSize.value);
+          if (lastErasePoint) applyBrushLineOnItem(item, dragTarget, lastErasePoint, p, brushSize, canvasTool);
+          else applyBrushCircleOnItem(item, dragTarget, p.x, p.y, brushSize, canvasTool);
+          lastErasePoint = p;
+          drawCanvas();
+          return;
+        }
+
+        if (!isDragging) {
+          drawCanvas();
+          return;
+        }
+
+        const dx = p.x - dragStartX;
+        const dy = p.y - dragStartY;
+        if (dragTarget === "main") {
+          item.mainX = startTargetX + dx;
+          item.mainY = startTargetY + dy;
+        } else if (dragTarget === "reflection") {
+          item.reflectionX = startTargetX + dx;
+          item.reflectionY = startTargetY + dy;
+        }
+        syncControls();
+        drawCanvas();
+      });
+
+      window.addEventListener("mouseup", async () => {
+        if (isErasing) {
+          const item = getActiveItem();
+          const appliedMode = canvasTool;
+          isErasing = false;
+          lastErasePoint = null;
+          if (item?.editableCutoutCanvas) {
+            await syncEditablePreview(item);
+            drawCanvas();
+            setStatus(`${appliedMode === "restore" ? "Restore" : "Remove"} brush applied: ${item.name}`);
+          }
+        }
+        isDragging = false;
+        dragTarget = null;
+      });
+
+      canvas.addEventListener("mouseleave", () => {
+        erasePreviewPoint = null;
+        erasePreviewTarget = null;
+        if (canvasTool === "erase" || canvasTool === "restore") drawCanvas();
+      });
+
+      canvas.addEventListener("mouseenter", () => {
+        drawCanvas();
+      });
+
+      function getImageFilesFromDataTransfer(dataTransfer) {
+        if (!dataTransfer) return [];
+        return [...dataTransfer.files].filter(file => file.type.startsWith("image/"));
+      }
+
+      window.addEventListener("dragover", e => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+        setStatus("Drop image files anywhere to upload.");
+      });
+
+      window.addEventListener("drop", async e => {
+        e.preventDefault();
+        const files = getImageFilesFromDataTransfer(e.dataTransfer);
+        if (!files.length) return setStatus("Drop contains no image files.");
+        setStatus(`Uploading ${files.length} dropped image(s)...`);
+        await addFiles(files);
+      });
+
+      document.addEventListener("keydown", e => {
+        const tag = document.activeElement?.tagName?.toLowerCase();
+        if (["input", "select", "textarea"].includes(tag)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          if (activeIndex >= 0 && activeIndex < items.length - 1) setActiveItem(activeIndex + 1);
+          return;
+        }
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (activeIndex > 0) setActiveItem(activeIndex - 1);
+          return;
+        }
+
+        if (e.key.toLowerCase() === "l") {
+          e.preventDefault();
+          const item = getActiveItem();
+          if (!item) return setStatus("Walang selected image.");
+          item.locked = !item.locked;
+          refreshThumbs();
+          syncControls();
+          drawCanvas();
+          setStatus(`${item.name} ${item.locked ? "locked" : "unlocked"}.`);
+        }
+      });
+
+      upload.onchange = async e => {
+        const files = [...e.target.files];
+        if (!files.length) return;
+        await addFiles(files);
+        upload.value = "";
+      };
+
+      loadDefaultCustomBackground();
+      clearCanvas();
+      updateCanvasCursor();
+      updateImageNavigationButtons();
+      updateEditControlsState();
+    </script>
+  </div>
+</body>
+
+</html>

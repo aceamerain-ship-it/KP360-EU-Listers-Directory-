@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SKU Specs + Image Viewer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 24px;
+      color: #111827;
+      background: #f5f5f7;
+    }
+
+    #logo {
+      height: 44px;
+      width: auto;
+      display: block;
+      margin: 0 0 14px 0;
+    }
+
+    h2 {
+      margin: 0 0 14px 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+    }
+
+    .panel {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      box-shadow: 0 6px 22px rgba(17, 24, 39, 0.06);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    label {
+      font-size: 13px;
+      color: #374151;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 650;
+      color: #111827;
+      box-shadow: 0 1px 0 rgba(17, 24, 39, 0.02);
+    }
+    button:hover { background: #f9fafb; }
+
+    input[type="text"] {
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      width: 280px;
+      font-size: 13px;
+      background: #fff;
+      color: #111827;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: #93c5fd; box-shadow: 0 0 0 4px rgba(59,130,246,0.12); }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      padding: 12px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.35;
+      background: #fff;
+      color: #111827;
+      outline: none;
+    }
+    textarea:focus { border-color: #93c5fd; box-shadow: 0 0 0 4px rgba(59,130,246,0.12); }
+
+    .note {
+      color: #6b7280;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .drop {
+      margin-top: 12px;
+      padding: 16px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      background: #f8fafc;
+      color: #475569;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .drop.dragover { border-color: #60a5fa; background: #eff6ff; color: #1d4ed8; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #374151;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      font-size: 12px;
+      color: #374151;
+    }
+    .pill.yellow { background: #fff7bf; border-color: #f1e05a; }
+    .pill.red { background: #ffd6d6; border-color: #ff0000; }
+    .pill.gray { background: #e6e6e6; border-color: #bfbfbf; }
+
+    .groups { margin-top: 16px; display: grid; gap: 14px; }
+
+    details {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 12px;
+      background: #fff;
+      box-shadow: 0 6px 22px rgba(17, 24, 39, 0.06);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 950;
+      font-size: 14px;
+      letter-spacing: -0.1px;
+      list-style: none;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    summary::-webkit-details-marker { display: none; }
+
+    .count {
+      font-weight: 650;
+      color: #6b7280;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .specBlock {
+      margin-top: 10px;
+      border: 1px solid #eef2f7;
+      background: #fbfdff;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .specTitle { font-weight: 950; font-size: 13px; margin-bottom: 8px; color: #0f172a; }
+    .specRowTitle { font-weight: 950; font-size: 12px; margin: 10px 0 8px 0; color: #0f172a; }
+
+    .specGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      font-size: 12px;
+      align-items: start;
+    }
+
+    .specItem {
+      border: 1px solid #eef2f7;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 10px;
+      overflow: hidden;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .specItem:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(17,24,39,0.08); }
+
+    .specKey {
+      color: #334155;
+      font-weight: 950;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .specVal {
+      color: #111827;
+      word-break: break-word;
+      font-size: 12px;
+    }
+
+    .specItem.highlight { background-color: #ffeb3b; border-color: #e6d400; }
+    .specItem.duplicate { background-color: #ff0000; border-color: #ff0000; }
+    .specItem.duplicate .specKey, .specItem.duplicate .specVal { color: #fff; }
+    .specItem.do-not-list { background-color: #bfbfbf; border-color: #bfbfbf; }
+    .specItem.do-not-list .specKey, .specItem.do-not-list .specVal { color: #000; font-weight: 950; }
+
+    .imgGrid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(204px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      border: 1px solid #eef2f7;
+      border-radius: 16px;
+      padding: 10px;
+      background: #fff;
+      overflow: hidden;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(17,24,39,0.08); }
+
+    img.preview {
+      width: 100%;
+      height: 168px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid #eef2f7;
+      background: #f3f4f6;
+      display: block;
+    }
+
+    .fname {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #374151;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    #dropOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.20);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 24px;
+    }
+
+    #dropOverlay .overlayCard {
+      width: min(720px, 100%);
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 60px rgba(15, 23, 42, 0.25);
+      text-align: center;
+    }
+
+    #dropOverlay .overlayTitle {
+      font-weight: 1000;
+      font-size: 16px;
+      letter-spacing: -0.2px;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    #dropOverlay .overlaySub {
+      font-size: 13px;
+      color: #475569;
+    }
+
+    @media (max-width: 680px) {
+      input[type="text"] { width: 100%; }
+      .specGrid { grid-template-columns: 1fr; }
+      .imgGrid { grid-template-columns: repeat(auto-fill, minmax(204px, 1fr)); }
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+  </style>
+</head>
+<body>
+  <img id="logo" src="../logo.png" alt="Logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='Product Interchange Checker_v3 1.html';">Next →</button>
+
+  <div class="panel">
+    <div class="row">
+      <label>
+        Select images:
+        <input id="files" type="file" accept="image/*" multiple>
+      </label>
+
+      <label>
+        Or select a folder:
+        <input id="folder" type="file" accept="image/*" multiple webkitdirectory>
+      </label>
+
+      <label>
+        SKU Prefix (exact):
+        <input id="prefix" type="text" placeholder="e.g. WPGEN  or  WP-  (type exact)">
+      </label>
+
+      <button id="render" type="button">Render</button>
+      <button id="clear" type="button">Clear</button>
+    </div>
+
+    <div id="drop" class="drop">
+      Drag &amp; drop images here (or anywhere on the page). Image SKU = filename before the first <code>_</code>.
+    </div>
+
+    <div class="note">
+      Paste your specs rows below (TSV from Excel). Header row is optional — if the first column is <code>SKU</code>, it will be skipped.
+      Prefix is concatenated exactly as typed (no dash added). N/A + blank fields are removed.
+      Yellow = keyword, Red = duplicate value in same row, Gray = do-not-list.
+    </div>
+
+    <textarea id="specs" placeholder="Paste specs rows here (tab-separated)."></textarea>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <div id="out" class="groups"></div>
+
+  <div id="dropOverlay">
+    <div class="overlayCard">
+      <div class="overlayTitle">Drop images to add them</div>
+      <div class="overlaySub">Drop anywhere on this page — we’ll capture the files instead of the browser opening them.</div>
+    </div>
+  </div>
+
+  <script>
+    const filesEl = document.getElementById('files');
+    const folderEl = document.getElementById('folder');
+    const prefixEl = document.getElementById('prefix');
+    const specsEl = document.getElementById('specs');
+    const dropZone = document.getElementById('drop');
+    const renderBtn = document.getElementById('render');
+    const clearBtn = document.getElementById('clear');
+    const outEl = document.getElementById('out');
+    const statusEl = document.getElementById('status');
+    const overlayEl = document.getElementById('dropOverlay');
+
+    let allFiles = [];
+    let objectUrls = [];
+    let dragDepth = 0;
+
+    const defaultHeaders = [
+      "SKU",
+      "Product Code",
+      "Supplier Title",
+      "CERTIFICATION",
+      "Detail 1 (Part)",
+      "Detail 2 (Position)",
+      "Detail 3 (Material)",
+      "Detail 4 (Finish)",
+      "Detail 5 (Color)",
+      "Detail 6 (Lens Color)",
+      "Detail 7 (Housing Color)",
+      "Detail 8 (Light Source / Bulb Technology)",
+      "Detail 9 (Housing Material)",
+      "Detail 10 (Lens Material)",
+      "Detail 11 (Design)",
+      "Detail 12 (Classification)",
+      "Detail 13 (Type)",
+      "Detail 14",
+      "Detail 15",
+      "Detail 16",
+      "Detail 17",
+      "Detail 18",
+      "Detail 19",
+      "Detail 20",
+      "Detail 21",
+      "Detail 22",
+      "Detail 23",
+      "Detail 24",
+      "Detail 25",
+      "Detail 26",
+      "Detail 27",
+      "Detail 28 (With / Without BULBS)",
+      "Detail 29 (Contents)",
+      "Detail 30 (Sold Quantity)",
+      "Detail 31 (Notes)"
+    ];
+
+    function isNA(v) {
+      const s = String(v ?? "").trim();
+      if (!s) return true;
+      return /^n\/a$/i.test(s) || /^na$/i.test(s);
+    }
+
+    function hasPartName(v) {
+      const s = String(v ?? "").trim();
+      if (isNA(s)) return false;
+      const m = s.match(/^part\s*:?\s*(.*)$/i);
+      if (m) return String(m[1] ?? "").trim().length > 0;
+      if (/^part$/i.test(s)) return false;
+      return true;
+    }
+
+    function hasFiles(dt) {
+      const types = dt && dt.types ? Array.from(dt.types) : [];
+      return types.includes('Files');
+    }
+
+    function showOverlay() { overlayEl.style.display = 'flex'; }
+    function hideOverlay() { overlayEl.style.display = 'none'; }
+
+    function revokeAllUrls() {
+      objectUrls.forEach(u => URL.revokeObjectURL(u));
+      objectUrls = [];
+    }
+
+    function clearAll() {
+      revokeAllUrls();
+      allFiles = [];
+      outEl.innerHTML = '';
+      statusEl.textContent = '';
+      filesEl.value = '';
+      folderEl.value = '';
+      specsEl.value = '';
+      prefixEl.value = '';
+    }
+
+    function skuFromImageName(filename) {
+      const idx = filename.indexOf('_');
+      return idx === -1 ? filename : filename.slice(0, idx);
+    }
+
+    function fileKey(f) {
+      const p = f.webkitRelativePath && f.webkitRelativePath.trim() ? f.webkitRelativePath : f.name;
+      return p + "|" + f.size + "|" + f.lastModified;
+    }
+
+    function addFiles(fileList) {
+      const incoming = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
+      if (incoming.length === 0) return;
+
+      const seen = new Set(allFiles.map(fileKey));
+      for (const f of incoming) {
+        const k = fileKey(f);
+        if (!seen.has(k)) {
+          allFiles.push(f);
+          seen.add(k);
+        }
+      }
+      renderAll();
+    }
+
+    function groupImagesBySku(files) {
+      const groups = new Map();
+      for (const f of files) {
+        const sku = skuFromImageName(f.name).trim();
+        if (!sku) continue;
+        if (!groups.has(sku)) groups.set(sku, []);
+        groups.get(sku).push(f);
+      }
+      for (const [sku, arr] of groups.entries()) {
+        arr.sort((a, b) => a.name.localeCompare(b.name));
+      }
+      return new Map(Array.from(groups.entries()).sort((a, b) => a[0].localeCompare(b[0])));
+    }
+
+    function parseSpecs(tsvText, prefix) {
+      const lines = (tsvText || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const rows = [];
+
+      let partColIndex = defaultHeaders.findIndex(h => /\(Part\)/i.test(String(h || "")));
+      if (partColIndex < 0) partColIndex = 4;
+
+      for (const line of lines) {
+        const cols = line.split('\t');
+        if (cols.length === 0) continue;
+
+        const first = String(cols[0] ?? "").trim();
+        if (!first) continue;
+        if (first.toLowerCase() === "sku") continue;
+
+        const partCell = cols[partColIndex] ?? "";
+        if (!hasPartName(partCell)) continue;
+
+        const rawSku = first;
+        const p = String(prefix || "");
+        let keySku = rawSku;
+
+        if (p && !rawSku.startsWith(p)) keySku = p + rawSku;
+
+        rows.push({ keySku, rawSku, cols });
+      }
+
+      const bySku = new Map();
+      for (const r of rows) {
+        if (!bySku.has(r.keySku)) bySku.set(r.keySku, []);
+        bySku.get(r.keySku).push(r);
+      }
+      return bySku;
+    }
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^=!:${}()|[\]\/\\]/g, "\\$&");
+    }
+
+    function buildPluralPattern(phrase) {
+      const escaped = escapeRegExp(String(phrase).trim());
+      return `\\b${escaped}(?:es|s)?\\b`;
+    }
+
+    function containsKeyword(text) {
+      const s = String(text || "");
+      for (const keyword of keywordsToRetain) {
+        const k = String(keyword || "").trim();
+        if (!k) continue;
+
+        if (k === "mm") {
+          if (/\b\d+(\.\d+)?\s*mm\.?\b/i.test(s)) return true;
+          continue;
+        }
+        if (k === "in") {
+          if (/\b\d+(\.\d+)?\s*in\.?\b/i.test(s)) return true;
+          continue;
+        }
+        if (k.toLowerCase() === "certified") {
+          if (/\bcertified\b/i.test(s) && !/capa certified/i.test(s)) return true;
+          continue;
+        }
+        if (k === ": 0") {
+          if (/:\s*0(?!\.)\b/.test(s.trim())) return true;
+          continue;
+        }
+
+        const re = new RegExp(buildPluralPattern(k), "i");
+        if (re.test(s)) return true;
+      }
+      return false;
+    }
+
+    function containsDoNotList(text) {
+      const s = String(text || "");
+      for (const word of doNotListWords) {
+        const w = String(word || "").trim();
+        if (!w) continue;
+        const re = new RegExp(buildPluralPattern(w), "i");
+        if (re.test(s)) return true;
+      }
+      return false;
+    }
+
+    function makeSpecItem(label, value, cls) {
+      const item = document.createElement('div');
+      item.className = 'specItem' + (cls ? ' ' + cls : '');
+
+      const k = document.createElement('div');
+      k.className = 'specKey';
+      k.textContent = label;
+
+      const v = document.createElement('div');
+      v.className = 'specVal';
+      v.textContent = String(value).trim();
+
+      item.appendChild(k);
+      item.appendChild(v);
+      return item;
+    }
+
+    function buildSpecDisplay(specRows, counters) {
+      const wrap = document.createElement('div');
+      wrap.className = 'specBlock';
+
+      const title = document.createElement('div');
+      title.className = 'specTitle';
+      title.textContent = 'Specifications';
+      wrap.appendChild(title);
+
+      for (let r = 0; r < specRows.length; r++) {
+        const row = specRows[r];
+
+        if (specRows.length > 1) {
+          const rt = document.createElement('div');
+          rt.className = 'specRowTitle';
+          rt.textContent = `Row ${r + 1}`;
+          wrap.appendChild(rt);
+        }
+
+        const values = [];
+        for (let i = 1; i < row.cols.length; i++) {
+          const raw = row.cols[i] ?? "";
+          if (isNA(raw)) continue;
+          const val = String(raw).trim();
+          if (!val) continue;
+          values.push(val);
+        }
+
+        const counts = new Map();
+        for (const v of values) counts.set(v, (counts.get(v) || 0) + 1);
+
+        const dupSet = new Set();
+        for (const [v, c] of counts.entries()) {
+          if (c > 1) dupSet.add(v);
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'specGrid';
+
+        let added = 0;
+        for (let i = 1; i < row.cols.length; i++) {
+          const label = defaultHeaders[i] || ("Col " + (i + 1));
+          const raw = row.cols[i] ?? "";
+          if (isNA(raw)) continue;
+          const val = String(raw).trim();
+          if (!val) continue;
+
+          let cls = "";
+          if (dupSet.has(val)) {
+            cls = "duplicate";
+            counters.red++;
+          } else if (containsDoNotList(val)) {
+            cls = "do-not-list";
+            counters.gray++;
+          } else if (containsKeyword(val)) {
+            cls = "highlight";
+            counters.yellow++;
+          }
+
+          grid.appendChild(makeSpecItem(label, val, cls));
+          added++;
+        }
+
+        if (added === 0) {
+          grid.appendChild(makeSpecItem('Info', 'No non-N/A fields.', ''));
+        }
+
+        wrap.appendChild(grid);
+      }
+
+      return wrap;
+    }
+
+    function renderAll() {
+      revokeAllUrls();
+      outEl.innerHTML = '';
+
+      const prefix = String(prefixEl.value || "");
+      const specsBySku = parseSpecs(specsEl.value, prefix);
+      const imagesBySku = groupImagesBySku(allFiles);
+
+      const skuSet = new Set();
+      for (const k of specsBySku.keys()) skuSet.add(k);
+      for (const k of imagesBySku.keys()) skuSet.add(k);
+
+      const skus = Array.from(skuSet).sort((a, b) => a.localeCompare(b));
+
+      const imgCount = allFiles.length;
+      const skuCount = skus.length;
+      const specSkuCount = specsBySku.size;
+      const imgSkuCount = imagesBySku.size;
+
+      const counters = { yellow: 0, red: 0, gray: 0 };
+
+      for (const sku of skus) {
+        const specRows = specsBySku.get(sku) || null;
+        const imgs = imagesBySku.get(sku) || [];
+
+        const details = document.createElement('details');
+        details.open = true;
+
+        const summary = document.createElement('summary');
+
+        const left = document.createElement('span');
+        left.textContent = sku;
+
+        const right = document.createElement('span');
+        right.className = 'count';
+        right.textContent = `(Specs: ${specRows ? specRows.length : 0}, Images: ${imgs.length})`;
+
+        summary.appendChild(left);
+        summary.appendChild(right);
+
+        details.appendChild(summary);
+
+        if (specRows) {
+          details.appendChild(buildSpecDisplay(specRows, counters));
+        } else {
+          const missing = document.createElement('div');
+          missing.className = 'specBlock';
+
+          const t = document.createElement('div');
+          t.className = 'specTitle';
+          t.textContent = 'Specifications';
+
+          const n = document.createElement('div');
+          n.className = 'note';
+          n.textContent = 'No matching spec row found for this SKU.';
+
+          missing.appendChild(t);
+          missing.appendChild(n);
+          details.appendChild(missing);
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'imgGrid';
+
+        if (imgs.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'note';
+          empty.style.marginTop = '10px';
+          empty.textContent = 'No matching images found for this SKU.';
+          details.appendChild(empty);
+        } else {
+          for (const f of imgs) {
+            const url = URL.createObjectURL(f);
+            objectUrls.push(url);
+
+            const card = document.createElement('div');
+            card.className = 'card';
+
+            const img = document.createElement('img');
+            img.className = 'preview';
+            img.src = url;
+            img.alt = f.name;
+
+            const name = document.createElement('div');
+            name.className = 'fname';
+            name.textContent = f.name;
+
+            card.appendChild(img);
+            card.appendChild(name);
+            grid.appendChild(card);
+          }
+          details.appendChild(grid);
+        }
+
+        outEl.appendChild(details);
+      }
+
+      statusEl.innerHTML = `
+        <span class="pill">Images: ${imgCount}</span>
+        <span class="pill">Image SKUs: ${imgSkuCount}</span>
+        <span class="pill">Spec SKUs: ${specSkuCount}</span>
+        <span class="pill">Total SKUs shown: ${skuCount}</span>
+        <span class="pill yellow">Yellow: ${counters.yellow}</span>
+        <span class="pill red">Red: ${counters.red}</span>
+        <span class="pill gray">Gray: ${counters.gray}</span>
+      `;
+    }
+
+    filesEl.addEventListener('change', () => addFiles(filesEl.files));
+    folderEl.addEventListener('change', () => addFiles(folderEl.files));
+    renderBtn.addEventListener('click', renderAll);
+    clearBtn.addEventListener('click', clearAll);
+
+    dropZone.addEventListener('dragover', (e) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', (e) => {
+      e.stopPropagation();
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('dragover');
+      hideOverlay();
+      dragDepth = 0;
+      const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : [];
+      addFiles(files);
+    });
+
+    document.documentElement.addEventListener('dragenter', (e) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      dragDepth++;
+      showOverlay();
+    });
+
+    document.documentElement.addEventListener('dragover', (e) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+    });
+
+    document.documentElement.addEventListener('dragleave', (e) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) hideOverlay();
+    });
+
+    document.documentElement.addEventListener('drop', (e) => {
+      if (!hasFiles(e.dataTransfer)) return;
+      e.preventDefault();
+      hideOverlay();
+      dragDepth = 0;
+      const files = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : [];
+      addFiles(files);
+    });
+
+    const keywordsToRetain = [
+      "100% natural", "100% quality guaranteed", "Acquired Immune Deficiency Syndrome", "ADD", "added value",
+      "ADHD", "Price", "Pricing", "AIDS", "All Natural", "ALS", "Alzheimers", "Antibacterial", "Anti-bacterial",
+      "antifungal", "Anti-Fungal", "Anti-Microbial", "anxiety", "approved", "Arrive faster", "Attention Deficit Disorder Drug",
+      "Authentic", "award winning", "bacteria", "best deal", "Best price", "Best seller", "Best selling", "big sale",
+      "biodegradable", "biological contaminants", "bpa free", "brand new", "buy now", "buy with confidence", "Cancer",
+      "Cancroid", "Cataract", "certified", "Chlamydia", "closeout", "close-out", "CMV", "compostable", "Concusuion",
+      "Coronavirus", "covid", "COVID-19", "Crabs", "Crystic Fibrosis", "cure", "Cytomegalovirus", "decomposable",
+      "degradable", "Dementia", "Depression", "detoxification", "detoxify", "Diabetes", "Diabetic", "Diabetic Neuropathy",
+      "Discounted price", "disease", "diseases", "don’t miss out", "dotoxifying", "eco friendly", "ecofriendly",
+      "eco-friendly", "environmentally friendly", "etc.", "fall sale", "fda", "FDA Approval", "FedEx", "filter",
+      "flawless", "Flu", "free gift", "fnatual", "Free shipping Guaranteed", "fungal", "Fungicide", "Fungicides",
+      "fungus", "gift idea", "Glaucoma", "Gororrhea", "Great as", "Great for", "green", "guarantee", "guaranteed",
+      "Hassle free", "heal", "Hepatitis A", "Hepatitis B", "Hepatitis C", "Herpes", "Herpes Simplex Virus 1",
+      "Herpes Simplex Virus 2", "highest rated", "HIV", "Hodgkins Lymphoma", "home compostable", "hot item", "HPV",
+      "HSV1", "HSV2", "huge sale", "Human Immunodeficiency Virus", "Human Papiloma Virus", "imported from",
+      "indian", "inflammation", "Influenza", "Kidney Disease", "Lasting quality", "LGV", "limited time offer",
+      "Liver disease", "Lupus", "Lymphogranuloma Venereum", "Lymphoma", "Made in", "mail rebate", "make excellent",
+      "makes awesome", "makes great", "makes perfect", "makes spectacular", "makes the best", "makes wonderful",
+      "marine degradable", "massive sale", "Meningitis", "mildew", "money back guarantee", "Mono", "Mononucleosis",
+      "mould", "mould resistant", "mould spores", "Multiple Sclerosis", "Muscular Dystrophy", "Mycoplasma Genitalium",
+      "Nano Silver", "native american", "Native American Indian or tribes", "natural", "newest version", "NGU",
+      "non toxic", "noncorrosive", "Nongonococcal Urethritis", "non-toxi", "non-toxic", "now together", "On sale",
+      "over- stock", "overstock", "parasitic", "Parkinson", "Parkinsons", "patented", "peal", "Pelvic Inflammatory Disease",
+      "Perfect for", "Perfect gift", "pesticide", "pesticides", "PID", "platinum", "plus free", "Professional quality",
+      "proven", "Public lice", "quality", "Ready to ship", "recommended by", "remedies", "remedy", "Retail box",
+      "SAD", "sanitize", "sanitizes", "Satisfaction", "Save $", "Save cash", "Save money", "scabies",
+      "Seasonal Affective Disorder", "seen on tv", "Ships faster", "shop with confidence", "Special offer", "Special promo",
+      "spring sale", "Stroke", "Top notch", "top quality", "top rated", "top selling", "toxic", "toxin", "toxins",
+      "Traumatic Brain Injuries", "treat", "treatment", "tribes", "Trich", "trichomoniasis", "tricht", "Tumor",
+      "unbeatable price", "UPS", "Used", "validated", "viral", "virus", "viruses", "weight loss", "wholesale price", "winter sale", "Within hours",
+      "worlds best", "Pipe", "Exhaust Pipe", "Test Pipe", "Down Pipe", "Race pipe", "Emblem", "Air Intake System",
+      "Viton", "EGR Cooler", "Exhaust Gas Recirculation Cooler", "Blow Off Valve", "Blow-Off Valve", "BOV", "Seatbelt",
+      "Seat belt", "Cat-Back", "Cat Back", "Catalytic Converter", "Tuner", "Airbag", "Air bag", "Oxygen Sensor", "O2 Sensor",
+      "Malfunction indicator light eliminators", "Muffler", "Diverter Valve", "Cam Phaser", "Rifle", "Rifle Barrel",
+      "Flash Hider", "HID Kit", "High-Intensity Discharge Kit", "Underbed Box", "Tire", "Wheel", "Door Lock Opener",
+      "Block-off plates", "Sparkplug non-fouler", "Diesel Particulate Filter – DPF", "Conversion Kit", "Refrigerant Oil",
+      "Dust", "Turbine Housing", "Bypass Valve", "Mercedes-Benz", "ACDelco", "Bosch", "Genuine", "Factory", "Valeo",
+      "Mahle", "EGR", "Diesel", "Exhaust", "Exhaust pipe", "Oxygen", "Spark plug Non-Foulers", "Hose", "Seat Heater",
+      "Block Off Plates", "Racing Parts", "Turbocharger", "Steering Angle Sensor", "Air Injection", "Tesla parts except License plate bracket/Floor liners",
+      "PCV Valve", "EGR Valve", "Secondary Air injection", "Air Inject", "NOx Trap", "VVT System", "Turbocharger",
+      "Diesel Oxidation Catalysts", "Onboard Diagnostic OBD System", "Fuel System Component", "mm.", "in.", "in", "mm",
+      "Remanufacture", "Refurbish", "|1|", "US", "CANADA", ",Side", ", Side", "ACDelco", "AC Delco", "Pinches", "Minches",
+      "Minch", "\"", "\"", "more details", "lb", "promotion", ": 0", "Plainches", "inches millimeters", "inch millimeter", "°", "deg", "Amperage", "DC",
+      "Family", "db", "reusable", "Very", "PVC", "PVC Valve", "Polyvinyl Chloride", "Valve", "Kit", "summer sale", "super sale", "supplies won’t last", "TBIs",
+      "tbis", "tested", "tested", "The Clap", "the clap", "Top notch", "top quality", "top rated", "top selling", "toxic", "toxin", "toxins", "Traumatic Brain Injuries",
+      "treat", "treatment", "tribes", "Trich", "trichomoniasis", "tricht", "Tumor", "unbeatable price", "UPS", "Used", "validated", "viral", "virus", "viruses",
+      "weight loss", "wholesale price", "winter sale", "Within hours", "worlds best", "TPMS", "Tire Pressure", "Valve Kit",
+      "Airbags", "OEM (Original Equipment Manufacturer) Airbags", "Brake Pads and Shoes Containing Asbestos", "Catalytic Converters",
+      "Tires", "Vehicle Batteries", "Certain Engine Control Units (ECUs) and Tuning Devices", "Used or Reconditioned Parts", "Fuel System Components",
+      "Suspension Components", "Emissions-Related Components", "Child Car Seats and Restraint Systems", "Catalytic Converter", "Oxygen Sensor (O2 Sensor)",
+      "Exhaust Gas Recirculation (EGR) Valve", "Particulate Filter (DPF)", "Selective Catalytic Reduction (SCR)", "Evaporative Emission Control System (EVAP)",
+      "Air Injection System (AIS)", "PCV Valve (Positive Crankcase Ventilation)", "Secondary Air Injection (SAI) System", "NOx Trap (Lean NOx Trap or LNT)",
+      "Variable Valve Timing (VVT) Systems", "Original Equipment Manufacturer Airbags", "OEM Airbags", "ECUs and Tuning Devices",
+      "Certain Engine Control Units and Tuning Devices", "Variable Valve Timing Systems", "VVT Systems", "Oxygen Sensor",
+      "O2 Sensor", "Exhaust Gas Recirculation Valve", "EGR Valve", "Particulate Filter", "DPF", "Selective Catalytic Reduction", "SCR",
+      "Evaporative Emission Control System", "EVAP", "Air Injection System", "AIS", "PCV Valve", "Positive Crankcase Ventilation",
+      "Secondary Air Injection System", "SAI System", "NOx Trap", "Lean NOx Trap", "LNT", "Lamp", "Crankshaft Position Sensor Spacer",
+      "Brand", "Model", "Brand/Model Compatibility", "Brand/Model", "Sharpie", "Impregnated", "Language", "Live Chat", "https", "Exhaust Manifold", "All Standard",
+      "Wheel Lug Stud", "O.E.M",
+      //model
+      "Suzuki", "Porsche", "Land Rover", "Subaru", "Alfa Romeo", "Jaguar", "Peugeot", "BMW", "Isuzu", "Morgan",
+      "Lamborghini", "Chrysler", "Dodge", "Jeep", "Checker", "Plymouth", "Laforza", "Kia", "Buick", "Cadillac",
+      "Chevrolet", "Chevy", "Rover", "GMC", "DeLorean", "Oldsmobile", "Pontiac", "Ford", "Lincoln", "Mercury", "Acura",
+      "Honda", "Mercedes-Benz", "AMC", "Nissan", "Avanti", "Hyundai", "Infiniti", "INFINITI", "Bentley", "Rolls-Royce",
+      "International Harvester", "Volvo", "Audi", "Lexus", "Toyota", "Aston Martin", "Ferrari", "Maserati",
+      "Mazda", "Sterling", "Mitsubishi", "Volkswagen", "Saturn", "Panoz", "Allard", "Lancia", "Hummer", "Jensen",
+      "Facel Vega", "Maybach", "Studebaker", "Pegaso", "Reliant", "Tatra", "Citroën", "Nash", "Jowett", "Saab",
+      "Workhorse", "Bugatti", "DAF", "Freightliner", "Lotus", "Datsun", "Lanchester", "MG", "Geo", "Daihatsu",
+      "Fiat", "Renault", "Opel", "Lada", "Kaiser", "Alvis", "Armstrong-Siddeley", "Moretti", "Delahaye", "Triumph",
+      "Siata", "Berkeley", "Wolseley", "Glas", "Moskvich", "Maico", "Packard", "Humber", "Eagle", "Turner",
+      "Zundapp", "Bond", "Simca", "Singer", "Hudson", "Salmson", "Austin", "Goliath", "Skoda", "Daimler", "Morris",
+      "Bristol", "Riley", "Matra", "Hillman", "Fargo", "Sunbeam", "Abarth", "Deutsch-Bonnet", "DeSoto", "Ram",
+      "AC", "Metropolitan", "Shelby", "NSU", "DKW", "Willys", "Dual-Ghia", "Edsel", "Sabra", "Vauxhall", "TVR",
+      "Fairthorpe", "Frazer Nash", "Marathon", "Osca", "Alpine", "Peerless", "Borgward", "Wartburg", "Cisitalia",
+      "Crosley", "Healey", "Dellow", "Panhard", "Cunningham", "Mini", "Austin Healey", "Smart", "Mitsubishi Fuso",
+      "Mack", "Hino", "Scion", "UD", "SRT", "Iveco", "Sterling Truck", "Peterbilt", "Seat", "LaSalle", "Cord",
+      "American Bantam", "Kenworth", "Flxible Transit Bus", "Western Star", "American LaFrance", "Blue Bird",
+      "White", "Spartan Motors", "Dina Transit Bus", "Pierce Mfg. Inc.", "White/GMC", "Kalmar", "Ottawa",
+      "Roadmaster Rail", "Seagrave Fire Apparatus", "Duplex", "Indiana Phoenix", "Autocar", "Advance Mixer",
+      "Oshkosh Motor Truck Co.", "Autocar LLC.", "Crane Carrier", "FWD Corporation", "Van Hool", "Emergency One",
+      "Nova Bus Corporation", "Gillig", "Motor Coach Industries", "Prevost", "Crown Coach", "New Flyer",
+      "Transportation Mfg Corp.", "Terex / Terex Advance", "Ontario Bus", "El Dorado", "Orion Bus",
+      "Marmon Herrington", "Diamond Reo", "Neoplan", "Chance Coach Transit Bus", "Country Coach Motorhome", "Giant",
+      "Unimog", "Lodal", "Workhorse Custom Chassis", "Kovatch", "IC Corporation", "Thomas", "Eagle Transit Buses",
+      "Capacity Of Texas", "Caterpillar", "Maxwell", "Rickenbacker", "Rambler", "Jordan", "Hupmobile", "Auburn",
+      "Stutz", "Scripps Booth", "Duryea", "Blackhawk", "Gardner", "Elcar", "Jeffery", "Rockne", "Diana", "Marmon",
+      "Graham", "Pierce-Arrow", "Oakland", "Hendrickson", "Locomobile", "Case", "FWD", "Roamer", "Lexington",
+      "Franklin", "Davis", "Stearns Knight", "Star", "Isotta Fraschini", "Delage", "Haynes", "Hispano-Suiza",
+      "Talbot-Lago", "Reo", "Flint", "Velie", "Lagonda", "Durant", "Du Pont", "Moon", "Kissel", "Federal Motors",
+      "Evobus", "Genesis Transit Buses", "Stewart & Stevenson", "Tesla", "Sutphen Corp.", "McLaren", "VAM", "FAW",
+      "Dina", "Scania", "Foton", "MAN", "Giant Motors", "Daewoo", "Temsa Bus", "MASA", "Genesis", "Elva", "JAC",
+      "North American Bus Industries (NABI)", "Rivian", "Astra", "Fleetwood", "Nexus", "Leisure Travel",
+      "Country Coach", "Newmar", "Winnebago", "Holiday Rambler", "Itasca", "Gulf Stream", "Dynamax Corp",
+      "Forest River", "Thor Motor Coach", "Entegra Coach", "R-Vision", "Roadtrek", "Tiffin", "Renegade", "Coachmen",
+      "Phoenix", "Safari", "Brightdrop", "Iso", "Jayco", "Damon", "Monaco Coach", "Airstream", "American Coach",
+      "Coach House", "Spyker", "Lion", "Four Winds International", "Panoramic RV", "BYD", "East to West", "Ferrara",
+      "Pleasure-Way", "National RV", "Hymer", "GreenPower Motors", "Grande West", "AM General", "Chinook Motor Coach",
+      "Foretravel Motorhome", "Mobility Ventures", "VinFast", "Econoline", "Panther", "Proterra", "Lucid",
+      "Regency RV", "Changan", "Cupra", "BAIC", "De Tomaso", "JMC", "Excalibur", "Rosenbauer America", "Polestar",
+      "Monteverdi", "Hotchkiss", "Saleen", "Bizzarrini", "Bricklin", "Vespa", "Lloyd", "Lea-Francis", "Nardi",
+      "Toyopet", "Standard", "HRG", "Marauder", "Denzel", "Duesenberg", "Western RV", "Paige", "Stevens-Duryea",
+      "Windsor", "Westcott", "Essex", "Continental", "Utilimaster", "Zacua", "UAZ", "Chirey", "Xos", "Marcos",
+      "Alexander Dennis", "Henry J", "Arnolt-Bristol", "Goggomobil", "Bertone", "Messerschmitt", "Amphicar", "Omega",
+      "Darrin", "Griffith", "Coda", "Asuna", "Fisker", "Bus & Coach Intl (BCI)", "Chandler", "Yellow Cab",
+      "Graham-Paige", "Rollin", "Biddle", "Jewett", "Erskine", "Stanguellini", "Koenigsegg", "Merkur", "Karma",
+      "VPG", "Chanje", "Qvale", "Frazer", "Arnolt-MG", "Gordon-Keeble", "Mastretta", "American Austin", "Bering",
+      "Whippet", "Falcon Knight", "Hertz", "HCS", "Think", "Savage", "Kimble Chassis", "Yugo", "Hansa", "Swallow",
+      "Kurtis", "Cleveland", "Sheridan", "Cole", "Les Autobus MCI", "Ariel", "Apollo", "Apperson", "Viking",
+      "Maxim", "Evergreen RV", "Allstate", "Carado", "Roosevelt", "Lordstown Motors", "Irizar", "Dennis Eagle",
+      "SsangYong", "Tucker", "Doretti", "Marquette", "Zeligson", "De Vaux", "Navistar", "Set of 3", "Set of 5",
+      "Set of 7", "Set of 9", "3 Pieces", "5 Pieces", "7 Pieces", "9 Pieces"
+    ];
+
+    const doNotListWords = [
+      "Fuel Injection Pressure Regulator", "Crankshaft Position Sensor", "Wheel Cover", "Fuel Level Sensor", "Diesel Fuel Cooler",
+      "Exhaust/Muffler Bracket", "Transmission Oil", "Transmission Fluid", "Air Injection", "Evaporative Emission Hose", "Valve Kit",
+      "Steering Gear Valve", "Power Steering Fluid Flow Control Valve Actuator", "Tire Pressure Monitoring System Valve Kit",
+      "Valve Timing Solenoid", "Paint", "Fuel Pressure Relief Valve Cap", "PVC ", "Sharpie", "Four-In-One Touch-Up Paint",
+      "Bypass Hose", "Reinforced Rubber", "Valve Timing", "Paint", "Engine Oil Filter Housing With Oil Cooler And Filter",
+      "Evaporative Emission Control System (EVAP)", "Exhaust Gas Temperature Sensor", "Exhaust Control Valve Actuator",
+      "Engine Variable Valve Timing Spool Filter", "Diesel Fuel Injector Control Module (FICM)", "Turbocharger", "Filter Fuel Feed Unit",
+      "Airbag Clock Spring", "Multifunctional Tool", "Oxygen Sensor Connector", "Crankshaft Sensor", "Camshaft and Crankshaft Sensor",
+      "Flameless Heat Torch", "Evaporative Emission System Lines", "Fuel Vapor Separator Tube", "Diesel Oil  Cooler Gasket Kit",
+      "Fuel Mixture Control Solenoid", "Wire Conduit", "Wheel Cylinder", "Pliers", "Oil Change Sticker", "Air Injection Hose Connector",
+      "Wheel Bolt", "Wheel Nut", "Wheel Fastener Cover", "Wheel Lugs Nut", "Wheel Washer", "Turbocharger Oil Return Tube",
+      "Turbocharger Coolant Line", "18-207", "PCV Valve Tube", "Evaporator Emission Control System", "PCV Kit", "Variable Valve Timing",
+      "Variable Valve Timing (VVT) Solenoid", "Manifold", "Exhaust Manifold", "PVC Valve Elbow", "Variable Timing Solenoid",
+      "Turbocharger Oil Line", "PCV End", "PCV Elbow", "Exhaust Manifold Hardware Kit", "Engine Valve Lifter Oil Manifold",
+      "Engine Variable Valve Timing Solenoid Gasket", "PVC Elbows", "Drum Brake Wheel Cylinder", "Wheel Lock Set", "Wheel Lock",
+      "No Existing List", "Wheel Hub Shield Kit", "Wheel Lug Stud", "Turbocharger Drain Tube", "Steering Wheel Trim",
+      "Engine Variable Valve Timing (VVT) Solenoid Filter", "Air Suspension Conversion Kit", "PCV VALVE HOSE", "PCV HOSE Assembly",
+      "PVC Valve", "NOx Sensor", "Turbocharger Gasket Kit", "PCV Valve Oil Trap", "Wheel Lug Nuts", "Engine Variable Valve Timing Solenoid Filter",
+      "Evap Emission Hose", "Vtec Solenoid Gasket", "Exhaust Manifold Bolt & Spring", "Exhaust Manifold Kit", "Audi Grille",
+      "Exhaust Manifold Stud & Nut", "Exhaust Manifold Stud", "Exhaust Manifold Nut", "PVC", "Cylinder Deactivation Manifold",
+      "Headlight Bulb", "Clockspring", "Turbocharger boost sensor", "Turboboost Pressure Converter", "Eccentric Shaft", "Fuel Pump Plunger",
+      "Gas Spring", "Turbocharger Wastegate Solenoid", "Fuel Injector", "Display Rack", "Kenworth Headlight", "Pipe", "Emblem", "Catless Downpipe",
+      "Gas Charger", "Seatbelt", "Mopar", "Steering Angle Sensor", "Cam Phaser", "Secondary Air injection", "Onboard Diagnostic System",
+      "Evaporative Emission Control System", "Lean NOx Trap or LNT", "Wheel Cylinder", "Wheel Lugs Nut", "PCV Kit", "Turbocharger Oil Line",
+      "PVC Elbows", "Wheel Lug Stud", "PCV HOSE Assembly", "Evaporative Emission System Lines", "Audi Grille", "Valve Kit", "New and Remanufactured",
+      "Exhaust Pipe", "EGR Cooler", "HID Kit", "Spark Plug Non-Fouler", "Seat Belt", "Block-Off Plate", "Conversion Kit", "PCV Valve", "Nox Trap",
+      "OBD System", "Air Injection System", "Variable Valve Timing (VVT) System", "Pliers", "Wheel Washer", "Variable Valve Timing", "PCV End",
+      "Drum Brake Wheel Cylinder", "Turbocharger Drain Tube", "PVC Valve", "Evaporative Emission Hose", "Exhaust Manifold Stud & Nut", "Valve",
+      "New or Remanufactured", "Test Pipe", "Catalytic Converter", "Rifle", "Spark Plug Non Fouler", "Seat Heater", "Block Off Plate", "Refrigerant Oil",
+      "EGR Valve", "VVT System", "Fuel System Component", "Positive Crankcase Ventilation Valve", "Vehicle Batteries", "Oil Change Sticker",
+      "Turbocharger Oil Return Tube", "Variable Valve Timing (VVT) Solenoid", "PCV Elbow", "Turbocharger Boost Sensor", "Steering Wheel Trim", "NOx Sensor",
+      "Evap Emission Hose", "Exhaust Manifold Stud", "Crankshaft Position Sensor Spacer", "Down Pipe", "Exhaust Gas", "Rifle Barrel", "Blow-Off Valve",
+      "Tuner", "Diesel Particulate Filter", "Diverter Valve", "Exhaust Gas Recirculation Valve", "Turbocharger", "Selective Catalytic Reduction",
+      "Jerry Gas Can", "Air Injection Hose Connector", "Turbocharger Coolant Line", "Manifold", "Exhaust Manifold Hardware Kit", "Wheel Lugs Nut",
+      "Engine Variable Valve Timing (VVT) Solenoid Filter", "Turbocharger Gasket Kit", "Vtec Solenoid Gasket", "Exhaust Manifold Nut", "Paint", "Y Pipe",
+      "Catalytic", "Flash Hider", "Blow Off Valve", "Programmer", "DPF", "Bypass Valve", "Air Inject", "Diesel Oxidation Catalyst", "SCR ", "Wire Conduit",
+      "Wheel Bolt", "18-207", "Exhaust Manifold", "Engine Valve Lifter Oil Manifold", "Wheel Lock Set", "Air Suspension Conversion Kit", "PCV Valve Oil Trap",
+      "Exhaust Manifold Bolt & Spring", "PVC", "Bypass Hose", "Race Pipe", "Catback", "Sterilizer", "BOV", "Airbag", "Door Lock Opener", "Air Injection",
+      "Wheel Nut", "PCV Valve Tube", "PVC Valve Elbow", "Engine Variable Valve Timing Solenoid Gasket", "Wheel Lock", "PCV VALVE HOSE", "Wheel Lug Nuts",
+      "Exhaust Manifold Kit", "Cylinder Deactivation Manifold", "Sharpie", "Muffler", "Cat-back", "Dissinfection Device", "Air Intake System", "Tire",
+      "Wheel Fastener Cover", "Evaporator Emission Control System", "Variable Timing Solenoid", "No Existing List", "Engine Variable Valve Timing Solenoid Filter",
+      "Headlight Bulb", "Four-In-One Touch-Up Paint", "Teflon", "Oxygen Sensor", "Wheel Hub Shield Kit", "Clockspring", "Oil", "Viton", "Transmission Oil",
+      "Transmission Fluid", "Selector Lever", "Variable Timing", "Crankcase", "Catalytic Converter"
+    ];
+  </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mopar Fitment Processor</title>
+  <style>
+    body {
+      background-color: #222;
+      font-family: 'Georgia', serif;
+      text-align: center;
+      color: #f4b392;
+      padding: 30px;
+    }
+    h2 {
+      font-size: 2.5em;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 0.95em;
+      margin-bottom: 15px;
+    }
+    textarea {
+      width: 80%;
+      height: 160px;
+      background-color: white;
+      color: black;
+      border: 2px solid #90ee90;
+      margin: 15px auto;
+      display: block;
+      padding: 10px;
+      font-family: monospace;
+    }
+    pre {
+      width: 80%;
+      height: 300px;
+      overflow-y: auto;
+      background-color: white;
+      color: black;
+      border: 2px solid #90ee90;
+      margin: 15px auto;
+      display: block;
+      padding: 10px;
+      font-family: monospace;
+      white-space: pre-wrap;
+    }
+    .button-group {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #f4b392;
+      color: black;
+      font-weight: bold;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1em;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #e09778;
+    }
+    .footer {
+      text-align: left;
+      color: #b3765c;
+      font-style: italic;
+      font-size: 0.9em;
+      margin-top: 20px;
+      padding-left: 5%;
+    }
+  </style>
+</head>
+<body>
+  <h2>Mopar Fitment Processor</h2>
+  <p>Paste your tab-delimited vehicle data below (one entry per line):</p>
+  <textarea id="inputData" placeholder="e.g. 2020\tDodge\tJourney\tCrossroad\t2.4L L4 - Gas"></textarea>
+
+  <div class="button-group">
+    <button onclick="transformData()">Transform Data</button>
+    <button onclick="clearData()">Clear</button>
+    <button onclick="copyToClipboard()">Copy Data</button>
+  </div>
+
+  <pre id="output"></pre>
+
+  <div class="footer">
+    Created by:<br>
+    Ma. Isabel Villareal
+  </div>
+
+  <script>
+    function transformData() {
+      const input = document.getElementById('inputData').value.trim();
+      const lines = input.split(/\r?\n/);
+      const entries = [];
+
+      lines.forEach(line => {
+        const fields = line.split(/\t+/);
+        if (fields.length >= 5) {
+          const year = fields[0];
+          const make = fields[1];
+          const model = fields[2];
+          const trims = fields[3].split(',').map(trim => trim.trim());
+          const engineRaw = fields.slice(4).join(" ");
+          const engineList = engineRaw.split(',').map(e => e.trim().replace(/(\d+\.\d+L)[^\-]*-\s*(\w+)/g, '$1|$2'));
+
+          trims.forEach(trim => {
+            engineList.forEach(engine => {
+              entries.push({ year, make, model, trim, engine });
+            });
+          });
+        }
+      });
+
+      const grouped = {};
+      entries.forEach(entry => {
+        const key = `${entry.make}\t${entry.model}\t${entry.trim}\t${entry.engine}`;
+        if (!grouped[key]) grouped[key] = [];
+        grouped[key].push(parseInt(entry.year));
+      });
+
+      const outputLines = [];
+      for (const key in grouped) {
+        const years = grouped[key].sort((a, b) => a - b);
+        const ranges = [];
+        let start = years[0], end = years[0];
+
+        for (let i = 1; i <= years.length; i++) {
+          if (years[i] === end + 1) {
+            end = years[i];
+          } else {
+            ranges.push(start === end ? `${start}` : `${start}-${end}`);
+            start = years[i];
+            end = years[i];
+          }
+        }
+
+        const [make, model, trim, engine] = key.split("\t");
+        ranges.forEach(range => {
+          outputLines.push(`${range} ${make} ${model}\t${trim}\t${engine}`);
+        });
+      }
+
+      document.getElementById('output').textContent = outputLines.join('\n');
+    }
+
+    function clearData() {
+      document.getElementById('inputData').value = '';
+      document.getElementById('output').textContent = '';
+    }
+
+    function copyToClipboard() {
+      const output = document.getElementById('output').textContent;
+      navigator.clipboard.writeText(output).then(() => {
+        alert('Copied to clipboard!');
+      }).catch(err => {
+        alert('Failed to copy: ' + err);
+      });
+    }
+  </script>
+</body>
+</html>

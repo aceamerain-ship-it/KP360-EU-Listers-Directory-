@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Partslink To Image Processor</title>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --border: #dbe3ee;
+      --border-soft: #edf2f7;
+      --text: #172033;
+      --text-muted: #64748b;
+      --text-soft: #94a3b8;
+      --primary: #1f5eff;
+      --primary-dark: #164bd1;
+      --primary-soft: #eef4ff;
+      --success: #138a43;
+      --success-dark: #0f6f36;
+      --success-soft: #ecfdf3;
+      --danger: #c5362c;
+      --danger-dark: #9f2a22;
+      --warning: #8a4b10;
+      --warning-soft: #fff7ed;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.08);
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(31, 94, 255, 0.08), transparent 34rem),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 45%, #eef3f8 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 800;
+      line-height: 1.2;
+      box-shadow: 0 8px 18px rgba(31, 94, 255, 0.16);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(31, 94, 255, 0.22);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #a8b3c5;
+      cursor: not-allowed;
+      box-shadow: none;
+      opacity: 0.72;
+    }
+
+    .secondary {
+      background: #334155;
+      box-shadow: 0 8px 18px rgba(51, 65, 85, 0.16);
+    }
+
+    .secondary:hover:not(:disabled) {
+      background: #1f2937;
+      box-shadow: 0 12px 24px rgba(51, 65, 85, 0.2);
+    }
+
+    .danger {
+      background: var(--danger);
+      box-shadow: 0 8px 18px rgba(197, 54, 44, 0.16);
+    }
+
+    .danger:hover:not(:disabled) {
+      background: var(--danger-dark);
+      box-shadow: 0 12px 24px rgba(197, 54, 44, 0.2);
+    }
+
+    .success {
+      background: var(--success);
+      box-shadow: 0 8px 18px rgba(19, 138, 67, 0.16);
+    }
+
+    .success:hover:not(:disabled) {
+      background: var(--success-dark);
+      box-shadow: 0 12px 24px rgba(19, 138, 67, 0.2);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      border-bottom: 1px solid rgba(219, 227, 238, 0.9);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+    }
+
+    .header {
+      max-width: 1500px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 230px;
+    }
+
+    .logo {
+      height: 15px;
+      width: auto;
+      display: block;
+    }
+
+    .brandText {
+      display: grid;
+      gap: 1px;
+    }
+
+    .brandTitle {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .brandSub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nav {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: transparent;
+      color: #475569;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: none;
+      transition: background 0.15s ease, color 0.15s ease, border 0.15s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--surface-muted);
+      border-color: var(--border);
+      color: var(--text);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .page {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 18px 24px 44px;
+    }
+
+    .titleBar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 14px;
+    }
+
+    .titleGroup {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      max-width: 760px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .heroStat {
+      min-width: 190px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(219, 227, 238, 0.95);
+      border-radius: var(--radius-lg);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .heroStatLabel {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 5px;
+    }
+
+    .heroStatValue {
+      font-size: 23px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1;
+    }
+
+    .topWorkspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.9fr) minmax(520px, 1.5fr);
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 17px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .panelCompact {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panelHeader {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .panelTitleGroup {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .panelTitle {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+
+    .panelDescription {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .stepBadge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 900;
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .formStack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .fieldGroup {
+      display: grid;
+      gap: 7px;
+    }
+
+    label,
+    .fieldLabel {
+      font-weight: 900;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    .fieldHint {
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px dashed #b8c4d6;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: rgba(31, 94, 255, 0.65);
+      box-shadow: 0 0 0 4px rgba(31, 94, 255, 0.1);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 122px;
+      padding: 13px 14px;
+      resize: vertical;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      line-height: 1.5;
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea::placeholder {
+      color: #9aa7b8;
+    }
+
+    .searchBoxArea textarea {
+      min-height: 148px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .optionRow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+    }
+
+    .checkboxLabel {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      font-size: 13px;
+      color: #334155;
+      cursor: pointer;
+      font-weight: 800;
+    }
+
+    .checkboxLabel input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+    }
+
+    .statusCard {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      background: linear-gradient(180deg, #ffffff 0%, var(--surface-soft) 100%);
+    }
+
+    .statusLabel {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .status {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    .progressOuter {
+      width: 100%;
+      height: 10px;
+      background: #e7edf5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progressInner {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #5e8cff);
+      border-radius: 999px;
+      transition: width 0.15s ease;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .summaryBox {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      min-width: 0;
+    }
+
+    .summaryBox strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1;
+      margin-top: 8px;
+      color: #0f172a;
+      letter-spacing: -0.04em;
+    }
+
+    .notice {
+      padding: 12px 13px;
+      background: var(--warning-soft);
+      border: 1px solid #fed7aa;
+      border-radius: var(--radius-md);
+      color: var(--warning);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .buttonRow {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    .searchActions {
+      position: sticky;
+      bottom: 10px;
+      z-index: 10;
+      padding: 10px;
+      margin: 0 -10px -10px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(219, 227, 238, 0.9);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    .resultsPanel {
+      min-height: 420px;
+    }
+
+    .resultsHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .resultsTitle {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .resultsStatus {
+      margin-top: 5px;
+    }
+
+    .results {
+      display: grid;
+      gap: 16px;
+    }
+
+    .emptyState {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 260px;
+      padding: 32px;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #ffffff 0%, var(--surface-soft) 100%);
+      color: var(--text-muted);
+    }
+
+    .emptyIcon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 24px;
+      margin: 0 auto 12px;
+      font-weight: 900;
+    }
+
+    .emptyTitle {
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+
+    .emptyText {
+      max-width: 470px;
+      margin: 0 auto;
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cardHeader {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      padding: 18px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .cardTitle {
+      display: grid;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .primaryTitle {
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.03em;
+      word-break: break-word;
+    }
+
+    .rowLine {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .matchLine {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 13px;
+      color: #0f5132;
+      font-weight: 800;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: #0f6f36;
+      border: 1px solid #b9efc9;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .rowBadge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: #475569;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .cardButtons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-end;
+    }
+
+    .cardButtons button,
+    .imageActions button {
+      padding: 8px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .cardBody {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .meta div {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      word-break: break-word;
+      min-height: 68px;
+      display: grid;
+      align-content: start;
+      gap: 5px;
+    }
+
+    .meta strong {
+      display: block;
+      color: var(--text-muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+    }
+
+    .emptyValue {
+      color: var(--text-soft);
+      font-style: italic;
+    }
+
+    .urlPanel {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      background: #fbfdff;
+    }
+
+    .urlPanelHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .urlPanelTitle {
+      font-size: 13px;
+      font-weight: 900;
+      color: #334155;
+    }
+
+    .imageUrls {
+      width: 100%;
+      min-height: 66px;
+      margin-top: 0;
+      font-size: 12px;
+      background: #ffffff;
+      color: #475569;
+      border-radius: 12px;
+    }
+
+    .imageGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    .imageBox {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+    }
+
+    .imageBox img {
+      display: block;
+      width: 100%;
+      height: 158px;
+      object-fit: contain;
+      background:
+        linear-gradient(45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(-45deg, #f8fafc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #f8fafc 75%),
+        linear-gradient(-45deg, transparent 75%, #f8fafc 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+    }
+
+    .urlText {
+      font-size: 11px;
+      line-height: 1.45;
+      margin-top: 9px;
+      word-break: break-all;
+      color: var(--text-muted);
+      max-height: 48px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .imageActions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .small {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .topWorkspace {
+        grid-template-columns: 1fr;
+      }
+
+      .searchBoxArea textarea {
+        min-height: 130px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .header {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .nav {
+        justify-content: flex-start;
+      }
+
+      .titleBar {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .heroStat {
+        width: 100%;
+      }
+
+      .summary {
+        grid-template-columns: 1fr;
+      }
+
+      .cardHeader {
+        grid-template-columns: 1fr;
+      }
+
+      .cardButtons {
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .page {
+        padding: 14px 12px 34px;
+      }
+
+      .header {
+        padding: 12px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .logo {
+        height: 36px;
+      }
+
+      .panel {
+        padding: 14px;
+        border-radius: 18px;
+      }
+
+      .buttonRow button,
+      .row button,
+      .optionRow button {
+        width: 100%;
+      }
+
+      .meta,
+      .imageGrid {
+        grid-template-columns: 1fr;
+      }
+
+      .searchActions {
+        position: static;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="header">
+      <div class="brand">
+        <img class="logo" src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Karparts360 Logo">
+        <div class="brandText">
+          <div class="brandTitle">Karparts360</div>
+          <div class="brandSub">Image utility workspace</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+        <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+        <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+        <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+        <button class="back-btn" onclick="history.back();">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <section class="titleBar">
+      <div class="titleGroup">
+        <div class="eyebrow">CSV Image Lookup</div>
+        <h1>Partslink To Image Processor</h1>
+        <p class="subtitle">Upload a CSV and search from the same top area. The textarea and buttons stay immediately available without needing to scroll down first.</p>
+      </div>
+      <div class="heroStat">
+        <div class="heroStatLabel">Current status</div>
+        <div class="heroStatValue" id="heroStatusText">Ready</div>
+      </div>
+    </section>
+
+    <div class="topWorkspace">
+      <div class="panel panelCompact">
+        <div class="panelHeader">
+          <div class="panelTitleGroup">
+            <h2 class="panelTitle">Load CSV</h2>
+            <p class="panelDescription">Choose the file to index.</p>
+          </div>
+          <div class="stepBadge">1</div>
+        </div>
+
+        <div class="formStack">
+          <div class="fieldGroup">
+            <label for="csvFile">Upload CSV</label>
+            <input id="csvFile" type="file" accept=".csv,text/csv">
+          </div>
+
+          <div class="optionRow">
+            <label class="checkboxLabel">
+              <input id="skipHeader" type="checkbox" checked>
+              First row is header
+            </label>
+
+            <div class="row">
+              <label for="maxResults">Max results</label>
+              <input id="maxResults" type="number" value="300" min="1" max="10000">
+            </div>
+
+            <button id="clearDataButton" class="danger" disabled>Clear CSV</button>
+          </div>
+
+          <div class="statusCard">
+            <div class="statusLabel">Load status</div>
+            <div class="status" id="loadStatus">No CSV loaded.</div>
+            <div class="progressOuter">
+              <div class="progressInner" id="progressBar"></div>
+            </div>
+          </div>
+
+          <div class="summary">
+            <div class="summaryBox">
+              Rows
+              <strong id="rowsLoaded">0</strong>
+            </div>
+            <div class="summaryBox">
+              Keys
+              <strong id="keysIndexed">0</strong>
+            </div>
+            <div class="summaryBox">
+              Images
+              <strong id="rowsWithImages">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel panelCompact">
+        <div class="panelHeader">
+          <div class="panelTitleGroup">
+            <h2 class="panelTitle">Search values</h2>
+            <p class="panelDescription">Paste values here and search right away.</p>
+          </div>
+          <div class="stepBadge">2</div>
+        </div>
+
+        <div class="formStack">
+          <div class="fieldGroup searchBoxArea">
+            <label for="searchBox">Paste search values</label>
+            <textarea id="searchBox" placeholder="Paste Inventory Numbers, Component SKUs, OEM numbers, Partslink 1 values, or Partslink 2 values here. You can separate values by new lines, commas, tabs, or semicolons."></textarea>
+            <div class="fieldHint">Tip: Press Ctrl + Enter or Cmd + Enter to search.</div>
+          </div>
+
+          <div class="buttonRow searchActions">
+            <button id="searchButton" disabled>Search</button>
+            <button id="downloadAllButton" class="success" disabled>Download All Matched Images ZIP</button>
+            <button id="clearSearchButton" class="secondary">Clear Search</button>
+          </div>
+
+          <div class="statusCard">
+            <div class="statusLabel">Search status</div>
+            <div class="status" id="searchStatus">Load a CSV first.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel resultsPanel">
+      <div class="resultsHeader">
+        <div>
+          <h2 class="resultsTitle">Matched results</h2>
+          <div class="status resultsStatus">Results will appear here after a search.</div>
+        </div>
+      </div>
+
+      <div class="notice">
+        This searches exact values in Inventory Number, Component SKU, OEM, Partslink 1, and Partslink 2. Picture URLs are read from the Picture URLs column. ITEMIMAGEURL prefixes are removed, URLs are comma-separated, and ITEMIMAGEURL10 is excluded.
+      </div>
+
+      <div class="results" id="results" style="margin-top: 16px;">
+        <div class="emptyState">
+          <div>
+            <div class="emptyIcon">⌕</div>
+            <div class="emptyTitle">No results yet</div>
+            <p class="emptyText">Load a CSV, paste search values, then click Search. Matched rows will be shown as organized cards with image previews and copy/download actions.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const csvFileInput = document.getElementById("csvFile");
+    const skipHeaderInput = document.getElementById("skipHeader");
+    const maxResultsInput = document.getElementById("maxResults");
+    const clearDataButton = document.getElementById("clearDataButton");
+    const loadStatus = document.getElementById("loadStatus");
+    const progressBar = document.getElementById("progressBar");
+    const rowsLoaded = document.getElementById("rowsLoaded");
+    const keysIndexed = document.getElementById("keysIndexed");
+    const rowsWithImages = document.getElementById("rowsWithImages");
+    const searchBox = document.getElementById("searchBox");
+    const searchButton = document.getElementById("searchButton");
+    const downloadAllButton = document.getElementById("downloadAllButton");
+    const clearSearchButton = document.getElementById("clearSearchButton");
+    const searchStatus = document.getElementById("searchStatus");
+    const results = document.getElementById("results");
+    const heroStatusText = document.getElementById("heroStatusText");
+
+    const fieldLabels = {
+      inventoryNumber: "Inventory Number",
+      pictureUrls: "Picture URLs",
+      supplierCode: "Supplier Code",
+      componentSku: "Component SKU",
+      oem: "OEM",
+      partslink1: "Partslink 1",
+      partslink2: "Partslink 2",
+      supplierTitle: "Supplier Title"
+    };
+
+    let lookupIndex = new Map();
+    let allRows = [];
+    let parserHandle = null;
+    let totalRowsLoaded = 0;
+    let totalRowsWithImages = 0;
+    let skippedHeader = false;
+    let loadedFileName = "";
+    let loadedFileSize = 0;
+    let currentFoundRows = [];
+
+    function normalizeValue(value) {
+      return String(value || "").trim().toLowerCase();
+    }
+
+    function cleanDisplayValue(value) {
+      return String(value || "").trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value);
+    }
+
+    function displayValue(value) {
+      const cleaned = cleanDisplayValue(value);
+
+      if (!cleaned) {
+        return '<span class="emptyValue">Blank</span>';
+      }
+
+      return escapeHtml(cleaned);
+    }
+
+    function extractImageUrls(value) {
+      const text = String(value || "");
+      const urls = [];
+      const regex = /ITEMIMAGEURL(\d+)=([^,]+)/gi;
+      let match;
+
+      while ((match = regex.exec(text)) !== null) {
+        const number = String(match[1]).trim();
+        const url = String(match[2]).trim();
+
+        if (number === "10") {
+          continue;
+        }
+
+        if (url) {
+          urls.push(url);
+        }
+      }
+
+      return urls;
+    }
+
+    function addToIndex(key, rowObject) {
+      const normalized = normalizeValue(key);
+
+      if (!normalized) {
+        return;
+      }
+
+      if (!lookupIndex.has(normalized)) {
+        lookupIndex.set(normalized, []);
+      }
+
+      lookupIndex.get(normalized).push(rowObject);
+    }
+
+    function getSearchTerms() {
+      const text = searchBox.value || "";
+
+      return text
+        .split(/[\n\r\t,;]+/g)
+        .map(value => value.trim())
+        .filter(value => value.length > 0);
+    }
+
+    function resetData() {
+      lookupIndex = new Map();
+      allRows = [];
+      parserHandle = null;
+      totalRowsLoaded = 0;
+      totalRowsWithImages = 0;
+      skippedHeader = false;
+      loadedFileName = "";
+      loadedFileSize = 0;
+      currentFoundRows = [];
+
+      rowsLoaded.textContent = "0";
+      keysIndexed.textContent = "0";
+      rowsWithImages.textContent = "0";
+      loadStatus.textContent = "No CSV loaded.";
+      searchStatus.textContent = "Load a CSV first.";
+      heroStatusText.textContent = "Ready";
+      progressBar.style.width = "0%";
+      results.innerHTML = `
+        <div class="emptyState">
+          <div>
+            <div class="emptyIcon">⌕</div>
+            <div class="emptyTitle">No results yet</div>
+            <p class="emptyText">Load a CSV, paste search values, then click Search. Matched rows will be shown as organized cards with image previews and copy/download actions.</p>
+          </div>
+        </div>
+      `;
+      searchButton.disabled = true;
+      clearDataButton.disabled = true;
+      downloadAllButton.disabled = true;
+      csvFileInput.value = "";
+    }
+
+    function updateLoadSummary() {
+      rowsLoaded.textContent = totalRowsLoaded.toLocaleString();
+      keysIndexed.textContent = lookupIndex.size.toLocaleString();
+      rowsWithImages.textContent = totalRowsWithImages.toLocaleString();
+    }
+
+    function handleCsvUpload(file) {
+      resetData();
+
+      if (!file) {
+        return;
+      }
+
+      loadedFileName = file.name;
+      loadedFileSize = file.size;
+
+      loadStatus.textContent = "Loading CSV: " + loadedFileName;
+      searchStatus.textContent = "CSV is loading. Please wait.";
+      heroStatusText.textContent = "Loading";
+      searchButton.disabled = true;
+      clearDataButton.disabled = true;
+      downloadAllButton.disabled = true;
+
+      Papa.parse(file, {
+        worker: true,
+        skipEmptyLines: true,
+        step: function(result, parser) {
+          parserHandle = parser;
+
+          if (skipHeaderInput.checked && !skippedHeader) {
+            skippedHeader = true;
+            return;
+          }
+
+          const row = result.data || [];
+          const csvRowNumber = skipHeaderInput.checked ? totalRowsLoaded + 2 : totalRowsLoaded + 1;
+
+          const rowObject = {
+            rowNumber: csvRowNumber,
+            inventoryNumber: cleanDisplayValue(row[0]),
+            pictureUrls: cleanDisplayValue(row[1]),
+            supplierCode: cleanDisplayValue(row[2]),
+            componentSku: cleanDisplayValue(row[3]),
+            oem: cleanDisplayValue(row[4]),
+            partslink1: cleanDisplayValue(row[5]),
+            partslink2: cleanDisplayValue(row[6]),
+            supplierTitle: cleanDisplayValue(row[7]),
+            images: extractImageUrls(row[1])
+          };
+
+          if (rowObject.images.length > 0) {
+            totalRowsWithImages++;
+          }
+
+          allRows.push(rowObject);
+
+          const uniqueKeysForRow = new Set([
+            normalizeValue(rowObject.partslink1),
+            normalizeValue(rowObject.partslink2),
+            normalizeValue(rowObject.oem),
+            normalizeValue(rowObject.componentSku),
+            normalizeValue(rowObject.inventoryNumber)
+          ]);
+
+          uniqueKeysForRow.forEach(function(key) {
+            if (key) {
+              addToIndex(key, rowObject);
+            }
+          });
+
+          totalRowsLoaded++;
+
+          if (totalRowsLoaded % 5000 === 0) {
+            updateLoadSummary();
+
+            if (loadedFileSize > 0 && result.meta && result.meta.cursor) {
+              const percent = Math.min(100, Math.round((result.meta.cursor / loadedFileSize) * 100));
+              progressBar.style.width = percent + "%";
+            }
+
+            loadStatus.textContent = "Loading CSV: " + totalRowsLoaded.toLocaleString() + " rows processed.";
+          }
+        },
+        complete: function() {
+          updateLoadSummary();
+          progressBar.style.width = "100%";
+          loadStatus.textContent = "CSV loaded: " + loadedFileName + " — " + totalRowsLoaded.toLocaleString() + " rows indexed.";
+          searchStatus.textContent = "Ready. Paste search values and click Search.";
+          heroStatusText.textContent = "CSV loaded";
+          searchButton.disabled = false;
+          clearDataButton.disabled = false;
+        },
+        error: function(error) {
+          loadStatus.textContent = "Error loading CSV: " + error.message;
+          searchStatus.textContent = "CSV failed to load.";
+          heroStatusText.textContent = "Error";
+          searchButton.disabled = true;
+          clearDataButton.disabled = false;
+          downloadAllButton.disabled = true;
+        }
+      });
+    }
+
+    function findMatches() {
+      const terms = getSearchTerms();
+      const maxResults = Math.max(1, Number(maxResultsInput.value || 300));
+      const foundRows = [];
+      const seenRows = new Set();
+      const missingTerms = [];
+      let totalMatchesBeforeLimit = 0;
+
+      currentFoundRows = [];
+      downloadAllButton.disabled = true;
+
+      if (terms.length === 0) {
+        searchStatus.textContent = "Paste at least one search value.";
+        heroStatusText.textContent = "Need values";
+        results.innerHTML = `
+          <div class="emptyState">
+            <div>
+              <div class="emptyIcon">!</div>
+              <div class="emptyTitle">No search values entered</div>
+              <p class="emptyText">Paste at least one Inventory Number, Component SKU, OEM, Partslink 1, or Partslink 2 value to search.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      for (let i = 0; i < terms.length; i++) {
+        const originalTerm = terms[i];
+        const key = normalizeValue(originalTerm);
+        const matchedRows = lookupIndex.get(key);
+
+        if (!matchedRows || matchedRows.length === 0) {
+          missingTerms.push(originalTerm);
+          continue;
+        }
+
+        for (let j = 0; j < matchedRows.length; j++) {
+          totalMatchesBeforeLimit++;
+
+          const row = matchedRows[j];
+          const uniqueRowKey = row.rowNumber;
+
+          if (!seenRows.has(uniqueRowKey) && foundRows.length < maxResults) {
+            seenRows.add(uniqueRowKey);
+            foundRows.push({
+              searchTerm: originalTerm,
+              row: row
+            });
+          }
+        }
+      }
+
+      currentFoundRows = foundRows;
+      renderResults(foundRows, terms.length, missingTerms, totalMatchesBeforeLimit, maxResults);
+    }
+
+    function getMatchedFields(row, searchTerm) {
+      const key = normalizeValue(searchTerm);
+      const matches = [];
+
+      if (normalizeValue(row.inventoryNumber) === key) {
+        matches.push(fieldLabels.inventoryNumber);
+      }
+
+      if (normalizeValue(row.componentSku) === key) {
+        matches.push(fieldLabels.componentSku);
+      }
+
+      if (normalizeValue(row.oem) === key) {
+        matches.push(fieldLabels.oem);
+      }
+
+      if (normalizeValue(row.partslink1) === key) {
+        matches.push(fieldLabels.partslink1);
+      }
+
+      if (normalizeValue(row.partslink2) === key) {
+        matches.push(fieldLabels.partslink2);
+      }
+
+      return matches;
+    }
+
+    function makeSafeFileName(value) {
+      const cleaned = String(value || "")
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "-")
+        .replace(/\s+/g, "_");
+
+      return cleaned || "images";
+    }
+
+    function getAllCurrentImageUrls() {
+      const urls = [];
+
+      for (let i = 0; i < currentFoundRows.length; i++) {
+        const row = currentFoundRows[i].row;
+
+        for (let j = 0; j < row.images.length; j++) {
+          urls.push(row.images[j]);
+        }
+      }
+
+      return Array.from(new Set(urls));
+    }
+
+    function downloadSingleImage(url) {
+      window.location.href = "/download-image?url=" + encodeURIComponent(url);
+    }
+
+    async function downloadZip(urls, zipName) {
+      if (!urls || urls.length === 0) {
+        alert("No image URLs found to download.");
+        return;
+      }
+
+      const response = await fetch("/download-zip", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          urls: urls,
+          zipName: zipName
+        })
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        alert("ZIP download failed: " + errorText);
+        return;
+      }
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+
+      a.href = objectUrl;
+      a.download = zipName.endsWith(".zip") ? zipName : zipName + ".zip";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      URL.revokeObjectURL(objectUrl);
+    }
+
+    function downloadRowImages(rowNumber) {
+      const found = currentFoundRows.find(function(item) {
+        return String(item.row.rowNumber) === String(rowNumber);
+      });
+
+      if (!found) {
+        alert("Row not found in current results.");
+        return;
+      }
+
+      const row = found.row;
+      const baseName = makeSafeFileName(row.inventoryNumber || row.componentSku || row.partslink1 || row.partslink2 || "row-" + row.rowNumber);
+      downloadZip(row.images, baseName + "_images.zip");
+    }
+
+    function downloadAllMatchedImages() {
+      const urls = getAllCurrentImageUrls();
+      downloadZip(urls, "matched_images.zip");
+    }
+
+    function renderResults(foundRows, searchedCount, missingTerms, totalMatchesBeforeLimit, maxResults) {
+      if (foundRows.length === 0) {
+        searchStatus.textContent = "No matches found for " + searchedCount.toLocaleString() + " search value(s).";
+        heroStatusText.textContent = "No matches";
+        results.innerHTML = `
+          <div class="emptyState">
+            <div>
+              <div class="emptyIcon">0</div>
+              <div class="emptyTitle">No matches found</div>
+              <p class="emptyText">Check the pasted values and make sure they match Inventory Number, Component SKU, OEM, Partslink 1, or Partslink 2 exactly.</p>
+            </div>
+          </div>
+        `;
+        downloadAllButton.disabled = true;
+        return;
+      }
+
+      const totalImages = getAllCurrentImageUrls().length;
+
+      downloadAllButton.disabled = totalImages === 0;
+
+      const limitedText = totalMatchesBeforeLimit > maxResults
+        ? " Showing first " + maxResults.toLocaleString() + "."
+        : "";
+
+      searchStatus.textContent =
+        "Found " +
+        totalMatchesBeforeLimit.toLocaleString() +
+        " matching row(s) for " +
+        searchedCount.toLocaleString() +
+        " search value(s)." +
+        limitedText +
+        " Images available in shown results: " +
+        totalImages.toLocaleString() +
+        "." +
+        (missingTerms.length > 0 ? " Missing values: " + missingTerms.length.toLocaleString() + "." : "");
+
+      heroStatusText.textContent = totalMatchesBeforeLimit.toLocaleString() + " found";
+
+      const html = foundRows.map(function(item) {
+        const row = item.row;
+        const matchedFields = getMatchedFields(row, item.searchTerm);
+        const imageUrlsCommaSeparated = row.images.join(", ");
+        const primaryTitle = row.inventoryNumber || row.componentSku || row.partslink1 || row.partslink2 || "Row " + row.rowNumber;
+        const secondaryTitle = row.supplierTitle || row.componentSku || row.oem || "";
+        const imageHtml = row.images.length > 0
+          ? row.images.map(function(url) {
+              return `
+                <div class="imageBox">
+                  <img src="${escapeAttribute(url)}" loading="lazy" alt="">
+                  <div class="urlText">${escapeHtml(url)}</div>
+                  <div class="imageActions">
+                    <button type="button" data-action="download-single" data-url="${escapeAttribute(url)}">Download</button>
+                    <button type="button" class="secondary" data-action="copy-url" data-url="${escapeAttribute(url)}">Copy URL</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+          : `<div class="notice">No usable image URLs found in Picture URLs after excluding ITEMIMAGEURL10.</div>`;
+
+        return `
+          <div class="card">
+            <div class="cardHeader">
+              <div class="cardTitle">
+                <div class="primaryTitle">${escapeHtml(primaryTitle)}</div>
+                ${secondaryTitle ? `<div class="rowLine">${escapeHtml(secondaryTitle)}</div>` : ""}
+                <div class="matchLine">
+                  <span class="badge">Matched: ${escapeHtml(item.searchTerm)}</span>
+                  <span class="rowBadge">${escapeHtml(matchedFields.join(", "))}</span>
+                  <span class="rowBadge">CSV row ${escapeHtml(row.rowNumber.toLocaleString())}</span>
+                </div>
+              </div>
+              <div class="cardButtons">
+                <button type="button" data-action="copy-textarea" data-target="urls-${escapeAttribute(row.rowNumber)}">Copy Image URLs</button>
+                <button type="button" class="success" data-action="download-row" data-row-number="${escapeAttribute(row.rowNumber)}">Download Row ZIP</button>
+              </div>
+            </div>
+
+            <div class="cardBody">
+              <div class="meta">
+                <div><strong>${escapeHtml(fieldLabels.inventoryNumber)}</strong>${displayValue(row.inventoryNumber)}</div>
+                <div><strong>${escapeHtml(fieldLabels.supplierCode)}</strong>${displayValue(row.supplierCode)}</div>
+                <div><strong>${escapeHtml(fieldLabels.componentSku)}</strong>${displayValue(row.componentSku)}</div>
+                <div><strong>${escapeHtml(fieldLabels.oem)}</strong>${displayValue(row.oem)}</div>
+                <div><strong>${escapeHtml(fieldLabels.partslink1)}</strong>${displayValue(row.partslink1)}</div>
+                <div><strong>${escapeHtml(fieldLabels.partslink2)}</strong>${displayValue(row.partslink2)}</div>
+                <div><strong>${escapeHtml(fieldLabels.supplierTitle)}</strong>${displayValue(row.supplierTitle)}</div>
+              </div>
+
+              <div class="urlPanel">
+                <div class="urlPanelHeader">
+                  <div class="urlPanelTitle">Cleaned image URLs</div>
+                  <div class="small">${row.images.length.toLocaleString()} image URL(s)</div>
+                </div>
+                <textarea class="imageUrls" id="urls-${escapeAttribute(row.rowNumber)}" readonly>${escapeHtml(imageUrlsCommaSeparated)}</textarea>
+              </div>
+
+              <div class="imageGrid">
+                ${imageHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      results.innerHTML = html;
+    }
+
+    function copyTextValue(value) {
+      navigator.clipboard.writeText(value).catch(function() {
+        const temp = document.createElement("textarea");
+        temp.value = value;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        temp.remove();
+      });
+    }
+
+    function copyTextFromElement(id) {
+      const element = document.getElementById(id);
+
+      if (!element) {
+        return;
+      }
+
+      element.select();
+      element.setSelectionRange(0, 999999);
+
+      navigator.clipboard.writeText(element.value).catch(function() {
+        document.execCommand("copy");
+      });
+    }
+
+    csvFileInput.addEventListener("change", function() {
+      const file = csvFileInput.files && csvFileInput.files[0];
+
+      if (file) {
+        handleCsvUpload(file);
+      }
+    });
+
+    searchButton.addEventListener("click", function() {
+      findMatches();
+    });
+
+    downloadAllButton.addEventListener("click", function() {
+      downloadAllMatchedImages();
+    });
+
+    clearSearchButton.addEventListener("click", function() {
+      searchBox.value = "";
+      searchStatus.textContent = lookupIndex.size > 0 ? "Ready. Paste search values and click Search." : "Load a CSV first.";
+      heroStatusText.textContent = lookupIndex.size > 0 ? "CSV loaded" : "Ready";
+      results.innerHTML = `
+        <div class="emptyState">
+          <div>
+            <div class="emptyIcon">⌕</div>
+            <div class="emptyTitle">No results yet</div>
+            <p class="emptyText">Load a CSV, paste search values, then click Search. Matched rows will be shown as organized cards with image previews and copy/download actions.</p>
+          </div>
+        </div>
+      `;
+      currentFoundRows = [];
+      downloadAllButton.disabled = true;
+    });
+
+    clearDataButton.addEventListener("click", function() {
+      if (parserHandle && parserHandle.abort) {
+        parserHandle.abort();
+      }
+
+      resetData();
+    });
+
+    searchBox.addEventListener("keydown", function(event) {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        findMatches();
+      }
+    });
+
+    results.addEventListener("click", function(event) {
+      const button = event.target.closest("button");
+
+      if (!button) {
+        return;
+      }
+
+      const action = button.getAttribute("data-action");
+
+      if (action === "download-single") {
+        downloadSingleImage(button.getAttribute("data-url"));
+      }
+
+      if (action === "copy-url") {
+        copyTextValue(button.getAttribute("data-url"));
+      }
+
+      if (action === "copy-textarea") {
+        copyTextFromElement(button.getAttribute("data-target"));
+      }
+
+      if (action === "download-row") {
+        downloadRowImages(button.getAttribute("data-row-number"));
+      }
+    });
+  </script>
+</body>
+</html>

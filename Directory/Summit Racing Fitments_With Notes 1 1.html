@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitment Data Processor</title>
+    <style>
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 8px;
+            text-align: left;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Fitment Data Processor</h1>
+    <textarea id="inputData" rows="15" cols="50" placeholder="Paste your data here..."></textarea><br><br>
+    <button onclick="processData()">Process Data</button>
+
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>YEAR</th>
+                <th>MAKE|MODEL</th>
+                <th>SUBMODEL</th>
+                <th>ENGINE SIZE</th>
+                <th>DRIVETRAIN</th> <!-- Added Drivetrain column -->
+                <th>APPLICATION NOTES</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Results will be inserted here -->
+        </tbody>
+    </table>
+
+    <script>
+        function processData() {
+            const inputData = document.getElementById('inputData').value;
+            const lines = inputData.split('\n').map(line => line.trim());
+            let results = [];
+            let currentEntry = {};
+            let fitmentCount = 0;
+
+            const relevantTitles = ["Make", "Model", "Submodel", "Beginning Year", "Ending Year", "Engine Size", "Drivetrain", "Application Notes"]; // Added Drivetrain here
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (line.endsWith(':')) {
+                    const title = line.slice(0, -1);
+                    if (relevantTitles.includes(title)) {
+                        if (title === "Make" && Object.keys(currentEntry).length > 0) {
+                            mergeEntry(results, currentEntry);
+                            currentEntry = {};
+                            fitmentCount++;
+                        }
+                        currentEntry[title] = lines[i + 1] || '';
+                    }
+                }
+            }
+
+            if (Object.keys(currentEntry).length > 0) {
+                mergeEntry(results, currentEntry);
+                fitmentCount++;
+            }
+
+            // Sorting results only by Engine Size in ascending order
+            results.sort((a, b) => {
+                if (a.engineSize < b.engineSize) return -1;
+                if (a.engineSize > b.engineSize) return 1;
+                return 0;
+            });
+
+            displayResults(results);
+            alert(`Processed ${fitmentCount} fitments.`);
+        }
+
+        function mergeEntry(results, currentEntry) {
+            const makeModel = `${currentEntry['Make']}|${currentEntry['Model']}`;
+            const startYear = parseInt(currentEntry['Beginning Year'], 10);
+            const endYear = parseInt(currentEntry['Ending Year'], 10);
+            const submodel = currentEntry['Submodel'] || '';
+            const engineSize = currentEntry['Engine Size'] || '';
+            const drivetrain = currentEntry['Drivetrain'] || ''; // Capture Drivetrain
+            const applicationNotes = currentEntry['Application Notes'] || '';
+
+            if (isNaN(startYear) || isNaN(endYear)) {
+                console.error(`Invalid year detected: ${startYear}-${endYear}`);
+                return;
+            }
+
+            const existingEntry = results.find(result =>
+                result.makeModel === makeModel &&
+                result.submodel === submodel &&
+                result.engineSize === engineSize &&
+                result.drivetrain === drivetrain && // Ensuring Drivetrain matches
+                result.applicationNotes === applicationNotes && // Ensuring application notes match
+                (startYear <= result.endYear + 1 && endYear >= result.startYear - 1) // Merging adjacent or overlapping years
+            );
+
+            if (existingEntry) {
+                existingEntry.startYear = Math.min(existingEntry.startYear, startYear);
+                existingEntry.endYear = Math.max(existingEntry.endYear, endYear);
+
+                existingEntry.year = existingEntry.startYear === existingEntry.endYear
+                    ? `${existingEntry.startYear}`
+                    : `${existingEntry.startYear}-${existingEntry.endYear}`;
+            } else {
+                results.push({
+                    startYear: startYear,
+                    endYear: endYear,
+                    year: startYear === endYear ? `${startYear}` : `${startYear}-${endYear}`,
+                    makeModel: makeModel,
+                    submodel: submodel,
+                    engineSize: engineSize,
+                    drivetrain: drivetrain, // Store Drivetrain
+                    applicationNotes: applicationNotes // Store Application Notes
+                });
+            }
+        }
+
+        function displayResults(results) {
+            const tbody = document.getElementById('resultTable').querySelector('tbody');
+            tbody.innerHTML = '';
+
+            results.forEach(result => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${result.year}</td>
+                    <td>${result.makeModel}</td>
+                    <td>${result.submodel}</td>
+                    <td>${result.engineSize}</td>
+                    <td>${result.drivetrain}</td> <!-- Display Drivetrain -->
+                    <td>${result.applicationNotes}</td> <!-- Display Application Notes -->
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>

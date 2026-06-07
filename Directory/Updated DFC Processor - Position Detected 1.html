@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>YMM Fitment Processor</title>
+
+<style>
+
+body{
+font-family:Arial,sans-serif;
+padding:30px 16px;
+margin:0;
+background:#0f0f0f;
+color:#fff;
+}
+
+.wrapper{
+max-width:1000px;
+margin:auto;
+}
+
+.card{
+background:#1a1a1a;
+padding:18px;
+border-radius:12px;
+margin-bottom:20px;
+box-shadow:0 4px 12px rgba(0,0,0,0.4);
+border:1px solid #333;
+}
+
+h3{
+color:#ffd000;
+margin-top:0;
+}
+
+textarea{
+width:100%;
+height:120px;
+font-family:monospace;
+padding:8px;
+border-radius:6px;
+border:1px solid #444;
+background:#0f0f0f;
+color:#fff;
+}
+
+.buttons{
+margin-top:10px;
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+
+button{
+padding:8px 18px;
+border-radius:20px;
+border:1px solid #ffd000;
+background:#ffd000;
+color:#000;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+background:#e6be00;
+}
+
+.secondary{
+background:transparent;
+color:#ffd000;
+}
+
+.secondary:hover{
+background:#ffd000;
+color:#000;
+}
+
+table{
+border-collapse:collapse;
+width:100%;
+margin-top:10px;
+font-size:13px;
+}
+
+th,td{
+border:1px solid #333;
+padding:6px;
+}
+
+th{
+background:#ffd000;
+color:#000;
+}
+
+.output{
+height:140px;
+}
+
+/* Credits Footer */
+.credits{
+position:fixed;
+bottom:10px;
+left:12px;
+font-size:12px;
+color:#ffd000;
+line-height:1.4;
+background:rgba(0,0,0,0.7);
+padding:6px 10px;
+border-radius:6px;
+border:1px solid #ffd000;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+<div class="card">
+
+<h3>Step 1 — Paste Website Fitment</h3>
+
+<textarea id="ymmInput"></textarea>
+
+<div class="buttons">
+<button onclick="generateTable()">Generate Table</button>
+<button onclick="copyTable()" class="secondary">Copy Table</button>
+<button onclick="clearAll()" class="secondary">Clear All</button>
+</div>
+
+<p><b>Detected Position:</b> <span id="detectedPos">None</span></p>
+
+<table id="outputTable">
+
+<thead>
+<tr>
+<th>Year / Make / Model</th>
+<th>Submodel</th>
+<th>Engine</th>
+<th>Body</th>
+<th>Drive</th>
+<th>Position</th>
+<th>Notes</th>
+</tr>
+</thead>
+
+<tbody></tbody>
+
+</table>
+
+</div>
+
+<div class="card">
+
+<h3>Step 2 — Paste Combined Fitment</h3>
+
+<textarea id="combinedInput"></textarea>
+
+<div class="buttons">
+<button onclick="applyPosition()">Apply Position</button>
+<button onclick="copyCombined()" class="secondary">Copy Result</button>
+</div>
+
+<textarea id="combinedOutput" class="output"></textarea>
+
+</div>
+
+</div>
+
+<!-- Credits -->
+<div class="credits">
+Original Processor Created By: Justin Perez<br>
+Enhanced By: Alalie Caniedo<br>
+Date: March 13, 2026
+</div>
+
+<script>
+
+var detectedPosition="";
+
+function formatPosition(pos){
+
+pos=pos.trim().toLowerCase()
+
+var map={
+"front":"Front",
+"rear":"Rear",
+"front left":"Front Left",
+"front right":"Front Right",
+"rear left":"Rear Left",
+"rear right":"Rear Right",
+"fl":"Front Left",
+"fr":"Front Right",
+"rl":"Rear Left",
+"rr":"Rear Right",
+"f":"Front",
+"r":"Rear"
+}
+
+if(map[pos]) return map[pos]
+
+return pos.replace(/\b\w/g,function(l){return l.toUpperCase()})
+
+}
+
+function cleanYearRange(year){
+
+year=year.trim()
+
+if(year.includes("-")){
+
+let parts=year.split("-")
+
+let start=parseInt(parts[0])
+let end=parseInt(parts[1])
+
+if(end<=1989) return null
+
+if(start<=1989) start=1990
+
+return start+"-"+end
+
+}else{
+
+let y=parseInt(year)
+
+if(y<=1989) return null
+
+return y.toString()
+
+}
+
+}
+
+function expandFitmentLines(lines){
+
+var expanded=[]
+var lastMake=""
+var lastModel=""
+var lastPCQ=""
+var lastPos=""
+
+for(var i=0;i<lines.length;i++){
+
+var line=lines[i].trim()
+
+if(!line) continue
+
+var parts=line.split("\t")
+
+if(parts.length>=5){
+
+lastMake=parts[0].trim()
+lastModel=parts[1].trim()
+lastPCQ=parts[3].trim()
+lastPos=parts[4].trim()
+
+expanded.push(line)
+
+}
+
+else if(parts.length==1){
+
+var year=parts[0].trim()
+
+if(lastMake && lastModel){
+
+expanded.push(
+lastMake+"\t"+
+lastModel+"\t"+
+year+"\t"+
+lastPCQ+"\t"+
+lastPos
+)
+
+}
+
+}
+
+}
+
+return expanded
+
+}
+
+function generateTable(){
+
+var input=document.getElementById("ymmInput").value.trim()
+
+var rawLines=input.split("\n")
+
+var lines=expandFitmentLines(rawLines)
+
+var tbody=document.querySelector("#outputTable tbody")
+
+tbody.innerHTML=""
+
+for(var i=0;i<lines.length;i++){
+
+var parts=lines[i].split("\t")
+
+if(parts.length<5) continue
+
+var make=parts[0].trim()
+var model=parts[1].trim()
+
+var year=cleanYearRange(parts[2])
+
+if(!year) continue
+
+var pos=formatPosition(parts[4])
+
+detectedPosition=pos
+document.getElementById("detectedPos").textContent=pos
+
+var ymm=year+" "+make+" "+model
+
+var tr=document.createElement("tr")
+
+tr.innerHTML=
+"<td>"+ymm+"</td>"+
+"<td></td>"+
+"<td></td>"+
+"<td></td>"+
+"<td></td>"+
+"<td>"+pos+"</td>"+
+"<td></td>"
+
+tbody.appendChild(tr)
+
+}
+
+}
+
+function applyPosition(){
+
+if(!detectedPosition){
+alert("Generate table first to detect position")
+return
+}
+
+var input=document.getElementById("combinedInput").value.trim()
+
+if(!input) return
+
+var entries=input.split("^^")
+
+var output=[]
+
+for(var i=0;i<entries.length;i++){
+
+var item=entries[i].trim()
+
+if(!item) continue
+
+item=item.replace(/:+$/,"")
+item=item.replace(/::.*$/,"")
+
+output.push(item+"::"+detectedPosition)
+
+}
+
+document.getElementById("combinedOutput").value=output.join("^^")
+
+}
+
+function copyCombined(){
+
+var text=document.getElementById("combinedOutput").value
+
+if(!text) return
+
+navigator.clipboard.writeText(text)
+
+}
+
+function copyTable(){
+
+var rows=document.querySelectorAll("#outputTable tbody tr")
+
+var lines=[]
+
+rows.forEach(function(row){
+
+var cols=row.querySelectorAll("td")
+
+var arr=[]
+
+cols.forEach(function(c){
+arr.push(c.textContent)
+})
+
+lines.push(arr.join("\t"))
+
+})
+
+navigator.clipboard.writeText(lines.join("\n"))
+
+}
+
+function clearAll(){
+
+document.getElementById("ymmInput").value=""
+document.getElementById("combinedInput").value=""
+document.getElementById("combinedOutput").value=""
+document.querySelector("#outputTable tbody").innerHTML=""
+document.getElementById("detectedPos").textContent="None"
+detectedPosition=""
+
+}
+
+</script>
+
+</body>
+</html>

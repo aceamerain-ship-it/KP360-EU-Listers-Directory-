@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checker Tools</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f9fc;
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    header img {
+      max-width: 200px;
+      height: auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333333;
+      margin-top: 0;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ccc;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      cursor: pointer;
+      border: 1px solid #ccc;
+      border-bottom: none;
+      background-color: #fff;
+      margin-right: 5px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    .tab.active {
+      background-color: #eaeaea;
+      font-weight: bold;
+      border-color: #a6a6a6;
+      border-bottom: 2px solid #eaeaea;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin: 10px 0;
+      box-sizing: border-box;
+      font-size: 16px;
+      font-family: 'Courier New', monospace;
+    }
+
+    button {
+      background-color: #4a4a4a;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background-color: #333333;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    table th,
+    table td {
+      padding: 12px;
+      text-align: left;
+      border: 1px solid #ddd;
+    }
+
+    table th {
+      background-color: #e0e0e0;
+      color: #333;
+      font-weight: bold;
+    }
+
+    table td {
+      background-color: #fce4d6;
+    }
+
+    tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    .highlight {
+      background-color: #ffeb3b;
+      font-weight: bold;
+    }
+
+    .duplicate {
+      background-color: #ff0000;
+    }
+
+    .blank {
+      background-color: blue;
+    }
+
+    .do-not-list {
+      background-color: #bfbfbf;
+      color: #000;
+      font-weight: bold;
+    }
+
+    #keywordOutput {
+      margin-top: 30px;
+      padding: 20px;
+      background-color: #ffffff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+    }
+
+    #keywordOutput h3 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    #keywordOutput div {
+      padding: 6px 10px;
+      background-color: #f7f7f7;
+      margin: 6px 0;
+      border-radius: 4px;
+      font-size: 14px;
+      color: #333333;
+    }
+
+    #keywordOutput div:hover {
+      background-color: #e0e0e0;
+    }
+
+    .zeros-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .zeros-table th,
+    .zeros-table td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    .zeros-table th {
+      background-color: #a6a6a6;
+      color: #fff;
+    }
+
+    .zeros-table th.row-num {
+      background-color: #ffffff;
+      color: #333;
+    }
+
+    .zeros-table td {
+      background-color: #ffe699;
+    }
+
+    .zeros-table td.row-num {
+      background-color: #ffffff;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+
+      table,
+      textarea,
+      button {
+        width: 100%;
+      }
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .zero-summary {
+      background: linear-gradient(90deg, #fffbe6 0%, #ffe699 100%);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px #ffe69955;
+      font-size: 1em;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .zero-icon {
+      font-size: 1.5em;
+    }
+
+    .zero-list {
+      margin-top: 8px;
+      margin-left: 10px;
+      font-size: 1em;
+      line-height: 1.7;
+    }
+
+    .zero-cell-ref {
+      background: #fffde7;
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin-bottom: 2px;
+      display: inline-block;
+      box-shadow: 0 1px 2px #ffe69933;
+    }
+
+    .zeros-table thead th {
+      background: #ffe699;
+      color: #333;
+      font-weight: bold;
+      border-bottom: 2px solid #b8860b;
+    }
+
+    .zeros-table td .highlight {
+      background: #fffbe6;
+      color: #b8860b;
+      font-weight: bold;
+    }
+
+    .zeros-table {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px #ffe69933;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Company Logo" />
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='Product Interchange Checker_v3 1.html';">Next →</button>
+
+  </header>
+  <div class="tabs">
+    <div class="tab active" data-tab="keywordTab">Keyword Checker</div>
+    <div class="tab" data-tab="zerosTab">Weight &amp; Dimension Checker</div>
+  </div>
+
+  <div id="keywordTab" class="tab-content active">
+    <textarea id="inputText" rows="10" placeholder="Enter your text here..."></textarea><br>
+    <button onclick="filterKeywords()">Filter Keywords</button>
+    <button id="toggleTableBtn" onclick="toggleTable()">Show Table</button>
+    <table id="highlightedTable" style="display:none;"></table>
+    <div id="keywordOutput">
+      <h3>Highlighted Keywords:</h3>
+    </div>
+  </div>
+
+  <div id="zerosTab" class="tab-content">
+    <textarea id="zerosInput" placeholder="Paste your Excel data here..."></textarea><br>
+    <button onclick="findZeros()">Find Zeros</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.getAttribute('data-tab')).classList.add('active');
+      });
+    });
+
+    const keywordsToRetain = [
+      "100% natural", "100% quality guaranteed", "Acquired Immune Deficiency Syndrome", "ADD", "added value",
+      "ADHD", "Price", "Pricing", "AIDS", "All Natural", "ALS", "Alzheimers", "Antibacterial", "Anti-bacterial",
+      "antifungal", "Anti-Fungal", "Anti-Microbial", "anxiety", "approved", "Arrive faster", "Attention Deficit Disorder Drug",
+      "Authentic", "award winning", "bacteria", "best deal", "Best price", "Best seller", "Best selling", "big sale",
+      "biodegradable", "biological contaminants", "bpa free", "brand new", "buy now", "buy with confidence", "Cancer",
+      "Cancroid", "Cataract", "certified", "Chlamydia", "closeout", "close-out", "CMV", "compostable", "Concusuion",
+      "Coronavirus", "covid", "COVID-19", "Crabs", "Crystic Fibrosis", "cure", "Cytomegalovirus", "decomposable",
+      "degradable", "Dementia", "Depression", "detoxification", "detoxify", "Diabetes", "Diabetic", "Diabetic Neuropathy",
+      "Discounted price", "disease", "diseases", "don’t miss out", "dotoxifying", "eco friendly", "ecofriendly",
+      "eco-friendly", "environmentally friendly", "etc.", "fall sale", "fda", "FDA Approval", "FedEx", "filter",
+      "flawless", "Flu", "free gift", "fnatual", "Free shipping Guaranteed", "fungal", "Fungicide", "Fungicides",
+      "fungus", "gift idea", "Glaucoma", "Gororrhea", "Great as", "Great for", "green", "guarantee", "guaranteed",
+      "Hassle free", "heal", "Hepatitis A", "Hepatitis B", "Hepatitis C", "Herpes", "Herpes Simplex Virus 1",
+      "Herpes Simplex Virus 2", "highest rated", "HIV", "Hodgkins Lymphoma", "home compostable", "hot item", "HPV",
+      "HSV1", "HSV2", "huge sale", "Human Immunodeficiency Virus", "Human Papiloma Virus", "imported from",
+      "indian", "inflammation", "Influenza", "Kidney Disease", "Lasting quality", "LGV", "limited time offer",
+      "Liver disease", "Lupus", "Lymphogranuloma Venereum", "Lymphoma", "Made in", "mail rebate", "make excellent",
+      "makes awesome", "makes great", "makes perfect", "makes spectacular", "makes the best", "makes wonderful",
+      "marine degradable", "massive sale", "Meningitis", "mildew", "money back guarantee", "Mono", "Mononucleosis",
+      "mould", "mould resistant", "mould spores", "Multiple Sclerosis", "Muscular Dystrophy", "Mycoplasma Genitalium",
+      "Nano Silver", "native american", "Native American Indian or tribes", "natural", "newest version", "NGU",
+      "non toxic", "noncorrosive", "Nongonococcal Urethritis", "non-toxi", "non-toxic", "now together", "On sale",
+      "over- stock", "overstock", "parasitic", "Parkinson", "Parkinsons", "patented", "peal", "Pelvic Inflammatory Disease",
+      "Perfect for", "Perfect gift", "pesticide", "pesticides", "PID", "platinum", "plus free", "Professional quality",
+      "proven", "Public lice", "quality", "Ready to ship", "recommended by", "remedies", "remedy", "Retail box",
+      "SAD", "sanitize", "sanitizes", "Satisfaction", "Save $", "Save cash", "Save money", "scabies",
+      "Seasonal Affective Disorder", "seen on tv", "Ships faster", "shop with confidence", "Special offer", "Special promo",
+      "spring sale", "Stroke", "Top notch", "top quality", "top rated", "top selling", "toxic", "toxin", "toxins",
+      "Traumatic Brain Injuries", "treat", "treatment", "tribes", "Trich", "trichomoniasis", "tricht", "Tumor",
+      "unbeatable price", "UPS", "Used", "validated", "viral", "virus", "viruses", "weight loss", "wholesale price", "winter sale", "Within hours",
+      "worlds best", "Pipe", "Exhaust Pipe", "Test Pipe", "Down Pipe", "Race pipe", "Emblem", "Air Intake System",
+      "Viton", "EGR Cooler", "Exhaust Gas Recirculation Cooler", "Blow Off Valve", "Blow-Off Valve", "BOV", "Seatbelt",
+      "Seat belt", "Cat-Back", "Cat Back", "Catalytic Converter", "Tuner", "Airbag", "Air bag", "Oxygen Sensor", "O2 Sensor",
+      "Malfunction indicator light eliminators", "Muffler", "Diverter Valve", "Cam Phaser", "Rifle", "Rifle Barrel",
+      "Flash Hider", "HID Kit", "High-Intensity Discharge Kit", "Underbed Box", "Tire", "Wheel", "Door Lock Opener",
+      "Block-off plates", "Sparkplug non-fouler", "Diesel Particulate Filter – DPF", "Conversion Kit", "Refrigerant Oil",
+      "Dust", "Turbine Housing", "Bypass Valve", "Mercedes-Benz", "ACDelco", "Bosch", "Genuine", "Factory", "Valeo",
+      "Mahle", "EGR", "Diesel", "Exhaust", "Exhaust pipe", "Oxygen", "Spark plug Non-Foulers", "Hose", "Seat Heater",
+      "Block Off Plates", "Racing Parts", "Turbocharger", "Steering Angle Sensor", "Air Injection", "Tesla parts except License plate bracket/Floor liners",
+      "PCV Valve", "EGR Valve", "Secondary Air injection", "Air Inject", "NOx Trap", "VVT System", "Turbocharger",
+      "Diesel Oxidation Catalysts", "Onboard Diagnostic OBD System", "Fuel System Component", "mm.", "in.", "in", "mm",
+      "Remanufacture", "Refurbish", "|1|", "US", "CANADA", ",Side", ", Side", "ACDelco", "AC Delco", "Pinches", "Minches",
+      "Minch", "\"", "\"", "more details", "lb", "promotion", ": 0", "Plainches", "inches millimeters", "inch millimeter", "°", "deg", "Amperage", "DC",
+      "Family", "db", "reusable", "Very", "PVC", "PVC Valve", "Polyvinyl Chloride", "Valve", "Kit", "summer sale", "super sale", "supplies won’t last", "TBIs",
+      "tbis", "tested", "tested", "The Clap", "the clap", "Top notch", "top quality", "top rated", "top selling", "toxic", "toxin", "toxins", "Traumatic Brain Injuries",
+      "treat", "treatment", "tribes", "Trich", "trichomoniasis", "tricht", "Tumor", "unbeatable price", "UPS", "Used", "validated", "viral", "virus", "viruses",
+      "weight loss", "wholesale price", "winter sale", "Within hours", "worlds best", "TPMS", "Tire Pressure", "Valve Kit",
+      "Airbags", "OEM (Original Equipment Manufacturer) Airbags", "Brake Pads and Shoes Containing Asbestos", "Catalytic Converters",
+      "Tires", "Vehicle Batteries", "Certain Engine Control Units (ECUs) and Tuning Devices", "Used or Reconditioned Parts", "Fuel System Components",
+      "Suspension Components", "Emissions-Related Components", "Child Car Seats and Restraint Systems", "Catalytic Converter", "Oxygen Sensor (O2 Sensor)",
+      "Exhaust Gas Recirculation (EGR) Valve", "Particulate Filter (DPF)", "Selective Catalytic Reduction (SCR)", "Evaporative Emission Control System (EVAP)",
+      "Air Injection System (AIS)", "PCV Valve (Positive Crankcase Ventilation)", "Secondary Air Injection (SAI) System", "NOx Trap (Lean NOx Trap or LNT)",
+      "Variable Valve Timing (VVT) Systems", "Original Equipment Manufacturer Airbags", "OEM Airbags", "ECUs and Tuning Devices",
+      "Certain Engine Control Units and Tuning Devices", "Variable Valve Timing Systems", "VVT Systems", "Oxygen Sensor",
+      "O2 Sensor", "Exhaust Gas Recirculation Valve", "EGR Valve", "Particulate Filter", "DPF", "Selective Catalytic Reduction", "SCR",
+      "Evaporative Emission Control System", "EVAP", "Air Injection System", "AIS", "PCV Valve", "Positive Crankcase Ventilation",
+      "Secondary Air Injection System", "SAI System", "NOx Trap", "Lean NOx Trap", "LNT", "Lamp", "Crankshaft Position Sensor Spacer",
+      "Brand", "Model", "Brand/Model Compatibility", "Brand/Model", "Sharpie", "Impregnated", "Language", "Live Chat", "https", "Exhaust Manifold", "All Standard",
+      "Wheel Lug Stud", "O.E.M",
+      //model
+      "Suzuki", "Porsche", "Land Rover", "Subaru", "Alfa Romeo", "Jaguar", "Peugeot", "BMW", "Isuzu", "Morgan",
+      "Lamborghini", "Chrysler", "Dodge", "Jeep", "Checker", "Plymouth", "Laforza", "Kia", "Buick", "Cadillac",
+      "Chevrolet", "Chevy", "Rover", "GMC", "DeLorean", "Oldsmobile", "Pontiac", "Ford", "Lincoln", "Mercury", "Acura",
+      "Honda", "Mercedes-Benz", "AMC", "Nissan", "Avanti", "Hyundai", "Infiniti", "INFINITI", "Bentley", "Rolls-Royce",
+      "International Harvester", "Volvo", "Audi", "Lexus", "Toyota", "Aston Martin", "Ferrari", "Maserati",
+      "Mazda", "Sterling", "Mitsubishi", "Volkswagen", "Saturn", "Panoz", "Allard", "Lancia", "Hummer", "Jensen",
+      "Facel Vega", "Maybach", "Studebaker", "Pegaso", "Reliant", "Tatra", "Citroën", "Nash", "Jowett", "Saab",
+      "Workhorse", "Bugatti", "DAF", "Freightliner", "Lotus", "Datsun", "Lanchester", "MG", "Geo", "Daihatsu",
+      "Fiat", "Renault", "Opel", "Lada", "Kaiser", "Alvis", "Armstrong-Siddeley", "Moretti", "Delahaye", "Triumph",
+      "Siata", "Berkeley", "Wolseley", "Glas", "Moskvich", "Maico", "Packard", "Humber", "Eagle", "Turner",
+      "Zundapp", "Bond", "Simca", "Singer", "Hudson", "Salmson", "Austin", "Goliath", "Skoda", "Daimler", "Morris",
+      "Bristol", "Riley", "Matra", "Hillman", "Fargo", "Sunbeam", "Abarth", "Deutsch-Bonnet", "DeSoto", "Ram",
+      "AC", "Metropolitan", "Shelby", "NSU", "DKW", "Willys", "Dual-Ghia", "Edsel", "Sabra", "Vauxhall", "TVR",
+      "Fairthorpe", "Frazer Nash", "Marathon", "Osca", "Alpine", "Peerless", "Borgward", "Wartburg", "Cisitalia",
+      "Crosley", "Healey", "Dellow", "Panhard", "Cunningham", "Mini", "Austin Healey", "Smart", "Mitsubishi Fuso",
+      "Mack", "Hino", "Scion", "UD", "SRT", "Iveco", "Sterling Truck", "Peterbilt", "Seat", "LaSalle", "Cord",
+      "American Bantam", "Kenworth", "Flxible Transit Bus", "Western Star", "American LaFrance", "Blue Bird",
+      "White", "Spartan Motors", "Dina Transit Bus", "Pierce Mfg. Inc.", "White/GMC", "Kalmar", "Ottawa",
+      "Roadmaster Rail", "Seagrave Fire Apparatus", "Duplex", "Indiana Phoenix", "Autocar", "Advance Mixer",
+      "Oshkosh Motor Truck Co.", "Autocar LLC.", "Crane Carrier", "FWD Corporation", "Van Hool", "Emergency One",
+      "Nova Bus Corporation", "Gillig", "Motor Coach Industries", "Prevost", "Crown Coach", "New Flyer",
+      "Transportation Mfg Corp.", "Terex / Terex Advance", "Ontario Bus", "El Dorado", "Orion Bus",
+      "Marmon Herrington", "Diamond Reo", "Neoplan", "Chance Coach Transit Bus", "Country Coach Motorhome", "Giant",
+      "Unimog", "Lodal", "Workhorse Custom Chassis", "Kovatch", "IC Corporation", "Thomas", "Eagle Transit Buses",
+      "Capacity Of Texas", "Caterpillar", "Maxwell", "Rickenbacker", "Rambler", "Jordan", "Hupmobile", "Auburn",
+      "Stutz", "Scripps Booth", "Duryea", "Blackhawk", "Gardner", "Elcar", "Jeffery", "Rockne", "Diana", "Marmon",
+      "Graham", "Pierce-Arrow", "Oakland", "Hendrickson", "Locomobile", "Case", "FWD", "Roamer", "Lexington",
+      "Franklin", "Davis", "Stearns Knight", "Star", "Isotta Fraschini", "Delage", "Haynes", "Hispano-Suiza",
+      "Talbot-Lago", "Reo", "Flint", "Velie", "Lagonda", "Durant", "Du Pont", "Moon", "Kissel", "Federal Motors",
+      "Evobus", "Genesis Transit Buses", "Stewart & Stevenson", "Tesla", "Sutphen Corp.", "McLaren", "VAM", "FAW",
+      "Dina", "Scania", "Foton", "MAN", "Giant Motors", "Daewoo", "Temsa Bus", "MASA", "Genesis", "Elva", "JAC",
+      "North American Bus Industries (NABI)", "Rivian", "Astra", "Fleetwood", "Nexus", "Leisure Travel",
+      "Country Coach", "Newmar", "Winnebago", "Holiday Rambler", "Itasca", "Gulf Stream", "Dynamax Corp",
+      "Forest River", "Thor Motor Coach", "Entegra Coach", "R-Vision", "Roadtrek", "Tiffin", "Renegade", "Coachmen",
+      "Phoenix", "Safari", "Brightdrop", "Iso", "Jayco", "Damon", "Monaco Coach", "Airstream", "American Coach",
+      "Coach House", "Spyker", "Lion", "Four Winds International", "Panoramic RV", "BYD", "East to West", "Ferrara",
+      "Pleasure-Way", "National RV", "Hymer", "GreenPower Motors", "Grande West", "AM General", "Chinook Motor Coach",
+      "Foretravel Motorhome", "Mobility Ventures", "VinFast", "Econoline", "Panther", "Proterra", "Lucid",
+      "Regency RV", "Changan", "Cupra", "BAIC", "De Tomaso", "JMC", "Excalibur", "Rosenbauer America", "Polestar",
+      "Monteverdi", "Hotchkiss", "Saleen", "Bizzarrini", "Bricklin", "Vespa", "Lloyd", "Lea-Francis", "Nardi",
+      "Toyopet", "Standard", "HRG", "Marauder", "Denzel", "Duesenberg", "Western RV", "Paige", "Stevens-Duryea",
+      "Windsor", "Westcott", "Essex", "Continental", "Utilimaster", "Zacua", "UAZ", "Chirey", "Xos", "Marcos",
+      "Alexander Dennis", "Henry J", "Arnolt-Bristol", "Goggomobil", "Bertone", "Messerschmitt", "Amphicar", "Omega",
+      "Darrin", "Griffith", "Coda", "Asuna", "Fisker", "Bus & Coach Intl (BCI)", "Chandler", "Yellow Cab",
+      "Graham-Paige", "Rollin", "Biddle", "Jewett", "Erskine", "Stanguellini", "Koenigsegg", "Merkur", "Karma",
+      "VPG", "Chanje", "Qvale", "Frazer", "Arnolt-MG", "Gordon-Keeble", "Mastretta", "American Austin", "Bering",
+      "Whippet", "Falcon Knight", "Hertz", "HCS", "Think", "Savage", "Kimble Chassis", "Yugo", "Hansa", "Swallow",
+      "Kurtis", "Cleveland", "Sheridan", "Cole", "Les Autobus MCI", "Ariel", "Apollo", "Apperson", "Viking",
+      "Maxim", "Evergreen RV", "Allstate", "Carado", "Roosevelt", "Lordstown Motors", "Irizar", "Dennis Eagle",
+      "SsangYong", "Tucker", "Doretti", "Marquette", "Zeligson", "De Vaux", "Navistar", "Set of 3", "Set of 5",
+      "Set of 7", "Set of 9", "3 Pieces", "5 Pieces", "7 Pieces", "9 Pieces"
+    ];
+
+    const doNotListWords = [
+      "Fuel Injection Pressure Regulator", "Crankshaft Position Sensor", "Wheel Cover", "Fuel Level Sensor", "Diesel Fuel Cooler",
+      "Exhaust/Muffler Bracket", "Transmission Oil", "Transmission Fluid", "Air Injection", "Evaporative Emission Hose", "Valve Kit",
+      "Steering Gear Valve", "Power Steering Fluid Flow Control Valve Actuator", "Tire Pressure Monitoring System Valve Kit",
+      "Valve Timing Solenoid", "Paint", "Fuel Pressure Relief Valve Cap", "PVC ", "Sharpie", "Four-In-One Touch-Up Paint",
+      "Bypass Hose", "Reinforced Rubber", "Valve Timing", "Paint", "Engine Oil Filter Housing With Oil Cooler And Filter",
+      "Evaporative Emission Control System (EVAP)", "Exhaust Gas Temperature Sensor", "Exhaust Control Valve Actuator",
+      "Engine Variable Valve Timing Spool Filter", "Diesel Fuel Injector Control Module (FICM)", "Turbocharger", "Filter Fuel Feed Unit",
+      "Airbag Clock Spring", "Multifunctional Tool", "Oxygen Sensor Connector", "Crankshaft Sensor", "Camshaft and Crankshaft Sensor",
+      "Flameless Heat Torch", "Evaporative Emission System Lines", "Fuel Vapor Separator Tube", "Diesel Oil  Cooler Gasket Kit",
+      "Fuel Mixture Control Solenoid", "Wire Conduit", "Wheel Cylinder", "Pliers", "Oil Change Sticker", "Air Injection Hose Connector",
+      "Wheel Bolt", "Wheel Nut", "Wheel Fastener Cover", "Wheel Lugs Nut", "Wheel Washer", "Turbocharger Oil Return Tube",
+      "Turbocharger Coolant Line", "18-207", "PCV Valve Tube", "Evaporator Emission Control System", "PCV Kit", "Variable Valve Timing",
+      "Variable Valve Timing (VVT) Solenoid", "Manifold", "Exhaust Manifold", "PVC Valve Elbow", "Variable Timing Solenoid",
+      "Turbocharger Oil Line", "PCV End", "PCV Elbow", "Exhaust Manifold Hardware Kit", "Engine Valve Lifter Oil Manifold",
+      "Engine Variable Valve Timing Solenoid Gasket", "PVC Elbows", "Drum Brake Wheel Cylinder", "Wheel Lock Set", "Wheel Lock",
+      "No Existing List", "Wheel Hub Shield Kit", "Wheel Lug Stud", "Turbocharger Drain Tube", "Steering Wheel Trim",
+      "Engine Variable Valve Timing (VVT) Solenoid Filter", "Air Suspension Conversion Kit", "PCV VALVE HOSE", "PCV HOSE Assembly",
+      "PVC Valve", "NOx Sensor", "Turbocharger Gasket Kit", "PCV Valve Oil Trap", "Wheel Lug Nuts", "Engine Variable Valve Timing Solenoid Filter",
+      "Evap Emission Hose", "Vtec Solenoid Gasket", "Exhaust Manifold Bolt & Spring", "Exhaust Manifold Kit", "Audi Grille",
+      "Exhaust Manifold Stud & Nut", "Exhaust Manifold Stud", "Exhaust Manifold Nut", "PVC", "Cylinder Deactivation Manifold",
+      "Headlight Bulb", "Clockspring", "Turbocharger boost sensor", "Turboboost Pressure Converter", "Eccentric Shaft", "Fuel Pump Plunger",
+      "Gas Spring", "Turbocharger Wastegate Solenoid", "Fuel Injector", "Display Rack", "Kenworth Headlight", "Pipe", "Emblem", "Catless Downpipe",
+      "Gas Charger", "Seatbelt", "Mopar", "Steering Angle Sensor", "Cam Phaser", "Secondary Air injection", "Onboard Diagnostic System",
+      "Evaporative Emission Control System", "Lean NOx Trap or LNT", "Wheel Cylinder", "Wheel Lugs Nut", "PCV Kit", "Turbocharger Oil Line",
+      "PVC Elbows", "Wheel Lug Stud", "PCV HOSE Assembly", "Evaporative Emission System Lines", "Audi Grille", "Valve Kit", "New and Remanufactured",
+      "Exhaust Pipe", "EGR Cooler", "HID Kit", "Spark Plug Non-Fouler", "Seat Belt", "Block-Off Plate", "Conversion Kit", "PCV Valve", "Nox Trap",
+      "OBD System", "Air Injection System", "Variable Valve Timing (VVT) System", "Pliers", "Wheel Washer", "Variable Valve Timing", "PCV End",
+      "Drum Brake Wheel Cylinder", "Turbocharger Drain Tube", "PVC Valve", "Evaporative Emission Hose", "Exhaust Manifold Stud & Nut", "Valve",
+      "New or Remanufactured", "Test Pipe", "Catalytic Converter", "Rifle", "Spark Plug Non Fouler", "Seat Heater", "Block Off Plate", "Refrigerant Oil",
+      "EGR Valve", "VVT System", "Fuel System Component", "Positive Crankcase Ventilation Valve", "Vehicle Batteries", "Oil Change Sticker",
+      "Turbocharger Oil Return Tube", "Variable Valve Timing (VVT) Solenoid", "PCV Elbow", "Turbocharger Boost Sensor", "Steering Wheel Trim", "NOx Sensor",
+      "Evap Emission Hose", "Exhaust Manifold Stud", "Crankshaft Position Sensor Spacer", "Down Pipe", "Exhaust Gas", "Rifle Barrel", "Blow-Off Valve",
+      "Tuner", "Diesel Particulate Filter", "Diverter Valve", "Exhaust Gas Recirculation Valve", "Turbocharger", "Selective Catalytic Reduction",
+      "Jerry Gas Can", "Air Injection Hose Connector", "Turbocharger Coolant Line", "Manifold", "Exhaust Manifold Hardware Kit", "Wheel Lugs Nut",
+      "Engine Variable Valve Timing (VVT) Solenoid Filter", "Turbocharger Gasket Kit", "Vtec Solenoid Gasket", "Exhaust Manifold Nut", "Paint", "Y Pipe",
+      "Catalytic", "Flash Hider", "Blow Off Valve", "Programmer", "DPF", "Bypass Valve", "Air Inject", "Diesel Oxidation Catalyst", "SCR ", "Wire Conduit",
+      "Wheel Bolt", "18-207", "Exhaust Manifold", "Engine Valve Lifter Oil Manifold", "Wheel Lock Set", "Air Suspension Conversion Kit", "PCV Valve Oil Trap",
+      "Exhaust Manifold Bolt & Spring", "PVC", "Bypass Hose", "Race Pipe", "Catback", "Sterilizer", "BOV", "Airbag", "Door Lock Opener", "Air Injection",
+      "Wheel Nut", "PCV Valve Tube", "PVC Valve Elbow", "Engine Variable Valve Timing Solenoid Gasket", "Wheel Lock", "PCV VALVE HOSE", "Wheel Lug Nuts",
+      "Exhaust Manifold Kit", "Cylinder Deactivation Manifold", "Sharpie", "Muffler", "Cat-back", "Dissinfection Device", "Air Intake System", "Tire",
+      "Wheel Fastener Cover", "Evaporator Emission Control System", "Variable Timing Solenoid", "No Existing List", "Engine Variable Valve Timing Solenoid Filter",
+      "Headlight Bulb", "Four-In-One Touch-Up Paint", "Teflon", "Oxygen Sensor", "Wheel Hub Shield Kit", "Clockspring", "Oil", "Viton", "Transmission Oil",
+      "Transmission Fluid", "Selector Lever", "Variable Timing", "Crankcase", "Catalytic Converter", "Halo Projector Type", "Engine Control Module",
+      "Zinc Plated", "GPS Navigation System Antenna", "Antenna", "GPS", "Navigation System", "GPS Antenna", "Navigation System Antenna", "Air Intake Hose", "Fuel Pump Module", "Fuel Pump"
+
+    ];
+
+    const wordsToRemove = ["inches", "programming", "CAPA Certified"];
+
+    let currentRows = [];
+
+    function filterKeywords() {
+      const inputText = document.getElementById('inputText').value;
+      const rows = inputText.split('\n');
+      currentRows = rows;
+      const table = document.getElementById('highlightedTable');
+      const keywordOutput = document.getElementById('keywordOutput');
+      table.innerHTML = "";
+      keywordOutput.innerHTML = "<h3>Highlighted Keywords:</h3>";
+
+      const headerRow = document.createElement("tr");
+      const firstHeaderCell = document.createElement("th");
+      firstHeaderCell.innerText = "#";
+      headerRow.appendChild(firstHeaderCell);
+
+      const numColumns = rows[0].split("\t").length;
+      for (let i = 0; i < numColumns; i++) {
+        const columnLetter = getColumnLetter(i + 3);
+        const headerCell = document.createElement("th");
+        headerCell.innerText = columnLetter;
+        headerRow.appendChild(headerCell);
+      }
+      table.appendChild(headerRow);
+
+      const highlightedKeywords = new Set();
+
+      rows.forEach((row, rowIndex) => {
+        const cells = row.split("\t");
+        const tableRow = document.createElement("tr");
+        const rowNumberCell = document.createElement("td");
+        rowNumberCell.innerText = rowIndex + 2;
+        tableRow.appendChild(rowNumberCell);
+
+        const seen = new Set();
+        const duplicates = new Set();
+        cells.forEach(cell => {
+          if (cell !== "N/A") {
+            if (seen.has(cell)) {
+              duplicates.add(cell);
+            } else {
+              seen.add(cell);
+            }
+          }
+        });
+
+        cells.forEach((cell, cellIndex) => {
+          const tableCell = document.createElement("td");
+          if (cell.trim() === "") {
+            tableCell.classList.add("blank");
+          }
+          if (containsDoNotList(cell)) {
+            tableCell.classList.add("do-not-list");
+          } else if (containsKeyword(cell)) {
+            tableCell.classList.add("highlight");
+            highlightedKeywords.add(cell);
+          }
+          if (duplicates.has(cell)) {
+            tableCell.classList.add("duplicate");
+          }
+          tableCell.innerText = cell;
+          tableRow.appendChild(tableCell);
+        });
+
+        table.appendChild(tableRow);
+      });
+
+      const highlightedCells = table.querySelectorAll("td.highlight, td.duplicate, td.blank, td.do-not-list");
+      const keywordReasonPairs = [];
+      const processedDuplicates = new Set();
+
+      highlightedCells.forEach(cell => {
+        const row = cell.parentElement;
+        const rowIndex = row.rowIndex;
+        const cellIndex = cell.cellIndex;
+        if (cellIndex === 0) return;
+
+        const columnLetter = getColumnLetter(cellIndex + 2);
+        const excelRowNumber = rowIndex + 1;
+        const cellRef = `${columnLetter}${excelRowNumber}`;
+
+        if (cell.classList.contains("do-not-list")) {
+          const matched = findFirstMatch(cell.innerText, doNotListWords) || cell.innerText;
+          keywordReasonPairs.push({
+            keyword: matched,
+            reason: `Do Not List ${matched}`,
+            color: "gray"
+          });
+          return;
+        }
+
+        if (cell.classList.contains("duplicate")) {
+          const value = cell.innerText;
+          const rowCells = Array.from(row.children).slice(1);
+          const matchingCells = rowCells
+            .map((c, idx) => ({ c, idx }))
+            .filter(obj =>
+              obj.c.innerText === value &&
+              value !== "N/A" &&
+              value.trim() !== ""
+            );
+          const key = `${rowIndex}-${value}`;
+          if (!processedDuplicates.has(key) && matchingCells.length > 1) {
+            processedDuplicates.add(key);
+            const cellRefs = matchingCells.map(obj => {
+              const colLetter = getColumnLetter(obj.idx + 3);
+              return `${colLetter}${excelRowNumber}`;
+            });
+            keywordReasonPairs.push({
+              keyword: value,
+              reason: `cells ${cellRefs.join(" and ")} is similar`,
+              color: "red"
+            });
+          }
+          return;
+        }
+
+        if (cell.classList.contains("blank")) {
+          keywordReasonPairs.push({
+            keyword: "",
+            reason: `Cell ${cellRef} is blank`,
+            color: "blue"
+          });
+          return;
+        }
+
+        let matchedKeyword = "";
+        for (const keyword of keywordsToRetain) {
+          if (keyword === "mm") {
+            if (/\b\d+(\.\d+)?\s*mm\.?\b/i.test(cell.innerText)) {
+              matchedKeyword = "mm";
+              break;
+            }
+            continue;
+          }
+          if (keyword === "in") {
+            if (/\b\d+(\.\d+)?\s*in\.?\b/i.test(cell.innerText)) {
+              matchedKeyword = "in";
+              break;
+            }
+            continue;
+          }
+          if (keyword.toLowerCase() === "certified") {
+            if (
+              /\bcertified\b/i.test(cell.innerText) &&
+              !/capa certified/i.test(cell.innerText)
+            ) {
+              matchedKeyword = "certified";
+              break;
+            }
+            continue;
+          }
+          if (keyword === ": 0") {
+            if (/:\s*0(?!\.)\b/.test(cell.innerText.trim())) {
+              matchedKeyword = ": 0";
+              break;
+            }
+            continue;
+          }
+          const keywordRegex = new RegExp(buildPluralPattern(keyword), "gi");
+          if (keywordRegex.test(cell.innerText)) {
+            matchedKeyword = keyword;
+            break;
+          }
+        }
+        if (matchedKeyword) {
+          keywordReasonPairs.push({
+            keyword: cell.innerText,
+            reason: `Cell ${cellRef} has ${matchedKeyword}`,
+            color: "yellow"
+          });
+        }
+      });
+
+      const yellowCount = keywordReasonPairs.filter(pair => pair.color === "yellow").length;
+      const redCount = keywordReasonPairs.filter(pair => pair.color === "red").length;
+      const blueCount = keywordReasonPairs.filter(pair => pair.color === "blue").length;
+      const grayCount = keywordReasonPairs.filter(pair => pair.color === "gray").length;
+
+      const legend = `
+        <div style="margin-bottom:12px;">
+          <strong>Legend:</strong>
+          <span style="background:#ffeb3b;padding:2px 8px;margin-left:10px;border-radius:3px;">Yellow: ${yellowCount}</span>
+          <span style="background:#FF0000;color:#fff;padding:2px 8px;margin-left:10px;border-radius:3px;">Red: ${redCount}</span>
+          <span style="background:blue;color:#fff;padding:2px 8px;margin-left:10px;border-radius:3px;">Blue: ${blueCount}</span>
+          <span style="background:#bfbfbf;color:#000;padding:2px 8px;margin-left:10px;border-radius:3px;">Gray: ${grayCount}</span>
+        </div>
+      `;
+
+      const grayPairs = keywordReasonPairs.filter(pair => pair.color === "gray");
+      const otherPairs = keywordReasonPairs.filter(pair => pair.color !== "gray");
+
+      const rowsHtmlGray = grayPairs.map(pair => `
+              <tr>
+                <td style="border:1px solid #ccc;padding:8px;background:#bfbfbf;color:#000;">${pair.keyword}</td>
+                <td style="border:1px solid #ccc;padding:8px;">${pair.reason}</td>
+              </tr>
+            `).join("");
+
+      const rowsHtmlOthers = otherPairs.map(pair => `
+              <tr>
+                <td style="border:1px solid #ccc;padding:8px;${pair.color === "red" ? "background:#FF0000;color:#fff;" : pair.color === "blue" ? "background:blue;color:#fff;" : ""}">${pair.keyword}</td>
+                <td style="border:1px solid #ccc;padding:8px;">${pair.reason}</td>
+              </tr>
+            `).join("");
+
+      const grayTable = grayPairs.length ? `
+        <h4>Do Not List (Inquire AM's If Unsure if to list or not)</h4>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:16px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #ccc;padding:8px;">Keyword</th>
+              <th style="border:1px solid #ccc;padding:8px;">Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtmlGray}
+          </tbody>
+        </table>
+      ` : "";
+
+      const othersTable = otherPairs.length ? `
+        <h4>Other Highlights</h4>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="border:1px solid #ccc;padding:8px;">Keyword</th>
+              <th style="border:1px solid #ccc;padding:8px;">Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtmlOthers}
+          </tbody>
+        </table>
+      ` : "";
+
+      keywordOutput.innerHTML = `
+        <h3>Highlighted Keywords:</h3>
+        ${legend}
+        ${grayTable}
+        ${othersTable}
+      `;
+    }
+
+    function containsKeyword(text) {
+      return keywordsToRetain.some(keyword => {
+        if (keyword === "mm") {
+          return /\b\d+(\.\d+)?\s*mm\.?\b/i.test(text);
+        }
+        if (keyword === "in") {
+          return /\b\d+(\.\d+)?\s*in\.?\b/i.test(text);
+        }
+        if (keyword === ": 0") {
+          return /:\s*0(?!\.)\b/.test(text.trim());
+        }
+        const keywordRegex = new RegExp(buildPluralPattern(keyword), "i");
+        return keywordRegex.test(text);
+      });
+    }
+
+    function containsDoNotList(text) {
+      return doNotListWords.some(word => {
+        const phrase = word.trim();
+        const re = new RegExp(buildPluralPattern(phrase), "i");
+        return re.test(text);
+      });
+    }
+
+    function findFirstMatch(text, list) {
+      for (const word of list) {
+        const phrase = word.trim();
+        const re = new RegExp(buildPluralPattern(phrase), "i");
+        const m = text.match(re);
+        if (m) return m[0];
+      }
+      return "";
+    }
+
+    function escapeRegExp(str) {
+      return str.replace(/[.*+?^=!:${}()|[\]\/\\]/g, "\\$&");
+    }
+
+    function buildPluralPattern(phrase) {
+      const escaped = escapeRegExp(phrase.trim());
+      return `\\b${escaped}(?:es|s)?\\b`;
+    }
+
+    function getColumnLetter(index) {
+      let letter = "";
+      index++;
+      while (index >= 0) {
+        letter = String.fromCharCode((index % 26) + 65) + letter;
+        index = Math.floor(index / 26) - 1;
+      }
+      return letter;
+    }
+
+    function findZeros() {
+      const input = document.getElementById("zerosInput").value;
+      const rows = input.split("\n").filter(row => row.trim() !== "");
+      const zeroCells = [];
+      const zeroRows = [];
+      const formatErrors = [];
+
+      const numCols = rows[0] ? rows[0].split("\t").length : 0;
+
+      rows.forEach((rowData, rowIdx) => {
+        const cells = rowData.split("\t");
+        let hasZero = false;
+
+        cells.forEach((cell, colIdx) => {
+          const trimmedCell = cell.trim();
+          const colLetter = String.fromCharCode(65 + colIdx);
+          const excelRowNum = rowIdx + 2;
+
+          if (/^[\d.]+$/.test(trimmedCell)) {
+            const dotMatches = trimmedCell.match(/\./g);
+            if (dotMatches && dotMatches.length > 1) {
+              formatErrors.push(
+                `<span class="format-cell-ref">Cell <b>${colLetter}${excelRowNum}</b> has multiple decimal points: <span class="highlight">${trimmedCell}</span></span>`
+              );
+            } else if (!/^\d+\.\d{2}$/.test(trimmedCell)) {
+              formatErrors.push(
+                `<span class="format-cell-ref">Cell <b>${colLetter}${excelRowNum}</b> should be formatted with two decimal places: <span class="highlight">${trimmedCell}</span></span>`
+              );
+            }
+          }
+
+          if (trimmedCell === "0" || trimmedCell === "0.00") {
+            hasZero = true;
+            zeroCells.push(
+              `<span class="zero-cell-ref">Cell <b>${colLetter}${excelRowNum}</b> has <span class="highlight">0</span></span>`
+            );
+          }
+        });
+
+        if (hasZero) {
+          zeroRows.push({ rowIdx, cells });
+        }
+      });
+
+      const formatOutput = formatErrors.length
+        ? `<div class="format-summary">
+        <span class="error-icon">🔴</span>
+        <span style="font-weight:bold;font-size:1.1em;">Format issues:</span>
+        <div class="format-list">${formatErrors.join("<br>")}</div>
+      </div>`
+        : "";
+
+      const zeroOutput = zeroCells.length
+        ? `<div class="zero-summary">
+        <span class="zero-icon">🟡</span>
+        <span style="font-weight:bold;font-size:1.1em;">Zeros found:</span>
+        <div class="zero-list">${zeroCells.join("<br>")}</div>
+      </div>`
+        : `<div class="zero-summary">
+        <span class="zero-icon">✅</span>
+        <span style="font-weight:bold;font-size:1.1em;">No zeros found.</span>
+      </div>`;
+
+      let tableHTML = "";
+      if (zeroRows.length) {
+        tableHTML += `<table class="zeros-table" style="margin-top:10px;">
+      <thead>
+        <tr>
+          <th class="row-num">#</th>`;
+        for (let i = 0; i < numCols; i++) {
+          tableHTML += `<th>${String.fromCharCode(65 + i)}</th>`;
+        }
+        tableHTML += `</tr>
+      </thead>
+      <tbody>`;
+        zeroRows.forEach(({ rowIdx, cells }) => {
+          tableHTML += `<tr><td class="row-num">${rowIdx + 2}</td>`;
+          cells.forEach(cell => {
+            const trimmedCell = cell.trim();
+            if (trimmedCell === "0" || trimmedCell === "0.00") {
+              tableHTML += `<td style="background:#fffbe6;color:#b8860b;font-weight:bold;border:2px solid #ffe699;">
+              <span class="highlight" style="padding:2px 8px;border-radius:4px;">${trimmedCell}</span>
+            </td>`;
+            } else {
+              tableHTML += `<td>${trimmedCell}</td>`;
+            }
+          });
+          tableHTML += `</tr>`;
+        });
+        tableHTML += `</tbody></table>`;
+      }
+
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = formatOutput + zeroOutput + tableHTML;
+    }
+
+    function toggleTable() {
+      const table = document.getElementById('highlightedTable');
+      const btn = document.getElementById('toggleTableBtn');
+      if (table.style.display === 'none') {
+        table.style.display = '';
+        btn.innerText = 'Hide Table';
+      } else {
+        table.style.display = 'none';
+        btn.innerText = 'Show Table';
+      }
+    }
+  </script>
+  <footer style="text-align:center; font-size:8px; color:#f2f2f2; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+
+</html>

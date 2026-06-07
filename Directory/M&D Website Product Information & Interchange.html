@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meat&Doria Product Info &amp; Interchange Processor</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
+  <style>
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #f2f2f2;
+    }
+    .header2 {
+      display: flex;
+      align-items: center;
+      padding: 0px 20px 0px 20px;
+      background-color: #d6d6d6;
+    }
+    .headerbrand {
+      display: flex;
+      justify-content: space-between;
+      padding: 0px 20px 0px 20px;
+      align-items: center;
+      background-color: #f2f2f2;
+    }
+    .header img {
+      height: 15px;
+      margin-right: 20px;
+    }
+    .header h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #333;
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn2 {
+      background-color: #ffffff00;
+      color: #333;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 24px;
+      color: #333;
+      margin: 20px 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f2f2f2;
+    }
+    textarea {
+      width: 100%;
+      height: 250px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #f7c948;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #e6b840;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th,
+    td {
+      border: 1px solid #ddd;
+      text-align: center;
+      padding: 8px;
+    }
+    th {
+      background-color: #f7c948;
+      color: black;
+    }
+    #fullScreenPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      font-size: 60px;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    #fullScreenPopup span {
+      cursor: pointer;
+    }
+  </style>
+  <style>
+    #detailsTableUSAUTO td:nth-child(1),
+    #detailsTableUSAUTO td:nth-child(2),
+    #detailsTableUSAUTO td:nth-child(3) {
+      background-color: #fbe3dd;
+    }
+    #detailsTableUSAUTO td:nth-child(4),
+    #detailsTableUSAUTO td:nth-child(5),
+    #detailsTableUSAUTO td:nth-child(6) {
+      background-color: #d9eefb;
+    }
+    #detailsTableUSAUTO td:nth-child(7),
+    #detailsTableUSAUTO td:nth-child(8),
+    #detailsTableUSAUTO td:nth-child(9) {
+      background-color: #e8f8e4;
+    }
+    #detailsTableUSAUTO tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    #detailsTableUSAUTO tr:hover {
+      background-color: #f1f1f1;
+    }
+    .tab {
+      overflow: hidden;
+      border-bottom: 1px solid #ccc;
+      background-color: #f1f1f1;
+      margin-bottom: 20px;
+    }
+    .tab button {
+      background-color: inherit;
+      float: left;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      transition: 0.3s;
+      font-size: 17px;
+    }
+    .tab button:hover {
+      background-color: #ddd;
+    }
+    .tab button.active {
+      background-color: #ccc;
+    }
+    .tabcontent {
+      display: none;
+      padding: 6px 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo" class="logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+  <div class="header2">
+    <h4>Other M&D Brands:</h4>
+    <div class="headerbrand">
+      <button class="back-btn2" onclick="window.location.href='Meat&amp;Doria Index.html';">Meat&amp;Doria Index</button>
+      <button class="back-btn2" onclick="window.location.href='M&amp;D Dimension Sorter.html';">M&amp;D Dimension Sorter</button>
+    </div>
+    <div class="headerbrand">
+      <button class="back-btn2" onclick="window.location.href='M&amp;D Bosch Product Info &amp; Interchange Processor.html';">Bosch</button>
+      <button class="back-btn2" onclick="window.location.href='M&amp;D Standard Processor.html';">Standard</button>
+      <button class="back-btn2" onclick="window.location.href='M&amp;D Delphi Processor.html';">Delphi</button>
+      <button class="back-btn2" onclick="window.location.href='M&amp;D Febi Bilstein Processor.html';">Febi Bilstein</button>
+      <button class="back-btn2" onclick="window.location.href='M&amp;D CarpartsCarID Product Information &amp; Interchange.html';">Carparts/CarID</button>
+    </div>
+  </div>
+  <div id="fullScreenPopup">
+    <span>Please Check Supplier Title and Compatibility</span>
+  </div>
+  <h1 class="page-title">Meat&amp;Doria Product Info &amp; Interchange Processor</h1>
+  <div id="USAUTO">
+    <textarea id="inputTextUSAUTO" placeholder="Paste your text here..."></textarea>
+    <div class="buttons">
+      <button onclick="convertUSAUTO()">Convert</button>
+      <button onclick="clearAllUSAUTO()">Clear</button>
+    </div>
+    <h2>Product Info Table</h2>
+    <div class="buttons">
+      <button onclick="copyProductTableUSAUTO()">Copy Product Info</button>
+    </div>
+    <table id="productTableUSAUTO" class="display">
+      <thead>
+        <tr>
+          <th>Certification</th>
+          <th>Part</th>
+          <th>Position</th>
+          <th>Material</th>
+          <th>Finish</th>
+          <th>Color</th>
+          <th>Lens Color</th>
+          <th>Housing Color</th>
+          <th>Light Source</th>
+          <th>Housing Material</th>
+          <th>Lens Material</th>
+          <th>Design</th>
+          <th>Classification</th>
+          <th>Type</th>
+          <th>Detail 14</th>
+          <th>Detail 15</th>
+          <th>Detail 16</th>
+          <th>Detail 17</th>
+          <th>Detail 18</th>
+          <th>Detail 19</th>
+          <th>Detail 20</th>
+          <th>Detail 21</th>
+          <th>Detail 22</th>
+          <th>Detail 23</th>
+          <th>Detail 24</th>
+          <th>Detail 25</th>
+          <th>Detail 26</th>
+          <th>Detail 27</th>
+          <th>With Bulbs</th>
+          <th>Content</th>
+          <th>Quantity Sold</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <h2>Product Interchange Table</h2>
+    <div class="buttons">
+      <button onclick="copyDetailsTableUSAUTO()">Copy Product Interchange</button>
+    </div>
+    <table id="detailsTableUSAUTO">
+      <tr>
+        <th>OEM</th>
+        <th>Interchange 1</th>
+        <th>Interchange 2</th>
+      </tr>
+    </table>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script>
+    function mergeLines(arr) {
+      if (!arr || arr.length === 0) return '';
+      if (arr.length === 1) return arr[0];
+      let a = arr[0].split(' '), b = arr[1].split(' '), common = [];
+      for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        if (a[i] === b[i]) common.push(a[i]); else break;
+      }
+      let prefix = common.join(' ');
+      if (prefix) {
+        let suffixes = arr.map(s => s.slice(prefix.length).trim());
+        return prefix + ' ' + suffixes.join(' / ');
+      }
+      return arr.join(' / ');
+    }
+
+    function titleCaseExceptAcronyms(str) {
+      return str.replace(/\b([A-Za-z]+)\b/g, (word) => {
+        if (word === word.toUpperCase() && word.length <= 4) return word;
+        if (/[a-z][A-Z]/.test(word)) return word;
+        return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      });
+    }
+
+    function properCaseFirstValueWord(value) {
+      return String(value).replace(/^(\s*)([A-Za-z][A-Za-z\-']*)/, (m, lead, word) => {
+        if (/^[A-Z]{2,}$/.test(word)) return lead + word;
+        if (/[a-z].*[A-Z]|[A-Z].*[a-z]/.test(word)) return lead + word;
+        return lead + word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+      });
+    }
+
+    function titleCaseLabelOnly(cell) {
+      const m = String(cell).match(/^([^:]+):\s*(.*)$/);
+      if (!m) return cell;
+      const label = titleCaseExceptAcronyms(m[1].trim());
+      const value = m[2];
+      return `${label}: ${value}`;
+    }
+
+    function stripUnitFromInfo(info, unitLetter) {
+      const U = String(unitLetter || "").toUpperCase();
+      return String(info).replace(new RegExp('(\\d[\\d.,]*(?:\\s*(?:-|–|to|~)\\s*\\d[\\d.,]*)?)\\s*' + U + '\\b', 'gi'), '$1').trim().replace(/\s{2,}/g, ' ');
+    }
+
+    const COLUMNS = ["Certification","Part","Position","Material","Finish","Color","Lens Color","Housing Color","Light Source","Housing Material","Lens Material","Design","Classification","Type","Detail 14","Detail 15","Detail 16","Detail 17","Detail 18","Detail 19","Detail 20","Detail 21","Detail 22","Detail 23","Detail 24","Detail 25","Detail 26","Detail 27","With Bulbs","Content","Quantity Sold","Notes"];
+
+    const EXCLUDE_TITLES = ["Brand","Product Fit","Recommended Use","Prop 65 Warning","Interchange Part Number","Replaces OE Number","Replaces Partslink Number","Warranty","Returns Policy","Condition","Deals","Series","Vehicle Body Type","Oil Type","Refrigerant Type","Reusable","Replaces DPI Number","Replaces NAGS Number","Gas Charged","UPC","for OE number","Length","Width","Height","Weight","Quality"];
+
+    const EXCLUDE_INFOS = ["OE comparable","OE Replacement"];
+
+    const FINISH_KEYWORDS = ["Textured","Primed","Chrome","Satin","Bright","Glossy","Gloss","Matte","Dull","Natural","Oil Painted","Oil-Painted","Paint to Match","Painted","Plain","Powder-coated","Powdercoated","Phosphate Coated","Shiny","Smoked","Smooth","Electroplated","Zinc Plated","Zinc-Plated","Zinc Coated","Zinc-Coated","Paintable"];
+
+    function splitList(s) {
+      return String(s || "").split(/[;,\/|]+/).map(x => x.trim()).filter(Boolean);
+    }
+
+    function formatPair(title, info) {
+      const prettyLabel = titleCaseExceptAcronyms(title);
+      const prettyValue = properCaseFirstValueWord(info);
+      return title.trim() === info.trim() ? prettyValue : `${prettyLabel}: ${prettyValue}`;
+    }
+
+    function normalizeTitle(rawTitle) {
+      let t = String(rawTitle || '').trim();
+      t = t.replace(/^\s*trim\s*[-:]?\s*/i, '');
+      t = t.replace(/\bcolour\b/ig, 'color');
+      t = t.replace(/[Øø⌀∅Ø]/g, '');
+      t = t.replace(/\s{2,}/g, ' ').trim();
+      return t;
+    }
+
+    function handleColorFinishMD(info, productDict, baseLabel, addDetail) {
+      const parts = splitList(info);
+      const finishes = [];
+      const colors = [];
+      const housingColors = [];
+      const lensColors = [];
+      for (let p of parts) {
+        let pickedFinish = null;
+        for (const f of FINISH_KEYWORDS) {
+          const re = new RegExp("\\b" + f.replace(/[-\/\\^$*+?.()|[\]{}]/g, "\\$&") + "\\b", "i");
+          if (re.test(p)) { pickedFinish = f; break; }
+        }
+        let remainder = p;
+        if (pickedFinish) remainder = remainder.replace(new RegExp(pickedFinish, "i"), "").trim();
+        if (/\b(housing|case|body)\b/i.test(remainder)) {
+          let hc = remainder.replace(/\b(housing|case|body)\b/ig, "").replace(/\bcolor\b/ig, "").trim();
+          if (hc) housingColors.push(hc);
+          if (pickedFinish && !finishes.includes(pickedFinish)) finishes.push(pickedFinish);
+          continue;
+        }
+        if (/\blens\b/i.test(remainder)) {
+          let lc = remainder.replace(/\blens\b/ig, "").replace(/\bcolor\b/ig, "").trim();
+          if (lc) lensColors.push(lc);
+          if (pickedFinish && !finishes.includes(pickedFinish)) finishes.push(pickedFinish);
+          continue;
+        }
+        if (pickedFinish) {
+          if (!finishes.includes(pickedFinish)) finishes.push(pickedFinish);
+          if (remainder) colors.push(remainder);
+        } else {
+          colors.push(remainder);
+        }
+      }
+      if (finishes.length) {
+        if (!productDict["Finish"]) {
+          productDict["Finish"] = formatPair("Finish", finishes.join(", "));
+        } else if (addDetail) {
+          addDetail(baseLabel || "Finish", finishes.join(", "));
+        }
+      }
+      if (colors.length) {
+        if (!productDict["Color"]) {
+          productDict["Color"] = formatPair(baseLabel || "Color", colors.join(", "));
+        } else if (addDetail) {
+          addDetail(baseLabel || "Color", colors.join(", "));
+        }
+      }
+      if (housingColors.length) {
+        if (!productDict["Housing Color"]) {
+          productDict["Housing Color"] = formatPair(baseLabel || "Housing Color", housingColors.join(", "));
+        } else if (addDetail) {
+          addDetail(baseLabel || "Housing Color", housingColors.join(", "));
+        }
+      }
+      if (lensColors.length) {
+        if (!productDict["Lens Color"]) {
+          productDict["Lens Color"] = formatPair(baseLabel || "Lens Color", lensColors.join(", "));
+        } else if (addDetail) {
+          addDetail(baseLabel || "Lens Color", lensColors.join(", "));
+        }
+      }
+    }
+
+    function handleMaterialMD(info, productDict, labelForMaterial, addDetail) {
+      const parts = splitList(info);
+      const housing = [];
+      const lens = [];
+      const generic = [];
+      for (let p of parts) {
+        const hasHousing = /\b(housing|case|body)\b/i.test(p);
+        const hasLens = /\blens\b/i.test(p);
+        let clean = p.replace(/\b(housing|case|body|lens|material|materials)\b/ig, "").replace(/\s*:\s*/g, " ").trim();
+        if (hasHousing && !hasLens) { if (clean) housing.push(clean); continue; }
+        if (hasLens && !hasHousing) { if (clean) lens.push(clean); continue; }
+        if (hasHousing && hasLens) {
+          const hMatch = p.match(/(.+?)\s*housing/i);
+          const lMatch = p.match(/(.+?)\s*lens/i);
+          if (hMatch) {
+            const hv = hMatch[1].replace(/\b(material|materials)\b/ig, "").trim();
+            if (hv) housing.push(hv);
+          }
+          if (lMatch) {
+            const lv = lMatch[1].replace(/\b(material|materials)\b/ig, "").trim();
+            if (lv) lens.push(lv);
+          }
+          continue;
+        }
+        if (clean) generic.push(clean);
+      }
+      if (housing.length) {
+        if (!productDict["Housing Material"]) {
+          productDict["Housing Material"] = formatPair(labelForMaterial || "Housing Material", housing.join(", "));
+        } else if (addDetail) {
+          addDetail(labelForMaterial || "Housing Material", housing.join(", "));
+        }
+      }
+      if (lens.length) {
+        if (!productDict["Lens Material"]) {
+          productDict["Lens Material"] = formatPair(labelForMaterial || "Lens Material", lens.join(", "));
+        } else if (addDetail) {
+          addDetail(labelForMaterial || "Lens Material", lens.join(", "));
+        }
+      }
+      if (generic.length) {
+        if (!productDict["Material"]) {
+          productDict["Material"] = formatPair(labelForMaterial || "Material", generic.join(", "));
+        } else if (addDetail) {
+          addDetail(labelForMaterial || "Material", generic.join(", "));
+        }
+      }
+      if ((housing.length || lens.length) && generic.length && !productDict["Material"]) {
+        productDict["Material"] = formatPair(labelForMaterial || "Material", generic.join(", "));
+      }
+    }
+
+    function initialsKeyFromLabel(s) {
+      if (!s) return "~";
+      const label = String(s).split(":")[0].trim();
+      if (!label) return "~";
+      const words = label.split(/[^A-Za-z0-9]+/).filter(Boolean);
+      const initials = words.map(w => w[0].toUpperCase()).join(" ");
+      return initials || "~";
+    }
+
+    function isPriorityTitle(s) {
+      if (!s) return false;
+      const label = String(s).split(":")[0];
+      return /(?:^|\s)(Material|Finish|Color|Lens\s*Color|Housing\s*Color|Light\s*Source|Bulb\s*Technology|Housing\s*Material|Lens\s*Material|Design|Classification|Type)(?:\s|$)/i.test(label);
+    }
+
+    function splitLabelValue(s) {
+      const str = String(s);
+      const idx = str.indexOf(":");
+      if (idx === -1) return { label: str.trim(), value: "" };
+      return { label: str.slice(0, idx).trim(), value: str.slice(idx + 1).trim() };
+    }
+
+    function hasNumberValue(s) {
+      const { value } = splitLabelValue(s);
+      return /\b\d{1,3}(?:,\d{3})*(?:\.\d+)?\b/.test(value);
+    }
+
+    function isYesValue(s) {
+      const { value } = splitLabelValue(s);
+      return /^\s*yes\b/i.test(value);
+    }
+
+    function isNoValue(s) {
+      const { value } = splitLabelValue(s);
+      return /^\s*no\b/i.test(value);
+    }
+
+    function sortByInitials(a, b) {
+      const ka = initialsKeyFromLabel(a);
+      const kb = initialsKeyFromLabel(b);
+      if (ka < kb) return -1;
+      if (ka > kb) return 1;
+      return String(a).localeCompare(String(b), undefined, { sensitivity: "base" });
+    }
+
+    function limitAdditionalData(additionalData, capacity) {
+      let items = additionalData.filter(v => v && v !== "N/A").map(v => String(v).trim());
+      const seen = new Set();
+      items = items.filter(x => (seen.has(x) ? false : (seen.add(x), true)));
+      const A = [], B = [], C = [], D = [], E = [];
+      for (const s of items) {
+        if (isPriorityTitle(s)) A.push(s);
+        else if (isNoValue(s)) E.push(s);
+        else if (isYesValue(s)) D.push(s);
+        else if (hasNumberValue(s)) C.push(s);
+        else B.push(s);
+      }
+      A.sort(sortByInitials);
+      B.sort(sortByInitials);
+      C.sort(sortByInitials);
+      D.sort(sortByInitials);
+      E.sort(sortByInitials);
+      let ordered = A.concat(B, C, D, E);
+      if (ordered.length > capacity) ordered = ordered.slice(0, capacity);
+      while (ordered.length < capacity) ordered.push("N/A");
+      return ordered;
+    }
+
+    function canonicalKeyOE(s) {
+      if (s == null) return "";
+      const raw = String(s).trim();
+      const collapsed = raw.replace(/[\s-]+/g, "");
+      if (/^\d+$/.test(collapsed)) return collapsed.replace(/^0/, "");
+      const upper = collapsed.toUpperCase();
+      const noSingleLeadingZero = upper.replace(/^0(?=[A-Z0-9])/, "");
+      return noSingleLeadingZero;
+    }
+
+    function extractDetailsUSAUTO() {
+      let txt = document.getElementById("inputTextUSAUTO").value;
+      let oem = "N/A", inter = ["N/A","N/A","N/A"];
+      let m = txt.match(/for\s*OE\s*number[s]?\s*:\s*([^\r\n]+)/i);
+      if (m) {
+        let seen = new Set(), list = m[1].split(/[\s,;]+/).map(x=>x.trim()).filter(x=>x).filter(x=>{
+          let n = canonicalKeyOE(x);
+          if(!n) return false;
+          if(seen.has(n)) return false;
+          seen.add(n);
+          return true;
+        });
+        oem = list[0]||oem;
+      }
+      let lines = txt.split(/\r?\n/);
+      let seenI = new Map(), order = [];
+      for (let line of lines) {
+        let parts = line.split('\t');
+        if (parts.length === 2) {
+          let raw = parts[1].trim();
+          let display = raw.replace(/[\s-]/g,'');
+          let key = canonicalKeyOE(raw);
+          if (display && key) {
+            if (!seenI.has(key)) {
+              seenI.set(key, display);
+              order.push(key);
+            } else {
+              let prev = seenI.get(key);
+              let prevZero = /^0/.test(prev);
+              let currZero = /^0/.test(display);
+              if (prevZero && !currZero) {
+                seenI.set(key, display);
+              } else if (prevZero === currZero && display.length < prev.length) {
+                seenI.set(key, display);
+              }
+            }
+          }
+        }
+      }
+      let codes = order.map(k => seenI.get(k));
+      inter[0] = codes[0]||inter[0];
+      inter[1] = codes.slice(1).join(', ')||inter[1];
+      const normO = canonicalKeyOE(oem);
+      if (normO && codes.some(code=>canonicalKeyOE(code)===normO)) {
+        oem = "N/A";
+      }
+      document.getElementById("detailsTableUSAUTO").innerHTML =
+        `<tr><th>OEM</th><th>Interchange 1</th><th>Interchange 2</th></tr>
+         <tr><td>${oem}</td><td>${inter[0]}</td><td>${inter[1]}</td></tr>`;
+    }
+
+    function mapPosition(raw) {
+      let parts = raw.split(/:\s*(.+)/);
+      if (parts.length < 2) return raw;
+      let title = parts[0] + ':';
+      let info = parts[1].trim();
+      let comb = info.match(/^(.*?)(?:\b)(Right|Left)\s*([\/&])\s*(Right|Left)$/i);
+      if (comb) {
+        let prefix = comb[1].trim();
+        let sep = comb[3];
+        let conj = sep === '/' ? 'OR' : 'And';
+        let combinedStr = `Driver ${conj} Passenger Side`;
+        return `${title} ${prefix ? prefix + ' ' : ''}${combinedStr}`;
+      }
+      let single = info.match(/^(.*?)(?:\b)(Right|Left)\b$/i);
+      if (single) {
+        let prefix = single[1].trim();
+        let side = single[2].toLowerCase() === 'right' ? 'Passenger Side' : 'Driver Side';
+        return `${title} ${prefix ? prefix + ' ' : ''}${side}`;
+      }
+      return raw;
+    }
+
+    function processSingleProductInfoUSAUTO(raw) {
+      let lines = raw.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
+      const productDict = {};
+      let counts = {};
+      for (let l of lines) {
+        if (!l.includes(':')) continue;
+        let t = l.split(/:\s*/)[0].replace(/\s*\[[^\]]]+\]/,'').trim();
+        t = normalizeTitle(t);
+        counts[t] = (counts[t]||0)+1;
+      }
+      let groups = {}, singles = [];
+      for (let l of lines) {
+        if (!l.includes(':')) continue;
+        let [rawTitle, rawInfo] = l.split(/:\s*(.+)/);
+        rawTitle = rawTitle.trim();
+        const displayTitle = rawTitle.replace(/[Øø⌀∅]/g, '').replace(/\s*\[[^\]]+\]/g,'').replace(/\s{2,}/g, ' ').trim();
+        let normTitle = normalizeTitle(rawTitle);
+        let info = rawInfo.trim();
+        info = info.replace(/(\d+),(\d+)/g,'$1.$2');
+        let um = normTitle.match(/\[([^\]]+)\]/);
+        if (um) { normTitle = normTitle.replace(/\s*\[[^\]]+\]/,''); info = info + ' ' + um[1]; }
+        if (EXCLUDE_TITLES.includes(normTitle)) continue;
+        if (EXCLUDE_INFOS.includes(info)) continue;
+        info = info.replace(/(\d+)\s*mm\.?(?!\w)/gi,'$1 millimeters').replace(/(\d+)\s*in\.?(?!\w)/gi,'$1 inches').replace(/(\d+)\s*lb\.?(?!\w)/gi,'$1 Pounds').replace(/(\d+)(["]{1,2})/g,'$1 inches').replace(/(\d+)[xX](\d+)(?!\w)/g,'$1 By $2').replace(/\s[xX]\s/g,' By ');
+        info = stripUnitFromInfo(info,'V');
+        info = stripUnitFromInfo(info,'A');
+        const isFiting = /^\s*fiting\b/i.test(normTitle);
+        if (isFiting && /(Certification|Part|Position)\b/i.test(normTitle)) {
+          if (!/^\s*N\/A\s*$/i.test(info)) {
+            singles.push([null, { title: displayTitle, info }]);
+          }
+          continue;
+        }
+        if (/\blens\b/i.test(normTitle) && /\bmaterials?\b/i.test(normTitle)) {
+          if (!productDict["Lens Material"]) {
+            productDict["Lens Material"] = formatPair(displayTitle, info);
+          } else {
+            singles.push([null, { title: displayTitle, info }]);
+          }
+          continue;
+        }
+        if (/\b(housing|case|body)\b/i.test(normTitle) && /\bmaterials?\b/i.test(normTitle)) {
+          if (!productDict["Housing Material"]) {
+            productDict["Housing Material"] = formatPair(displayTitle, info);
+          } else {
+            singles.push([null, { title: displayTitle, info }]);
+          }
+          continue;
+        }
+        if ((/\blens\b/i.test(normTitle) && /\bcolor\b/i.test(normTitle)) || /\blens\s*color\b/i.test(normTitle)) {
+          if (!productDict["Lens Color"]) {
+            productDict["Lens Color"] = formatPair(displayTitle, info);
+          } else {
+            singles.push([null, { title: displayTitle, info }]);
+          }
+          continue;
+        }
+        if ((/\b(housing|case|body)\b/i.test(normTitle) && /\bcolor\b/i.test(normTitle)) || /\bhousing\s*color\b/i.test(normTitle)) {
+          if (!productDict["Housing Color"]) {
+            productDict["Housing Color"] = formatPair(displayTitle, info);
+          } else {
+            singles.push([null, { title: displayTitle, info }]);
+          }
+          continue;
+        }
+        if (/^\s*color\s*$/i.test(normTitle) || /^\s*color\s*finish\s*$/i.test(normTitle)) {
+          handleColorFinishMD(info, productDict, displayTitle, (t, v) => singles.push([null, { title: t, info: v }]));
+          continue;
+        }
+        if (/color/i.test(normTitle)) {
+          handleColorFinishMD(info, productDict, displayTitle, (t, v) => singles.push([null, { title: t, info: v }]));
+          continue;
+        }
+        if (/\bmaterials?\b/i.test(normTitle)) {
+          handleMaterialMD(info, productDict, displayTitle, (t, v) => singles.push([null, { title: t, info: v }]));
+          continue;
+        }
+        let base = normTitle;
+        if (counts[base]>1 || normTitle==="Fitting Position") {
+          if (!groups[normTitle]) groups[normTitle]={infos:[],col:null};
+          if (!/^\s*N\/A\s*$/i.test(info)) {
+            groups[normTitle].infos.push(info);
+          }
+          for (let col of COLUMNS) {
+            if (normTitle.toLowerCase().endsWith(col.toLowerCase())) { groups[normTitle].col=col; break; }
+          }
+          if (normTitle==="Fitting Position") groups[normTitle].col=null;
+          continue;
+        }
+        let mapped = null;
+        for (let col of COLUMNS) {
+          if (normTitle.toLowerCase().endsWith(col.toLowerCase())) { mapped = col; break; }
+        }
+        if (mapped) {
+          if (["Certification","Part","Position"].includes(mapped) && /^\s*N\/A\s*$/i.test(info)) {
+          } else {
+            singles.push([mapped, formatPair(displayTitle, info)]);
+          }
+          continue;
+        }
+        if (/UPC/i.test(normTitle)) continue;
+        if (/assembly/i.test(normTitle) && /with bulb|without bulb/i.test(info)) {
+          singles.push(["With Bulbs", formatPair(displayTitle, info)]);
+          continue;
+        }
+        if (normTitle.toLowerCase()==='part' && info.toLowerCase()==='mirror') {
+          singles.push(["Part","Door Mirror"]);
+          continue;
+        }
+        singles.push([null,{title:displayTitle,info}]);
+      }
+      let row = Array(COLUMNS.length).fill("N/A");
+      for (let [title,{infos,col}] of Object.entries(groups)) {
+        let merged = mergeLines(infos);
+        if (!merged || /^\s*N\/A\s*$/i.test(merged)) continue;
+        let formatted = formatPair(title, merged);
+        if (col) {
+          let idx = COLUMNS.indexOf(col);
+          if (idx>=0) row[idx] = formatted;
+        } else {
+          singles.push([null,{title,info:merged}]);
+        }
+      }
+      ["Finish","Color","Housing Color","Lens Color","Material","Housing Material","Lens Material"].forEach(col=>{
+        if (productDict[col]) {
+          const idx = COLUMNS.indexOf(col);
+          if (idx >= 0) row[idx] = productDict[col];
+        }
+      });
+      for (let [col,val] of singles) {
+        if (col) {
+          let idx = COLUMNS.indexOf(col);
+          if (idx>=0) row[idx] = val;
+        }
+      }
+      let additionalData = [];
+      for (let [col,blob] of singles) {
+        if (col===null) {
+          let out = formatPair(blob.title, blob.info);
+          additionalData.push(out);
+        }
+      }
+      additionalData = limitAdditionalData(additionalData, 14);
+      const detailCols = ["Detail 14","Detail 15","Detail 16","Detail 17","Detail 18","Detail 19","Detail 20","Detail 21","Detail 22","Detail 23","Detail 24","Detail 25","Detail 26","Detail 27"];
+      const detailIdxs = detailCols.map(c=>COLUMNS.indexOf(c));
+      let di = 0;
+      for (let i = 0; i < detailIdxs.length && di < additionalData.length; i++) {
+        const idx = detailIdxs[i];
+        if (idx >= 0 && row[idx] === "N/A") {
+          row[idx] = additionalData[di++];
+        }
+      }
+      let posIdx = COLUMNS.indexOf('Position');
+      if (posIdx>=0 && row[posIdx]!=='N/A') {
+        row[posIdx] = mapPosition(row[posIdx]);
+      }
+      for (let i=0;i<row.length;i++) {
+        if (row[i] !== "N/A") {
+          row[i] = titleCaseLabelOnly(row[i]);
+          const m = row[i].match(/^([^:]+):\s*(.*)$/);
+          if (m) {
+            row[i] = `${m[1]}: ${properCaseFirstValueWord(m[2])}`;
+          } else {
+            row[i] = properCaseFirstValueWord(row[i]);
+          }
+        }
+      }
+      return row;
+    }
+
+    function processProductInfoUSAUTO() {
+      let raw = document.getElementById("inputTextUSAUTO").value||"";
+      let row = processSingleProductInfoUSAUTO(raw);
+      $('#productTableUSAUTO').DataTable({
+        destroy: true,
+        data: [row],
+        columns: COLUMNS.map(c=>({title:c})),
+        order: []
+      });
+    }
+
+    function copyProductTableUSAUTO() {
+      let tbl = $('#productTableUSAUTO').DataTable();
+      let text = tbl.rows().data().toArray().map(r=>r.join("\t")).join("\n");
+      navigator.clipboard.writeText(text);
+      alert("Product table copied to clipboard!");
+    }
+
+    function copyDetailsTableUSAUTO() {
+      const table = document.getElementById("detailsTableUSAUTO");
+      const rows = Array.from(table.querySelectorAll("tr:not(:first-child)"));
+      const tsv = rows.map(row=>Array.from(row.querySelectorAll("td")).map(cell=>cell.textContent.trim()).join("\t")).join("\n");
+      navigator.clipboard.writeText(tsv).then(()=>{alert("Details table copied to clipboard!");}).catch(err=>{console.error("Copy failed",err);alert("Failed to copy details.");});
+    }
+
+    function convertUSAUTO() {
+      extractDetailsUSAUTO();
+      processProductInfoUSAUTO();
+    }
+
+    function clearAllUSAUTO() {
+      document.getElementById("inputTextUSAUTO").value="";
+      document.getElementById("detailsTableUSAUTO").innerHTML="<tr><th>OEM</th><th>Interchange 1</th><th>Interchange 2</th></tr>";
+      $('#productTableUSAUTO').DataTable().clear().draw();
+    }
+
+    $(document).ready(function () {
+      $('#productTableUSAUTO').DataTable();
+    });
+  </script>
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+</html>

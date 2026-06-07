@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partslink/OEM Fitment Locator (COMPA TEAM)</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: rgb(235, 235, 235); color: #333; padding: 20px; }
+        h1 { color: #000; }
+        .input-container {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 20px;
+        }
+        .input-container label {
+          flex: 0 0 auto;
+          width: 120px;
+        }
+        #searchValue { padding: 8px; width: 300px; font-size: 16px; }
+        #makeFilter { padding: 8px; font-size: 16px; }
+        #modelFilter {
+            padding: 0;
+            width: 300px;
+            font-size: 16px;
+            resize: vertical;
+        }
+        .button { background-color: orange; color: black; border: none; padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        .button:hover { background-color: darkorange; }
+        #result { margin-top: 20px; background-color: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        table { border-collapse: collapse; width: 100%; }
+        th, td {
+          border: 1px solid #999;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          height: 40px;
+          line-height: 40px;
+          vertical-align: left;
+          padding: 0 8px;
+        }
+        th { background-color: #f2f2f2; }
+        .file-info { margin-top: 10px; }
+        .checkmark { color: green; font-size: 20px; margin-left: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Partslink/OEM Fitment Locator (COMPA TEAM)</h1>
+    <div class="input-container">
+        <input type="file" id="excelFile" class="button" />
+    </div>
+    <div class="file-info" id="fileInfo"></div>
+
+    <div class="input-container">
+      <label for="searchValue"><strong>Search:</strong></label>
+      <input type="text" id="searchValue" placeholder="Enter PLINK or OEM" />
+    </div>
+
+    <div class="input-container">
+      <label for="makeFilter"><strong>Filter by Make:</strong></label>
+      <select id="makeFilter">
+        <option value="">-- No Filter --</option>
+      </select>
+      <label for="modelFilter"><strong>Filter by Model:</strong></label>
+      <textarea id="modelFilter" placeholder="Enter Model"></textarea>
+    </div>
+
+    <!-- Copy buttons -->
+    <div class="input-container">
+      <button id="copySFitment" class="button">Copy S.Fitment</button>
+      <button id="copyEbayFitment" class="button">Copy E-bay Fitment</button>
+    </div>
+
+    <div id="result"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script>
+      const BODY_TYPES = ["Sedan","Convertible","Coupe","Wagon","Sport Utility","Hatchback","Extended Cab Pickup","Standard Cab Pickup",
+        "Mini Passenger Van","Standard Passenger Van","Cutaway Van","Extended Cargo Van","Extended Passenger Van",
+        "Hardtop","Mini Cargo Van","Crew Cab Pickup","Limousine","Standard Cargo Van","Cab & Chassis","Stripped Chassis",
+        "Targa","Van Camper","Extended Crew Cab Pickup","Tractor Truck - Long Conventional","Straight Truck - Medium Conventional",
+        "Straight Truck - Long Conventional","Straight Truck - Low Tilt","Tractor Truck - Medium Conventional","Tractor Truck - High Tilt",
+        "Tractor Truck - Low Tilt","Gliders - Long Conventional","Gliders - High Tilt","Straight Truck - High Tilt","Tractor Truck - Half Cab",
+        "Motorhome - Stripped Chassis","Straight Truck - Stripped Chassis","Gliders - Half Cab","Gliders - Unknown","Gliders - Medium Conventional",
+        "Bus (Non School) - Cab Forward","Fire Truck - Cab Forward","Straight Truck - Short Conventional","Straight Truck - Half Cab",
+        "Tractor Truck - Short Conventional","Stripped Chassis - Incomplete","Bus (School) - Cab Forward","Fire Truck - Low Tilt",
+        "Fire Truck - Medium Conventional","Fire Truck - Unknown","Fire Truck - High Tilt","Straight Truck - Special",
+        "Stripped Chassis - Cab Forward","Gliders - Low Tilt","Straight Truck - Cab Forward","Tractor Truck - Unknown",
+        "Bus (Non School) - Stripped Chassis","Gliders - Cab Forward","Cab & Chassis - Crew Cab","Cab & Chassis - Cutaway",
+        "Motorhome - Cutaway","Step Van - Van","Cutaway","Step Van - Stripped Chassis","Fire Truck - Special",
+        "Fire Truck - Long Conventional","Delivery Van","Straight Truck - Low Crew Cab","Cab & Chassis - Extended Cab",
+        "Cab & Chassis - Low Tilt","Step Van - Cab Forward","Straight Truck - Low Tilt Crew Cab","Step Van - Unknown",
+        "Cab & Chassis - Low Crew Cab","Fastback","Sedan Delivery","Cab & Chassis - Conventional","Motorhome - Class A",
+        "Motorhome - Class C","Motorhome - Class B","Bus (School) - Medium Conventional","Straight Truck - Crew Cab",
+        "Bus (Non School) - Medium Conventional","Extended Crew Van","Hearse","Straight Truck - Extended Cab","Crew Van",
+        "Sport Utility Coupe","Cab & Chassis - Long Conventional","Light Tactical Vehicle","Tractor Truck - Extended Cab",
+        "Fire Truck - Stripped Chassis","Bus (School) - Stripped Chassis","Tractor Truck - Crew Cab","Straight Truck - Cutaway",
+        "Straight Truck - Unknown","Bus (Non School) - Bi-Articulated","Cutaway - Cab Forward","Bus (Non School) - Unknown",
+        "Bus (Non School) - Articulated","Gliders - Short Conventional","Tractor Truck - Cab Forward","Cab & Chassis - Cab Forward",
+        "Motorhome - Cab Forward"];  
+      const DRIVE_TYPES = ["FWD","RWD","4WD","AWD","4X2","6X2","10X6","6X4","8X6","8X4","10X4","4X4","6X6","12X6","12X4","8X8","14X4","14X6","10X8","8X2","10X2"];
+      const NUM_DOORS    = ["4","2","3","0","5","1","6","8"];
+      const ENGINE_TYPES = ["3.0L","3.2L","5.0L","1.8L","2.2L","4.5L","2.5L","4.6L","3.5L","1.6L","5.3L","4.0L","6.0L","3.1L","4.8L","5.9L","3.8L","5.2L","6.6L","2.8L","6.5L","5.7L","4.1L","4.3L","3.3L","8.2L","7.0L","4.9L","6.2L","7.4L","4.4L","3.4L","7.5L","5.8L","5.4L","6.9L","7.3L","6.8L","6.4L","4.2L","3.6L","4.7L","2.9L","3.9L","5.6L","1.1L","2.3L","1.3L","2.0L","8.0L","2.7L","3.7L","5.5L","2.1L","2.6L","6.1L","2.4L","1.4L","6.7L","1.9L","1.5L","1.7L","1.0L","1.2L","9.0L","6.3L","BATTERY EV (EV/BEV)","7.7L","8.8L","8.3L","7.2L","0.8L","8.4L","8.9L","14.0L","10.8L","10.0L","0.4L","9.3L","8.7L","11.1L","7.6L","0.7L","14.6L","12.0L","10.3L","12.5L","15.6L","14.8L","12.7L","8.5L","14.9L","15.8L","10.5L","--","11.9L","DIESEL","18.0L","11.0L","16.4L","9.1L","7.8L","18.8L","12.9L","16.1L","15.0L","9.6L","9.8L","12.1L","10.4L","8.1L","12.8L","6 CNG","6 DIESEL","8 DIESEL","12.4L","15.2L","CNG","7.1L","0.9L","9.4L","FUEL","l6 DIESEL","5.1L","13.0L","l4 GAS Naturally Aspirated","16.0L","0.6L","ELECTRIC","0.5L","11.6L","0.3L","0.2L","ELECTRIC/DIESEL","GAS","11.8L","15.9L","9.7L","16.2L","l4 DIESEL","GAS Naturally Aspirated","12.3L","l6 LPG Turbocharged","V8 DIESEL"];
+
+      const doorVariants = [
+        "4 Door", "2 Door", "3 Door", "0 Door", "5 Door", "1 Door", "6 Door", "8 Door",
+        "4 Door", "2-Door", "3-Door", "0-Door", "5-Door", "1-Door", "6-Door", "8-Door",
+        "4dr", "2dr", "3dr", "0dr", "5dr", "1dr", "6dr", "8dr"
+      ];
+      
+      const standardizedDoors = doorVariants.map(variant => {
+        const match = variant.match(/^(\d+)/); // match one or more digits at the start
+        return match ? match[1] : variant;
+      });
+      
+      // Remove duplicates if necessary:
+      const uniqueStandardizedDoors = [...new Set(standardizedDoors)];
+      
+      console.log(uniqueStandardizedDoors);
+      // Expected output: [ '4', '2', '3', '0', '5', '1', '6', '8' ]
+
+      let excelData = null;
+      let ebayData  = null;
+  
+      document.getElementById('excelFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const data     = ev.target.result;
+          const workbook = XLSX.read(data, { type: 'binary' });
+  
+          // --- parse sheets ---
+          const exportSheet = workbook.Sheets['EXPORT_NEW_US'];
+          excelData = XLSX.utils.sheet_to_json(exportSheet);
+  
+          const ebaySheet = workbook.Sheets['EBAY_MASTER'];
+          ebayData = XLSX.utils.sheet_to_json(ebaySheet);
+  
+          // --- derive Y1,Y2,MAKE,MODEL,S.Fitment ---
+          excelData = excelData.map(r => {
+            const ymm   = r['YMM']||'';
+            const m     = ymm.match(/^(\d{4})-(\d{4})\s+([^\s]+)\s+(.+)$/);
+            if (m) {
+              const [, y1,y2,mk,md] = m;
+              r['Y1']=y1; r['Y2']=y2; r['MAKE']=mk; r['MODEL']=md;
+              r['S.Fitment']=`${y1}-${y2}|${mk}|${md}`;
+            } else {
+              r['S.Fitment']='';
+            }
+            return r;
+          });
+  
+          // --- populate Make dropdown dynamically ---
+          const makeSelect = document.getElementById('makeFilter');
+          makeSelect.querySelectorAll('option.dynamic').forEach(o=>o.remove());
+  
+          const makes = Array.from(new Set(
+            excelData
+              .map(r=> (r['MAKE']||'').toString().trim())
+              .filter(mk=> mk !== '')
+          )).sort((a,b)=> a.localeCompare(b, undefined, {sensitivity:'base'}));
+  
+          makes.forEach(mk => {
+            const opt = document.createElement('option');
+            opt.value       = mk;
+            opt.textContent = mk;
+            opt.classList.add('dynamic');
+            makeSelect.appendChild(opt);
+          });
+  
+          document.getElementById('fileInfo').innerHTML = `<span class="checkmark">&#10003;</span> File loaded.`;
+          searchInExcel();
+        };
+        reader.readAsBinaryString(file);
+      });
+  
+      document.getElementById('makeFilter').addEventListener('change', searchInExcel);
+      document.getElementById('modelFilter').addEventListener('input',  searchInExcel);
+      document.getElementById('searchValue').addEventListener('input',  searchInExcel);
+  
+      function sortSelectAlphabetically(selectEl) {
+        const opts = Array.from(selectEl.options);
+        opts.sort((a, b) => 
+          a.text.localeCompare(b.text, undefined, { sensitivity:'base' })
+        );
+        selectEl.innerHTML = '';
+        opts.forEach(o => selectEl.appendChild(o));
+      }
+  
+      sortSelectAlphabetically(document.getElementById('makeFilter'));
+  
+      function searchInExcel() {
+        if (!excelData) {
+          document.getElementById('result').innerHTML = "Please upload an Excel file first.";
+          return;
+        }
+  
+        const selMake     = document.getElementById('makeFilter').value.trim().toLowerCase();
+        const modelFilter = document.getElementById('modelFilter').value.trim().toLowerCase();
+        const txt         = document.getElementById('searchValue').value.trim();
+  
+        if (!selMake && txt.length < 8 && !modelFilter) {
+          document.getElementById('result').innerHTML = '';
+          return;
+        }
+  
+        const matches = excelData.filter(r => {
+          if (selMake && (r['MAKE']||'').toString().toLowerCase() !== selMake) return false;
+          if (modelFilter && !(r['MODEL']||'').toString().toLowerCase().includes(modelFilter)) return false;
+          if (txt.length >= 8) {
+            const p = r['PLINK']?.toString().includes(txt);
+            const o = r['OEM']?.toString().includes(txt);
+            return p || o;
+          }
+          return true;
+        });
+  
+        if (!matches.length) {
+          document.getElementById('result').innerHTML = 'No results found.';
+          return;
+        }
+  
+        let html = '<table><tr>';
+        const cols = Object.keys(matches[0]);
+        // Output original Excel columns
+        cols.forEach(c => html += `<th>${c}</th>`);
+        // Append additional header columns for aggregated attributes and E-bay Fitment
+        html += '<th>BODY</th><th>DRIVE_TYPE</th><th>NUM_DOORS</th><th>ENGINE</th><th>E-bay Fitment</th></tr>';
+  
+        matches.forEach(r => {
+          html += '<tr>';
+          cols.forEach(c => html += `<td>${r[c] || ''}</td>`);
+          
+          // Define year/make/model for filtering
+          const y1  = +r['Y1'], y2 = +r['Y2'];
+          const mkL = (r['MAKE'] || '').toLowerCase();
+          const mdL = (r['MODEL'] || '').toLowerCase();
+          
+          // Prepare allowed bodies from VARIABLES (if any)
+          // Split on ";" or "/" and trim the values.
+          const allowedBodies = (r['VARIABLES'] || '')
+            .split(/;|\//)
+            .map(x => x.trim().toLowerCase())
+            .filter(x => x);
+          
+          // recognized are the lowercased versions of BODY_TYPES
+          const recognized = BODY_TYPES.map(bt => bt.toLowerCase());
+          
+          // For filtering we also want the allowed bodies “extracted” of any numeric prefix.
+          const extractedAllowed = allowedBodies.map(ab => extractAllowedBody(ab))
+                                                .filter(ab => recognized.includes(ab));
+          
+          // For our filter we consider that VARIABLES “matched” if extractedAllowed is not empty.
+          const variableHasKnownWord = extractedAllowed.length > 0;
+          
+          // Filter ebayData by year, make, and model only
+          const initialMatches = ebayData.filter(e => {
+            const yr    = +e['Year'];
+            const make  = e['Make'] ? e['Make'].toString().toLowerCase() : '';
+            const model = e['Model'] ? e['Model'].toString().toLowerCase() : '';
+            return yr >= y1 && yr <= y2 && make === mkL && model === mdL;
+          });
+          
+          // Filter ebayData further based on Body, Drive Type, and NumDoors
+          let filteredEbay = initialMatches.filter(e => {
+            const originalBody = e['Body'] ? e['Body'].toString() : '';
+            const normalizedBody = normalizeBodyType(originalBody); // already lowercased
+            const drive = e['Drive Type'] ? e['Drive Type'].toString().toLowerCase() : '';
+            const numDoors = (e['NumDoors'] || '').toString().replace(/[^0-9]/g, '');
+            
+            if (!BODY_TYPES.map(bt => bt.toLowerCase()).includes(normalizedBody)) return false;
+            if (!DRIVE_TYPES.map(dt => dt.toLowerCase()).includes(drive)) return false;
+            if (!NUM_DOORS.includes(numDoors)) return false;
+            
+            if (variableHasKnownWord) {
+              // Only allow ebay rows whose normalized body (already lowercased) appears in the extracted allowed list.
+              if (!extractedAllowed.includes(normalizedBody)) return false;
+            }
+            
+            return true;
+          });
+          
+          // Fallback if filtering removed everything and VARIABLES did not supply a known word
+          if (!filteredEbay.length && !variableHasKnownWord) {
+            filteredEbay = initialMatches;
+          }
+          
+          // Now aggregate the distinct attribute values from filteredEbay…
+          // For BODY we want only the values that also appear in the VARIABLES (after extraction).
+          const aggregatedBodies = [...new Set(filteredEbay.map(e => normalizeBodyType(e['Body'] || '')))];
+          let finalBodies = aggregatedBodies;
+          if (variableHasKnownWord) {
+            finalBodies = aggregatedBodies.filter(b => extractedAllowed.includes(b));
+            // If none remain from the intersection, then fall back to the allowed extracted values.
+            if (!finalBodies.length) {
+              finalBodies = extractedAllowed;
+            }
+          }
+          
+          // Similarly, you could adjust aggregation for DRIVE_TYPE, NUM_DOORS, and ENGINE if needed.
+          const aggregatedDrives  = [...new Set(filteredEbay.map(e => (e['Drive Type'] || '').toString().toLowerCase()))];
+          const aggregatedDoors   = [...new Set(filteredEbay.map(e => (e['NumDoors'] || '').toString().toLowerCase()))];
+          const aggregatedEngines = [...new Set(filteredEbay.map(e => (e['Engine'] || '').toString().toLowerCase()))];
+          
+          // Now store the aggregated attributes on the record.
+          r.BODY       = finalBodies.join("/");
+          r.DRIVE_TYPE = aggregatedDrives.join("/");
+          r.NUM_DOORS  = aggregatedDoors.join("/");
+          r.ENGINE     = aggregatedEngines.join("/");
+          
+          // Add the aggregated attribute columns to the row output
+          html += `<td>${r.BODY}</td>`;
+          html += `<td>${r.DRIVE_TYPE}</td>`;
+          html += `<td>${r.NUM_DOORS}</td>`;
+          html += `<td>${r.ENGINE}</td>`;
+          
+          // Aggregate E-bay Fitment using complete fitment info from filteredEbay
+          const raw = filteredEbay.map(e => e['Complete Fitment Format']);
+          const groups = {};
+          raw.forEach(f => {
+            const clean = (f || '').replace(/\^\^$/, '');
+            const parts = clean.split('|');
+            const yrPart = +parts[0];
+            const dt = parts.slice(1).join('|');
+            (groups[dt] = groups[dt] || []).push(yrPart);
+          });
+          
+          const arr = [];
+          Object.entries(groups).forEach(([dt, yrs]) => {
+            yrs.sort((a, b) => a - b);
+            let [st, ed] = [yrs[0], yrs[0]];
+            const rs = [];
+            for (let i = 1; i < yrs.length; i++) {
+              if (yrs[i] === ed + 1) {
+                ed = yrs[i];
+              } else {
+                rs.push(st === ed ? `${st}` : `${st}-${ed}`);
+                st = ed = yrs[i];
+              }
+            }
+            rs.push(st === ed ? `${st}` : `${st}-${ed}`);
+            rs.forEach(rng => arr.push(`${rng}|${dt}^^`));
+          });
+          
+          let agg = arr.join('');
+          if (agg.endsWith('^^')) agg = agg.slice(0, -2);
+          
+          html += `<td>${agg}</td>`;
+          html += '</tr>';
+        });
+  
+        html += '</table>';
+        document.getElementById('result').innerHTML = html;
+      }
+  
+      // Copy buttons logic
+      document.getElementById('copySFitment')
+              .addEventListener('click', () => copyColumn('S.Fitment'));
+      document.getElementById('copyEbayFitment')
+              .addEventListener('click', () => copyColumn('E-bay Fitment'));
+  
+      function copyColumn(columnName) {
+        const table = document.querySelector('#result table');
+        if (!table) {
+          alert('No data to copy');
+          return;
+        }
+        const ths = table.querySelectorAll('th');
+        let idx = -1;
+        ths.forEach((th, i) => {
+          if (th.textContent.trim() === columnName) idx = i;
+        });
+        if (idx < 0) {
+          alert(`Column \"${columnName}\" not found`);
+          return;
+        }
+        const rows = table.querySelectorAll('tr');
+        const texts = [];
+        rows.forEach((row, i) => {
+          if (i === 0) return;
+          const td = row.querySelectorAll('td')[idx];
+          const txt = td ? td.textContent.trim() : '';
+          if (txt) texts.push(txt);
+        });
+        const clipText = texts.join('^^');
+        navigator.clipboard.writeText(clipText)
+          .then(() => alert(`Copied ${columnName}!`))
+          .catch(err => console.error('Copy failed', err));
+      }
+
+      const BODY_TYPE_ALIASES = {
+        "conv": "Convertible",
+        "convert": "Convertible"
+      };
+
+      function normalizeBodyType(bodyType) {
+        const lowered = bodyType.trim().toLowerCase();
+        return BODY_TYPE_ALIASES[lowered] || lowered;
+      }
+
+      function extractAllowedBody(str) {
+        return str.replace(/^\d+\s*dr\s*/i, '').trim();
+      }
+
+      function populateMakeList() {
+        // Assuming jsonData is an array of objects and each object has a 'Make' property
+        const makes = Array.from(new Set(jsonData.map(r => r.Make).filter(x => x))).sort();
+        document.getElementById('selMake').innerHTML =
+          makes.map(m => `<option value="${m}">${m}</option>`).join('');
+      }
+
+      // Example: call populateMakeList() after jsonData has been loaded
+      // populateMakeList();
+    </script>
+</body>
+</html>

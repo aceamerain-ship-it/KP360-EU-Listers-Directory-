@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Karparts360 Image Crop &amp; Merge</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --panel-bg: #fff;
+      --accent: #0078d4;
+      --border: #e1e4e8;
+      --radius: 8px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      --gap: 16px;
+      --font: 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: #333;
+      padding: var(--gap);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: var(--gap);
+    }
+
+    header img {
+      height: 15px;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .panels {
+      display: flex;
+      gap: var(--gap);
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+      max-width: 1400px;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: var(--gap);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      flex: 1 1 400px;
+    }
+
+    .controls {
+      display: flex;
+      gap: var(--gap);
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .controls label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.9rem;
+    }
+
+    .controls input[type=file],
+    .controls input[type=number],
+    .controls button {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      font-family: var(--font);
+    }
+
+    .controls input[type=number] {
+      width: 80px;
+      text-align: center;
+    }
+
+    .controls button {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background: #005fa1;
+      border-color: #005fa1;
+    }
+
+    canvas {
+      width: 100%;
+      height: auto;
+      background: #eee;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+      cursor: crosshair;
+    }
+
+    #workspaceCanvas {
+      cursor: default;
+      border: none;
+      /* no border on cropped workspace canvas */
+    }
+
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <img
+      src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png"
+      alt="Karparts360 Logo">
+    <h1>Crop &amp; Merge Workspace</h1>
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="controls">
+        <label>
+          Select Image
+          <input type="file" id="fileInput" accept="image/*">
+        </label>
+        <button id="cropBtn">Crop &amp; Place</button>
+      </div>
+      <canvas id="sourceCanvas"></canvas>
+    </div>
+
+    <div class="panel">
+      <div class="controls">
+        <label>
+          Download Width
+          <input type="number" id="downloadWidth" placeholder="px">
+        </label>
+        <label>
+          Download Height
+          <input type="number" id="downloadHeight" placeholder="px">
+        </label>
+        <button id="exportBtn">Export Image</button>
+      </div>
+      <canvas id="workspaceCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // references to elements
+    const srcCanvas = document.getElementById('sourceCanvas'),
+      sctx = srcCanvas.getContext('2d'),
+      wsCanvas = document.getElementById('workspaceCanvas'),
+      wctx = wsCanvas.getContext('2d'),
+      img = new Image(),
+      fileInput = document.getElementById('fileInput'),
+      downloadWidth = document.getElementById('downloadWidth'),
+      downloadHeight = document.getElementById('downloadHeight'),
+      cropBtn = document.getElementById('cropBtn'),
+      exportBtn = document.getElementById('exportBtn');
+
+    let sx0, sy0, sx1, sy1, selecting = false;
+    let items = [], dragItem = null, dx = 0, dy = 0;
+    let uploadedFileName = 'image.png';
+
+    // function to remove white background (threshold defines "white")
+    function removeWhiteBackground(canvas, threshold = 250) {
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] >= threshold && d[i + 1] >= threshold && d[i + 2] >= threshold) {
+          d[i + 3] = 0; // set alpha to 0
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    // when user selects a file
+    fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      uploadedFileName = file.name;
+      img.onload = () => {
+        // draw original image
+        srcCanvas.width = img.width;
+        srcCanvas.height = img.height;
+        sctx.drawImage(img, 0, 0);
+        // set defaults for download size
+        const defW = Math.round(img.width * 1.5),
+          defH = Math.round(img.height * 1.5);
+        downloadWidth.value = defW;
+        downloadHeight.value = defH;
+        // prepare workspace
+        wsCanvas.width = defW;
+        wsCanvas.height = defH;
+        items = [];
+        wctx.clearRect(0, 0, wsCanvas.width, wsCanvas.height);
+      };
+      img.src = URL.createObjectURL(file);
+    });
+
+    // selection rectangle on sourceCanvas
+    srcCanvas.addEventListener('mousedown', e => {
+      const r = srcCanvas.getBoundingClientRect();
+      sx0 = (e.clientX - r.left) * (srcCanvas.width / r.width);
+      sy0 = (e.clientY - r.top) * (srcCanvas.height / r.height);
+      selecting = true;
+    });
+    srcCanvas.addEventListener('mousemove', e => {
+      if (!selecting) return;
+      const r = srcCanvas.getBoundingClientRect();
+      sx1 = (e.clientX - r.left) * (srcCanvas.width / r.width);
+      sy1 = (e.clientY - r.top) * (srcCanvas.height / r.height);
+      sctx.clearRect(0, 0, srcCanvas.width, srcCanvas.height);
+      sctx.drawImage(img, 0, 0);
+      sctx.strokeStyle = 'red';
+      sctx.lineWidth = 2;
+      sctx.strokeRect(sx0, sy0, sx1 - sx0, sy1 - sy0);
+    });
+    srcCanvas.addEventListener('mouseup', () => {
+      selecting = false;
+    });
+
+    // dragging items in workspaceCanvas
+    wsCanvas.addEventListener('mousedown', e => {
+      const r = wsCanvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * (wsCanvas.width / r.width),
+        my = (e.clientY - r.top) * (wsCanvas.height / r.height);
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        if (mx >= it.x && mx <= it.x + it.w && my >= it.y && my <= it.y + it.h) {
+          dragItem = it;
+          dx = mx - it.x;
+          dy = my - it.y;
+          items.splice(i, 1);
+          items.push(dragItem);
+          drawWorkspace();
+          break;
+        }
+      }
+    });
+    wsCanvas.addEventListener('mousemove', e => {
+      if (!dragItem) return;
+      const r = wsCanvas.getBoundingClientRect();
+      const mx = (e.clientX - r.left) * (wsCanvas.width / r.width),
+        my = (e.clientY - r.top) * (wsCanvas.height / r.height);
+      dragItem.x = mx - dx;
+      dragItem.y = my - dy;
+      drawWorkspace();
+    });
+    window.addEventListener('mouseup', () => {
+      dragItem = null;
+    });
+
+    // handle Crop & Place button
+    cropBtn.addEventListener('click', async () => {
+      // compute selection
+      const x = Math.min(sx0, sx1),
+        y = Math.min(sy0, sy1),
+        w = Math.abs(sx1 - sx0),
+        h = Math.abs(sy1 - sy0);
+      if (!w || !h) return;
+
+      // draw selection from the ORIGINAL image (not srcCanvas) to avoid red outline
+      const tmp = document.createElement('canvas');
+      tmp.width = w;
+      tmp.height = h;
+      const tctx = tmp.getContext('2d');
+      tctx.drawImage(img, x, y, w, h, 0, 0, w, h);
+
+      // remove white background
+      removeWhiteBackground(tmp);
+
+      // create image bitmaps
+      const bmp = await createImageBitmap(tmp);
+      const off = new OffscreenCanvas(w, h);
+      const octx = off.getContext('2d');
+      octx.scale(-1, 1);
+      octx.drawImage(tmp, -w, 0);
+      const flipped = await off.transferToImageBitmap();
+
+      // place in workspace
+      items = [
+        { img: bmp, x: wsCanvas.width * 0.6, y: wsCanvas.height * 0.2, w, h },
+        { img: flipped, x: wsCanvas.width * 0.2, y: wsCanvas.height * 0.6, w, h }
+      ];
+      drawWorkspace();
+    });
+
+    // handle Export Image button
+    exportBtn.addEventListener('click', () => {
+      const outW = parseInt(downloadWidth.value, 10) || wsCanvas.width,
+        outH = parseInt(downloadHeight.value, 10) || wsCanvas.height,
+        out = document.createElement('canvas'),
+        oc = out.getContext('2d');
+      out.width = outW;
+      out.height = outH;
+      oc.fillStyle = '#fff';
+      oc.fillRect(0, 0, outW, outH);
+      const scaleX = outW / wsCanvas.width,
+        scaleY = outH / wsCanvas.height,
+        offX = (outW - wsCanvas.width * scaleX) / 2,
+        offY = (outH - wsCanvas.height * scaleY) / 2;
+      items.forEach(it => {
+        oc.drawImage(
+          it.img,
+          it.x * scaleX + offX,
+          it.y * scaleY + offY,
+          it.w * scaleX,
+          it.h * scaleY
+        );
+      });
+      const link = document.createElement('a');
+      link.download = uploadedFileName;
+      link.href = out.toDataURL();
+      link.click();
+    });
+
+    // redraw the workspace canvas
+    function drawWorkspace() {
+      wctx.clearRect(0, 0, wsCanvas.width, wsCanvas.height);
+      items.forEach(it => wctx.drawImage(it.img, it.x, it.y, it.w, it.h));
+    }
+  </script>
+</body>
+
+</html>

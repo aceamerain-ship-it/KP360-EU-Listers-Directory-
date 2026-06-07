@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKU Image Batch Processor</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-2: #1d4ed8;
+      --good: #047857;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --shadow: 0 10px 30px rgba(0,0,0,0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      display: grid;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 32px;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 960px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+
+    .stack { display: grid; gap: 14px; }
+    .field { display: grid; gap: 8px; }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .hint, .small {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    button,
+    input[type="file"] { font: inherit; }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: white;
+      color: var(--text);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .primary { background: var(--accent); color: white; }
+    .primary:hover { background: var(--accent-2); }
+    .secondary { background: #eef2ff; color: #1e3a8a; }
+    .ghost { background: #f3f4f6; color: #111827; }
+
+    .status {
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .status.good { color: var(--good); background: #ecfdf5; border-color: #a7f3d0; }
+    .status.warn { color: var(--warn); background: #fffbeb; border-color: #fde68a; }
+    .status.bad { color: var(--bad); background: #fef2f2; border-color: #fecaca; }
+
+    .results {
+      display: grid;
+      gap: 16px;
+    }
+
+    .job {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .job-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfcfd;
+    }
+
+    .job-title {
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .thumb {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      background: white;
+      position: relative;
+    }
+
+    .thumb button.preview-btn {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      display: block;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid #f1f5f9;
+    }
+
+    .thumb-meta {
+      margin-top: 8px;
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .thumb-meta strong { color: var(--text); word-break: break-word; }
+    .thumb-meta span { color: var(--muted); word-break: break-word; }
+
+    .thumb-chip {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: rgba(17, 24, 39, 0.78);
+      color: white;
+      border-radius: 999px;
+      padding: 6px 8px;
+      font-size: 11px;
+      pointer-events: none;
+    }
+
+    .thumb-delete {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(185, 28, 28, 0.92);
+      color: white;
+      font-size: 18px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      z-index: 5;
+    }
+
+    .thumb-delete:hover {
+      background: rgba(153, 27, 27, 0.98);
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 16px 16px;
+    }
+
+    .dropzone {
+      border: 2px dashed #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+      background: #f8fbff;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      background: #eff6ff;
+      border-color: #60a5fa;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1000;
+    }
+
+    .modal.open { display: flex; }
+
+    .modal-card {
+      width: min(1080px, 100%);
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      min-height: 680px;
+    }
+
+    .editor-stage-wrap {
+      background: #f3f4f6;
+      position: relative;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      padding: 18px;
+    }
+
+    .editor-stage {
+      position: relative;
+      width: min(720px, 100%);
+      aspect-ratio: 1 / 1;
+      background: white;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+      box-shadow: inset 0 0 0 1px #f8fafc;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .editor-stage.dragging { cursor: grabbing; }
+
+    .editor-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: white;
+    }
+
+    .editor-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .editor-icon {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.76);
+      color: white;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .editor-crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translate(-50%, -50%);
+      opacity: 0.45;
+    }
+
+    .editor-crosshair::before,
+    .editor-crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(37, 99, 235, 0.9);
+      border-radius: 999px;
+    }
+
+    .editor-crosshair::before {
+      width: 2px;
+      height: 28px;
+      left: 13px;
+      top: 0;
+    }
+
+    .editor-crosshair::after {
+      width: 28px;
+      height: 2px;
+      left: 0;
+      top: 13px;
+    }
+
+    .editor-sidebar {
+      padding: 20px;
+      border-left: 1px solid var(--border);
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      background: #fcfcfd;
+    }
+
+    .editor-sidebar h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .editor-sidebar p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .editor-stat {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: white;
+      padding: 12px;
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 1120px) {
+      .modal-card {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .editor-sidebar { border-left: 0; border-top: 1px solid var(--border); }
+    }
+
+    @media (max-width: 960px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>SKU Image Batch Processor</h1>
+      <p>
+        Upload one image per SKU on a white background. The processor creates 5 outputs per image:
+        3 detail-aware zoomed views rendered from the full uploaded image, plus 20° and 40° tilted
+        full-product versions. Click any generated image to edit it directly before downloading.
+      </p>
+    </section>
+
+    <div class="grid">
+      <aside class="panel stack">
+        <div>
+          <h2>Batch settings</h2>
+          <div class="hint">Optimized for clean white-background product photos.</div>
+        </div>
+
+        <div class="field">
+          <label for="fileInput">Upload images</label>
+          <div id="dropzone" class="dropzone">
+            <input id="fileInput" type="file" accept="image/*" multiple style="display:none;" />
+            <div><strong>Click or drag images here</strong></div>
+            <div class="small" style="margin-top:8px;">PNG, JPG, WEBP. You can upload multiple files in one batch.</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="canvasSize">Output canvas</label>
+            <select id="canvasSize">
+              <option value="1200" selected>1200 x 1200</option>
+              <option value="1400">1400 x 1400</option>
+              <option value="1600">1600 x 1600</option>
+              <option value="1800">1800 x 1800</option>
+              <option value="2000">2000 x 2000</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="format">Format</label>
+            <select id="format">
+              <option value="image/jpeg" selected>JPG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="quality">JPG/WEBP quality</label>
+            <input id="quality" type="number" min="0.6" max="1" step="0.01" value="0.99" />
+          </div>
+          <div class="field">
+            <label for="minKb">Minimum size KB</label>
+            <input id="minKb" type="number" min="65" step="1" value="65" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="bgThreshold">White threshold</label>
+            <input id="bgThreshold" type="number" min="200" max="255" step="1" value="245" />
+          </div>
+          <div class="field">
+            <label for="cropZoom">Initial detail zoom</label>
+            <input id="cropZoom" type="number" min="1.1" max="3.5" step="0.1" value="1.8" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="prefixMode">SKU naming source</label>
+          <select id="prefixMode">
+            <option value="filename" selected>Follow uploaded filename numbering</option>
+            <option value="sequence">Use sequence index fallback</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="zipMode">Download all ZIP structure</label>
+          <select id="zipMode">
+            <option value="flat" selected>Single folder</option>
+            <option value="by_sku">Separate folders by SKU</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button id="processBtn" class="primary">Process batch</button>
+          <button id="downloadAllBtn" class="secondary">Download all</button>
+          <button id="clearBtn" class="ghost">Clear</button>
+        </div>
+
+        <div id="status" class="status">Waiting for images.</div>
+
+        <div class="small">
+          Generated filenames stay in sequence for both Download SKU Set and Download All.
+          Deleted previews and saved edits can be undone with Ctrl+Z.
+          The last generated SKU number remains fixed at the original max.
+        </div>
+      </aside>
+
+      <main>
+        <div class="panel">
+          <h2>Results</h2>
+          <div id="results" class="results">
+            <div class="small">No processed images yet.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="editorModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <div class="editor-stage-wrap">
+        <div id="editorStage" class="editor-stage">
+          <canvas id="editorCanvas" width="1200" height="1200"></canvas>
+          <div class="editor-overlay">
+            <div id="editorIcon" class="editor-icon">✥ Move mode</div>
+            <div class="editor-crosshair"></div>
+          </div>
+        </div>
+      </div>
+      <div class="editor-sidebar">
+        <h3 id="editorTitle">Edit preview</h3>
+        <p id="editorDescription">Adjust the preview, then save changes. The edited preview will be used for download.</p>
+
+        <div class="editor-stat">
+          <strong>Controls</strong>
+          <span id="editorHelpText">Drag to move. Hold Ctrl and scroll to zoom.</span>
+        </div>
+
+        <div class="editor-stat">
+          <strong>Current settings</strong>
+          <span id="editorSetting1">Zoom: 100%</span>
+          <span id="editorSetting2">Angle: 0°</span>
+        </div>
+
+        <div class="editor-stat">
+          <strong>History</strong>
+          <span id="editorHistoryText">Undo available: 0</span>
+        </div>
+
+        <div class="editor-actions">
+          <button id="undoEditorBtn" class="ghost">Undo</button>
+          <button id="resetEditorBtn" class="ghost">Reset</button>
+          <button id="saveEditorBtn" class="primary">Save changes</button>
+          <button id="closeEditorBtn" class="secondary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      files: [],
+      jobs: [],
+      history: [],
+      editor: {
+        open: false,
+        jobPrefix: '',
+        outputIndex: -1,
+        kind: '',
+        startX: 0,
+        startY: 0,
+        pointerDown: false,
+        working: null,
+        history: []
+      }
+    };
+
+    const els = {
+      fileInput: document.getElementById('fileInput'),
+      processBtn: document.getElementById('processBtn'),
+      downloadAllBtn: document.getElementById('downloadAllBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      results: document.getElementById('results'),
+      status: document.getElementById('status'),
+      dropzone: document.getElementById('dropzone'),
+      canvasSize: document.getElementById('canvasSize'),
+      format: document.getElementById('format'),
+      quality: document.getElementById('quality'),
+      minKb: document.getElementById('minKb'),
+      bgThreshold: document.getElementById('bgThreshold'),
+      cropZoom: document.getElementById('cropZoom'),
+      prefixMode: document.getElementById('prefixMode'),
+      zipMode: document.getElementById('zipMode'),
+      editorModal: document.getElementById('editorModal'),
+      editorStage: document.getElementById('editorStage'),
+      editorCanvas: document.getElementById('editorCanvas'),
+      editorIcon: document.getElementById('editorIcon'),
+      editorTitle: document.getElementById('editorTitle'),
+      editorDescription: document.getElementById('editorDescription'),
+      editorHelpText: document.getElementById('editorHelpText'),
+      editorSetting1: document.getElementById('editorSetting1'),
+      editorSetting2: document.getElementById('editorSetting2'),
+      editorHistoryText: document.getElementById('editorHistoryText'),
+      undoEditorBtn: document.getElementById('undoEditorBtn'),
+      resetEditorBtn: document.getElementById('resetEditorBtn'),
+      saveEditorBtn: document.getElementById('saveEditorBtn'),
+      closeEditorBtn: document.getElementById('closeEditorBtn')
+    };
+
+    const mimeToExt = {
+      'image/jpeg': 'JPG',
+      'image/png': 'PNG',
+      'image/webp': 'WEBP'
+    };
+
+    function setStatus(message, type = '') {
+      els.status.className = `status ${type}`.trim();
+      els.status.textContent = message;
+    }
+
+    function cleanName(name) {
+      return name
+        .replace(/\.[^.]+$/, '')
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '') || 'sku';
+    }
+
+    function getDateStamp() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}${m}${day}`;
+    }
+
+    function getFileNameParts(fileName, forcedExt = null) {
+      const lastDot = fileName.lastIndexOf('.');
+      const originalExt = lastDot >= 0 ? fileName.slice(lastDot) : '.JPG';
+      const ext = forcedExt || originalExt;
+      const stem = lastDot >= 0 ? fileName.slice(0, lastDot) : fileName;
+      const match = stem.match(/^(.*?_)(\d+)(_[^.]*)?$/);
+
+      if (match) {
+        return {
+          matched: true,
+          lead: match[1],
+          num: match[2],
+          tail: match[3] || '',
+          width: match[2].length,
+          start: parseInt(match[2], 10),
+          ext
+        };
+      }
+
+      return {
+        matched: false,
+        stem,
+        ext
+      };
+    }
+
+    function deriveOutputNames(fileName, outputCount, forcedExt = null) {
+      const parts = getFileNameParts(fileName, forcedExt);
+
+      if (parts.matched) {
+        return Array.from(
+          { length: outputCount },
+          (_, i) => `${parts.lead}${String(parts.start + i + 1).padStart(parts.width, '0')}${parts.tail}${parts.ext}`
+        );
+      }
+
+      return Array.from(
+        { length: outputCount },
+        (_, i) => `${parts.stem}_${String(i + 1).padStart(2, '0')}${parts.ext}`
+      );
+    }
+
+    function renumberOutputsForJob(job) {
+      if (!job) return;
+
+      const parts = getFileNameParts(
+        job.fileName,
+        job.settings && job.settings.ext ? `.${job.settings.ext}` : null
+      );
+
+      if (parts.matched) {
+        const originalGeneratedCount = job.originalOutputCount || 5;
+        const maxNumber = parts.start + originalGeneratedCount;
+        const currentCount = job.outputs.length;
+        const firstNumber = maxNumber - currentCount + 1;
+
+        job.outputs.forEach((output, index) => {
+          output.name = `${parts.lead}${String(firstNumber + index).padStart(parts.width, '0')}${parts.tail}${parts.ext}`;
+        });
+        return;
+      }
+
+      const names = deriveOutputNames(
+        job.fileName,
+        job.outputs.length,
+        job.settings && job.settings.ext ? `.${job.settings.ext}` : null
+      );
+
+      job.outputs.forEach((output, index) => {
+        output.name = names[index];
+      });
+    }
+
+    function cloneJobsState() {
+      return state.jobs.map((job) => ({
+        fileName: job.fileName,
+        prefix: job.prefix,
+        originalOutputCount: job.originalOutputCount,
+        bounds: { ...job.bounds },
+        img: job.img,
+        settings: { ...job.settings },
+        warnings: [...job.warnings],
+        edits: {
+          cropZooms: [...job.edits.cropZooms],
+          cropPans: job.edits.cropPans.map((p) => ({ ...p })),
+          tiltAngles: [...job.edits.tiltAngles],
+          tiltScales: [...job.edits.tiltScales],
+          crops: job.edits.crops.map((c) => ({ ...c }))
+        },
+        outputs: job.outputs.map((output) => ({
+          kind: output.kind,
+          editIndex: output.editIndex,
+          name: output.name,
+          label: output.label,
+          blob: output.blob,
+          size: output.size
+        }))
+      }));
+    }
+
+    function restoreJobsState(snapshot) {
+      state.jobs.forEach(job => job.outputs.forEach(o => URL.revokeObjectURL(o.url)));
+
+      state.jobs = snapshot.map((job) => ({
+        ...job,
+        bounds: { ...job.bounds },
+        settings: { ...job.settings },
+        warnings: [...job.warnings],
+        edits: {
+          cropZooms: [...job.edits.cropZooms],
+          cropPans: job.edits.cropPans.map((p) => ({ ...p })),
+          tiltAngles: [...job.edits.tiltAngles],
+          tiltScales: [...job.edits.tiltScales],
+          crops: job.edits.crops.map((c) => ({ ...c }))
+        },
+        outputs: job.outputs.map((output) => ({
+          ...output,
+          url: URL.createObjectURL(output.blob)
+        }))
+      }));
+
+      renderJobs();
+    }
+
+    function pushGlobalHistory() {
+      state.history.push(cloneJobsState());
+      if (state.history.length > 100) {
+        state.history.shift();
+      }
+    }
+
+    function undoGlobalChange() {
+      if (!state.history.length) return;
+      const snapshot = state.history.pop();
+      restoreJobsState(snapshot);
+      setStatus('Undo applied.', 'good');
+    }
+
+    function cloneEditorSnapshot(ed) {
+      if (!ed) return null;
+      return JSON.parse(JSON.stringify({
+        kind: ed.kind,
+        jobPrefix: ed.jobPrefix,
+        outputIndex: ed.outputIndex,
+        editIndex: ed.editIndex,
+        zoom: ed.zoom,
+        panX: ed.panX,
+        panY: ed.panY,
+        angle: ed.angle,
+        scale: ed.scale
+      }));
+    }
+
+    function pushEditorHistory() {
+      const ed = state.editor.working;
+      if (!ed) return;
+      state.editor.history.push(cloneEditorSnapshot(ed));
+      if (state.editor.history.length > 100) {
+        state.editor.history.shift();
+      }
+      updateEditorHistoryUi();
+    }
+
+    function updateEditorHistoryUi() {
+      els.editorHistoryText.textContent = `Undo available: ${state.editor.history.length}`;
+      els.undoEditorBtn.disabled = state.editor.history.length === 0;
+    }
+
+    function undoEditor() {
+      if (!state.editor.history.length) return;
+      const snapshot = state.editor.history.pop();
+      if (!snapshot) return;
+      state.editor.working = snapshot;
+      drawEditorCanvas();
+    }
+
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function getOffscreenCanvas(w, h) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      return c;
+    }
+
+    function blobFromCanvas(canvas, type, quality) {
+      return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+    }
+
+    async function canvasToSizedBlob(canvas, type, quality, minKb) {
+      if (type === 'image/png') {
+        return blobFromCanvas(canvas, type);
+      }
+      let q = Number(quality);
+      let blob = await blobFromCanvas(canvas, type, q);
+      const minBytes = minKb * 1024;
+      while (blob && blob.size < minBytes && q < 0.999) {
+        q = Math.min(0.999, q + 0.0025);
+        blob = await blobFromCanvas(canvas, type, q);
+      }
+      return blob;
+    }
+
+    function drawWhiteBackground(ctx, size) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function getBounds(img, threshold) {
+      const sampleMax = 1200;
+      let sw = img.width;
+      let sh = img.height;
+      const scale = Math.min(1, sampleMax / Math.max(sw, sh));
+      sw = Math.max(1, Math.round(sw * scale));
+      sh = Math.max(1, Math.round(sh * scale));
+
+      const canvas = getOffscreenCanvas(sw, sh);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, sw, sh);
+      const data = ctx.getImageData(0, 0, sw, sh).data;
+
+      let minX = sw, minY = sh, maxX = -1, maxY = -1;
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          const isWhite = a < 10 || (r >= threshold && g >= threshold && b >= threshold);
+          if (!isWhite) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX === -1) return { x: 0, y: 0, w: img.width, h: img.height };
+
+      const pad = 0.03;
+      let x = Math.floor((minX / sw) * img.width);
+      let y = Math.floor((minY / sh) * img.height);
+      let w = Math.ceil(((maxX - minX + 1) / sw) * img.width);
+      let h = Math.ceil(((maxY - minY + 1) / sh) * img.height);
+      const px = Math.round(w * pad);
+      const py = Math.round(h * pad);
+      x = Math.max(0, x - px);
+      y = Math.max(0, y - py);
+      w = Math.min(img.width - x, w + px * 2);
+      h = Math.min(img.height - y, h + py * 2);
+      return { x, y, w, h };
+    }
+
+    function buildFallbackCropRegions(bounds, zoom) {
+      const { x, y, w, h } = bounds;
+      const regions = [];
+      const landscape = w >= h;
+      const baseW = w / zoom;
+      const baseH = h / zoom;
+
+      if (landscape) {
+        regions.push({ x: x + w * 0.03, y: y + h * 0.18, w: Math.max(baseW, w * 0.34), h: Math.max(baseH, h * 0.55) });
+        regions.push({ x: x + w * 0.33, y: y + h * 0.10, w: Math.max(baseW, w * 0.32), h: Math.max(baseH, h * 0.62) });
+        regions.push({ x: x + w * 0.63, y: y + h * 0.18, w: Math.max(baseW, w * 0.34), h: Math.max(baseH, h * 0.55) });
+      } else {
+        regions.push({ x: x + w * 0.12, y: y + h * 0.04, w: Math.max(baseW, w * 0.70), h: Math.max(baseH, h * 0.28) });
+        regions.push({ x: x + w * 0.08, y: y + h * 0.34, w: Math.max(baseW, w * 0.76), h: Math.max(baseH, h * 0.28) });
+        regions.push({ x: x + w * 0.12, y: y + h * 0.66, w: Math.max(baseW, w * 0.70), h: Math.max(baseH, h * 0.24) });
+      }
+
+      return regions.map((r) => ({
+        x: clamp(Math.round(r.x), 0, x + w - 2),
+        y: clamp(Math.round(r.y), 0, y + h - 2),
+        w: clamp(Math.round(r.w), 2, w),
+        h: clamp(Math.round(r.h), 2, h)
+      }));
+    }
+
+    function scoreDetailWindows(img, bounds, threshold, zoom) {
+      const maxSide = 300;
+      const scale = Math.min(1, maxSide / Math.max(bounds.w, bounds.h));
+      const sw = Math.max(8, Math.round(bounds.w * scale));
+      const sh = Math.max(8, Math.round(bounds.h * scale));
+      const canvas = getOffscreenCanvas(sw, sh);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, bounds.x, bounds.y, bounds.w, bounds.h, 0, 0, sw, sh);
+      const imageData = ctx.getImageData(0, 0, sw, sh);
+      const data = imageData.data;
+
+      const gray = new Float32Array(sw * sh);
+      const edge = new Float32Array(sw * sh);
+
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+          const idx = y * sw + x;
+          gray[idx] = a < 10 ? 255 : 0.299 * r + 0.587 * g + 0.114 * b;
+        }
+      }
+
+      for (let y = 1; y < sh - 1; y++) {
+        for (let x = 1; x < sw - 1; x++) {
+          const idx = y * sw + x;
+          const gx =
+            -gray[(y - 1) * sw + (x - 1)] - 2 * gray[y * sw + (x - 1)] - gray[(y + 1) * sw + (x - 1)] +
+             gray[(y - 1) * sw + (x + 1)] + 2 * gray[y * sw + (x + 1)] + gray[(y + 1) * sw + (x + 1)];
+          const gy =
+            -gray[(y - 1) * sw + (x - 1)] - 2 * gray[(y - 1) * sw + x] - gray[(y - 1) * sw + (x + 1)] +
+             gray[(y + 1) * sw + (x - 1)] + 2 * gray[(y + 1) * sw + x] + gray[(y + 1) * sw + (x + 1)];
+          edge[idx] = Math.abs(gx) + Math.abs(gy);
+        }
+      }
+
+      const winW = Math.max(12, Math.round(sw / zoom));
+      const winH = Math.max(12, Math.round(sh / zoom));
+      const stepX = Math.max(6, Math.round(winW * 0.25));
+      const stepY = Math.max(6, Math.round(winH * 0.25));
+      const candidates = [];
+
+      for (let y = 0; y <= sh - winH; y += stepY) {
+        for (let x = 0; x <= sw - winW; x += stepX) {
+          let detailScore = 0;
+          let nonWhiteCount = 0;
+          let darkCount = 0;
+
+          for (let yy = y; yy < y + winH; yy++) {
+            for (let xx = x; xx < x + winW; xx++) {
+              const idx = yy * sw + xx;
+              detailScore += edge[idx];
+              const g = gray[idx];
+              if (g < threshold) nonWhiteCount++;
+              if (g < 210) darkCount++;
+            }
+          }
+
+          const area = winW * winH;
+          const fillRatio = nonWhiteCount / area;
+          if (fillRatio < 0.18) continue;
+
+          const centerX = x + winW / 2;
+          const centerBias = 1 - Math.min(0.65, Math.abs(centerX - sw / 2) / (sw / 2)) * 0.15;
+          const darkRatio = darkCount / area;
+          const score = detailScore * (0.6 + fillRatio) * (1 + darkRatio * 0.35) * centerBias;
+          candidates.push({ x, y, w: winW, h: winH, score });
+        }
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const chosen = [];
+
+      for (const c of candidates) {
+        const overlap = chosen.some((p) => {
+          const ix = Math.max(0, Math.min(c.x + c.w, p.x + p.w) - Math.max(c.x, p.x));
+          const iy = Math.max(0, Math.min(c.y + c.h, p.y + p.h) - Math.max(c.y, p.y));
+          const inter = ix * iy;
+          const minArea = Math.min(c.w * c.h, p.w * p.h);
+          return inter / minArea > 0.45;
+        });
+        if (!overlap) chosen.push(c);
+        if (chosen.length === 3) break;
+      }
+
+      const mapped = chosen.map((c) => ({
+        x: clamp(Math.round(bounds.x + c.x / scale), 0, img.width - 2),
+        y: clamp(Math.round(bounds.y + c.y / scale), 0, img.height - 2),
+        w: clamp(Math.round(c.w / scale), 2, bounds.w),
+        h: clamp(Math.round(c.h / scale), 2, bounds.h)
+      }));
+
+      while (mapped.length < 3) {
+        mapped.push(buildFallbackCropRegions(bounds, zoom)[mapped.length]);
+      }
+
+      return mapped;
+    }
+
+    function renderCrop(img, region, outSize, zoomAdjust = 1, panX = 0, panY = 0) {
+      const canvas = getOffscreenCanvas(outSize, outSize);
+      const ctx = canvas.getContext('2d');
+      drawWhiteBackground(ctx, outSize);
+
+      const regionCenterX = region.x + region.w / 2;
+      const regionCenterY = region.y + region.h / 2;
+
+      const targetFill = 1.03;
+      const baseScale = Math.max(
+        (outSize * targetFill) / region.w,
+        (outSize * targetFill) / region.h
+      );
+      const scale = baseScale * zoomAdjust;
+
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+
+      const dx = outSize / 2 - regionCenterX * scale + panX;
+      const dy = outSize / 2 - regionCenterY * scale + panY;
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, dx, dy, dw, dh);
+
+      return canvas;
+    }
+
+    function renderTilt(img, bounds, outSize, degrees, scaleAdjust = 1) {
+      const canvas = getOffscreenCanvas(outSize, outSize);
+      const ctx = canvas.getContext('2d');
+      drawWhiteBackground(ctx, outSize);
+
+      const rad = degrees * Math.PI / 180;
+      const objectW = bounds.w;
+      const objectH = bounds.h;
+      const rotatedW = Math.abs(objectW * Math.cos(rad)) + Math.abs(objectH * Math.sin(rad));
+      const rotatedH = Math.abs(objectW * Math.sin(rad)) + Math.abs(objectH * Math.cos(rad));
+      const targetFill = 0.90;
+      const scale = Math.min((outSize * targetFill) / rotatedW, (outSize * targetFill) / rotatedH) * scaleAdjust;
+      const productCenterX = bounds.x + bounds.w / 2;
+      const productCenterY = bounds.y + bounds.h / 2;
+
+      ctx.translate(outSize / 2, outSize / 2);
+      ctx.rotate(rad);
+      ctx.scale(scale, scale);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, -productCenterX, -productCenterY, img.width, img.height);
+
+      return canvas;
+    }
+
+    async function processFile(file, index) {
+      const img = await loadImage(file);
+      const outSize = Number(els.canvasSize.value);
+      const type = els.format.value;
+      const quality = Number(els.quality.value);
+      const minKb = Number(els.minKb.value);
+      const threshold = Number(els.bgThreshold.value);
+      const zoom = Number(els.cropZoom.value);
+      const ext = mimeToExt[type] || 'JPG';
+      const prefix = els.prefixMode.value === 'sequence'
+        ? `SKU_${String(index + 1).padStart(4, '0')}`
+        : cleanName(file.name);
+
+      const outputNames = deriveOutputNames(file.name, 5, `.${ext}`);
+      const bounds = getBounds(img, threshold);
+      const crops = scoreDetailWindows(img, bounds, threshold, zoom);
+
+      const outputs = [];
+      const edits = {
+        cropZooms: [1, 1, 1],
+        cropPans: [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }],
+        tiltAngles: [20, 40],
+        tiltScales: [1, 1],
+        crops
+      };
+
+      for (let i = 0; i < 3; i++) {
+        const canvas = renderCrop(
+          img,
+          crops[i],
+          outSize,
+          edits.cropZooms[i],
+          edits.cropPans[i].x,
+          edits.cropPans[i].y
+        );
+        const blob = await canvasToSizedBlob(canvas, type, quality, minKb);
+        outputs.push({
+          kind: 'crop',
+          editIndex: i,
+          name: outputNames[i] || `${prefix}_detail_${i + 1}.${ext}`,
+          label: `Detail ${i + 1}`,
+          blob,
+          url: URL.createObjectURL(blob),
+          size: blob.size
+        });
+      }
+
+      for (const [idx, deg] of [20, 40].entries()) {
+        const canvas = renderTilt(img, bounds, outSize, deg, edits.tiltScales[idx]);
+        const blob = await canvasToSizedBlob(canvas, type, quality, minKb);
+        outputs.push({
+          kind: 'tilt',
+          editIndex: idx,
+          name: outputNames[idx + 3] || `${prefix}_tilt_${deg}.${ext}`,
+          label: `Tilt ${deg}°`,
+          blob,
+          url: URL.createObjectURL(blob),
+          size: blob.size
+        });
+      }
+
+      return {
+        fileName: file.name,
+        prefix,
+        originalOutputCount: 5,
+        outputs,
+        bounds,
+        img,
+        settings: { outSize, type, quality, minKb, ext },
+        edits,
+        warnings: outputs.filter(o => o.size < minKb * 1024).length
+          ? ['Some files are below the requested minimum size. Increase canvas size or use PNG.']
+          : []
+      };
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getJob(prefix) {
+      return state.jobs.find((j) => j.prefix === prefix);
+    }
+
+    function removeOutput(jobPrefix, outputIndex) {
+      const job = getJob(jobPrefix);
+      if (!job) return;
+
+      const output = job.outputs[outputIndex];
+      if (!output) return;
+
+      pushGlobalHistory();
+
+      URL.revokeObjectURL(output.url);
+      job.outputs.splice(outputIndex, 1);
+
+      if (!job.outputs.length) {
+        state.jobs = state.jobs.filter(j => j !== job);
+      } else {
+        renumberOutputsForJob(job);
+      }
+
+      renderJobs();
+      setStatus('Image removed. Remaining names were shifted so the last SKU stays fixed.', 'good');
+    }
+
+    function renderJobs() {
+      if (!state.jobs.length) {
+        els.results.innerHTML = '<div class="small">No processed images yet.</div>';
+        return;
+      }
+
+      els.results.innerHTML = '';
+      for (const job of state.jobs) {
+        const jobEl = document.createElement('section');
+        jobEl.className = 'job';
+
+        const head = document.createElement('div');
+        head.className = 'job-head';
+        head.innerHTML = `
+          <div>
+            <div class="job-title">${escapeHtml(job.prefix)}</div>
+            <div class="small">Source: ${escapeHtml(job.fileName)}</div>
+          </div>
+          <div class="badge">${job.outputs.length} outputs</div>
+        `;
+        jobEl.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = 'thumb-grid';
+
+        job.outputs.forEach((output, index) => {
+          const card = document.createElement('div');
+          card.className = 'thumb';
+          card.innerHTML = `
+            <button class="thumb-delete" type="button" data-delete-job="${escapeHtml(job.prefix)}" data-delete-index="${index}" title="Delete image">×</button>
+            <button class="preview-btn" data-job="${escapeHtml(job.prefix)}" data-index="${index}">
+              <img src="${output.url}" alt="${escapeHtml(output.name)}" />
+              <div class="thumb-meta">
+                <strong>${escapeHtml(output.label)}</strong>
+                <span>${escapeHtml(output.name)}</span>
+                <span>${formatBytes(output.size)} • ${job.settings.outSize} x ${job.settings.outSize}</span>
+              </div>
+            </button>
+            <div class="thumb-chip">${output.kind === 'crop' ? '✥ Edit detail' : '⤾ Edit tilt'}</div>
+          `;
+          grid.appendChild(card);
+        });
+
+        jobEl.appendChild(grid);
+
+        const actions = document.createElement('div');
+        actions.className = 'footer-actions';
+
+        const btn = document.createElement('button');
+        btn.className = 'secondary';
+        btn.textContent = 'Download SKU set';
+        btn.addEventListener('click', () => downloadJob(job));
+        actions.appendChild(btn);
+
+        if (job.warnings.length) {
+          const warn = document.createElement('div');
+          warn.className = 'status warn';
+          warn.textContent = job.warnings.join(' ');
+          actions.appendChild(warn);
+        }
+
+        jobEl.appendChild(actions);
+        els.results.appendChild(jobEl);
+      }
+
+      els.results.querySelectorAll('.preview-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openEditor(btn.dataset.job, Number(btn.dataset.index)));
+      });
+
+      els.results.querySelectorAll('.thumb-delete').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeOutput(btn.dataset.deleteJob, Number(btn.dataset.deleteIndex));
+        });
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadJob(job) {
+      renumberOutputsForJob(job);
+      renderJobs();
+
+      for (const output of job.outputs) {
+        downloadBlob(output.blob, output.name);
+      }
+    }
+
+    async function loadJsZip() {
+      if (window.JSZip) return window.JSZip;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+      });
+      return window.JSZip;
+    }
+
+    async function downloadAllAsZip() {
+      if (!state.jobs.length) {
+        setStatus('Nothing to download yet.', 'warn');
+        return;
+      }
+
+      try {
+        setStatus('Preparing ZIP download...', '');
+        const JSZip = await loadJsZip();
+        const zip = new JSZip();
+        const mode = els.zipMode.value;
+
+        for (const job of state.jobs) {
+          renumberOutputsForJob(job);
+
+          for (const output of job.outputs) {
+            if (mode === 'by_sku') {
+              zip.folder(job.prefix).file(output.name, output.blob);
+            } else {
+              zip.file(output.name, output.blob);
+            }
+          }
+        }
+
+        renderJobs();
+
+        const blob = await zip.generateAsync({ type: 'blob' });
+        downloadBlob(blob, `batch_${getDateStamp()}.zip`);
+        setStatus('ZIP download ready.', 'good');
+      } catch (err) {
+        console.error(err);
+        setStatus('ZIP library could not be loaded. You can still download each SKU set individually.', 'warn');
+      }
+    }
+
+    function drawEditorCanvas() {
+      const ed = state.editor.working;
+      if (!ed) return;
+      const job = getJob(ed.jobPrefix);
+      if (!job) return;
+
+      const size = Number(job.settings.outSize);
+      els.editorCanvas.width = size;
+      els.editorCanvas.height = size;
+      const ctx = els.editorCanvas.getContext('2d');
+
+      if (ed.kind === 'crop') {
+        const region = job.edits.crops[ed.editIndex];
+        const rendered = renderCrop(
+          job.img,
+          region,
+          size,
+          ed.zoom,
+          ed.panX,
+          ed.panY
+        );
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(rendered, 0, 0);
+        els.editorSetting1.textContent = `Zoom: ${(ed.zoom * 100).toFixed(0)}%`;
+        els.editorSetting2.textContent = `Pan: ${Math.round(ed.panX)}, ${Math.round(ed.panY)}`;
+      } else {
+        const rendered = renderTilt(job.img, job.bounds, size, ed.angle, ed.scale);
+        ctx.clearRect(0, 0, size, size);
+        ctx.drawImage(rendered, 0, 0);
+        els.editorSetting1.textContent = `Scale: ${(ed.scale * 100).toFixed(0)}%`;
+        els.editorSetting2.textContent = `Angle: ${ed.angle.toFixed(0)}°`;
+      }
+
+      updateEditorHistoryUi();
+    }
+
+    function openEditor(prefix, outputIndex) {
+      const job = getJob(prefix);
+      if (!job) return;
+
+      const output = job.outputs[outputIndex];
+      const editIndex = output.editIndex;
+
+      let working;
+      if (output.kind === 'crop') {
+        working = {
+          kind: 'crop',
+          jobPrefix: prefix,
+          outputIndex,
+          editIndex,
+          zoom: job.edits.cropZooms[editIndex],
+          panX: job.edits.cropPans[editIndex].x,
+          panY: job.edits.cropPans[editIndex].y,
+          angle: 0,
+          scale: 1
+        };
+        els.editorIcon.textContent = '✥ Move / zoom detail';
+        els.editorTitle.textContent = output.label;
+        els.editorDescription.textContent = 'Drag to change the detail view and hold Ctrl + scroll to zoom.';
+        els.editorHelpText.textContent = 'Drag to pan. Hold Ctrl and scroll to zoom.';
+      } else {
+        working = {
+          kind: 'tilt',
+          jobPrefix: prefix,
+          outputIndex,
+          editIndex,
+          zoom: 1,
+          panX: 0,
+          panY: 0,
+          angle: job.edits.tiltAngles[editIndex],
+          scale: job.edits.tiltScales[editIndex]
+        };
+        els.editorIcon.textContent = '⤾ Tilt / scale preview';
+        els.editorTitle.textContent = output.label;
+        els.editorDescription.textContent = 'Drag left or right to change tilt. Hold Ctrl + scroll to scale.';
+        els.editorHelpText.textContent = 'Drag horizontally to tilt. Hold Ctrl and scroll to scale.';
+      }
+
+      state.editor = {
+        open: true,
+        jobPrefix: prefix,
+        outputIndex,
+        kind: output.kind,
+        startX: 0,
+        startY: 0,
+        pointerDown: false,
+        working,
+        history: []
+      };
+
+      els.editorModal.classList.add('open');
+      els.editorModal.setAttribute('aria-hidden', 'false');
+      drawEditorCanvas();
+    }
+
+    function closeEditor() {
+      state.editor.open = false;
+      state.editor.pointerDown = false;
+      state.editor.working = null;
+      state.editor.history = [];
+      els.editorModal.classList.remove('open');
+      els.editorModal.setAttribute('aria-hidden', 'true');
+    }
+
+    function resetEditor() {
+      const ed = state.editor.working;
+      if (!ed) return;
+
+      pushEditorHistory();
+
+      if (ed.kind === 'crop') {
+        ed.zoom = 1;
+        ed.panX = 0;
+        ed.panY = 0;
+      } else {
+        ed.angle = ed.editIndex === 0 ? 20 : 40;
+        ed.scale = 1;
+      }
+      drawEditorCanvas();
+    }
+
+    async function saveEditorChanges() {
+      const ed = state.editor.working;
+      if (!ed) return;
+
+      const job = getJob(ed.jobPrefix);
+      if (!job) return;
+
+      pushGlobalHistory();
+
+      const { outSize, type, quality, minKb } = job.settings;
+      let canvas;
+
+      if (ed.kind === 'crop') {
+        job.edits.cropZooms[ed.editIndex] = ed.zoom;
+        job.edits.cropPans[ed.editIndex] = { x: ed.panX, y: ed.panY };
+        const region = job.edits.crops[ed.editIndex];
+        canvas = renderCrop(job.img, region, outSize, ed.zoom, ed.panX, ed.panY);
+      } else {
+        job.edits.tiltAngles[ed.editIndex] = ed.angle;
+        job.edits.tiltScales[ed.editIndex] = ed.scale;
+        canvas = renderTilt(job.img, job.bounds, outSize, ed.angle, ed.scale);
+      }
+
+      const blob = await canvasToSizedBlob(canvas, type, quality, minKb);
+      const output = job.outputs[ed.outputIndex];
+      if (!output) {
+        closeEditor();
+        return;
+      }
+
+      URL.revokeObjectURL(output.url);
+      output.blob = blob;
+      output.url = URL.createObjectURL(blob);
+      output.size = blob.size;
+
+      if (ed.kind === 'tilt') {
+        output.label = `Tilt ${Math.round(ed.angle)}°`;
+      }
+
+      renderJobs();
+      closeEditor();
+    }
+
+    function onEditorPointerDown(e) {
+      if (!state.editor.open) return;
+      state.editor.pointerDown = true;
+      state.editor.startX = e.clientX;
+      state.editor.startY = e.clientY;
+      els.editorStage.classList.add('dragging');
+    }
+
+    function onEditorPointerMove(e) {
+      const ed = state.editor.working;
+      if (!state.editor.open || !state.editor.pointerDown || !ed) return;
+
+      const dx = e.clientX - state.editor.startX;
+      const dy = e.clientY - state.editor.startY;
+      if (dx === 0 && dy === 0) return;
+
+      pushEditorHistory();
+
+      state.editor.startX = e.clientX;
+      state.editor.startY = e.clientY;
+
+      if (ed.kind === 'crop') {
+        ed.panX += dx;
+        ed.panY += dy;
+      } else {
+        ed.angle = clamp(ed.angle + dx * 0.25, -90, 90);
+      }
+
+      drawEditorCanvas();
+    }
+
+    function onEditorPointerUp() {
+      state.editor.pointerDown = false;
+      els.editorStage.classList.remove('dragging');
+    }
+
+    function onEditorWheel(e) {
+      const ed = state.editor.working;
+      if (!state.editor.open || !ed || !e.ctrlKey) return;
+
+      e.preventDefault();
+      pushEditorHistory();
+
+      const factor = e.deltaY < 0 ? 1.04 : 0.96;
+
+      if (ed.kind === 'crop') {
+        ed.zoom = clamp(ed.zoom * factor, 0.7, 2.25);
+      } else {
+        ed.scale = clamp(ed.scale * factor, 0.7, 1.6);
+      }
+
+      drawEditorCanvas();
+    }
+
+    async function processBatch() {
+      if (!state.files.length) {
+        setStatus('Please upload one or more images first.', 'warn');
+        return;
+      }
+
+      state.jobs.forEach(job => job.outputs.forEach(o => URL.revokeObjectURL(o.url)));
+      state.jobs = [];
+      state.history = [];
+      renderJobs();
+      setStatus(`Processing ${state.files.length} image(s)...`, '');
+      els.processBtn.disabled = true;
+
+      try {
+        for (let i = 0; i < state.files.length; i++) {
+          setStatus(`Processing ${i + 1} of ${state.files.length}: ${state.files[i].name}`, '');
+          const job = await processFile(state.files[i], i);
+          state.jobs.push(job);
+          renderJobs();
+        }
+        const totalOutputs = state.jobs.reduce((sum, job) => sum + job.outputs.length, 0);
+        setStatus(`Done. Created ${totalOutputs} output image(s). Click any preview to edit it.`, 'good');
+      } catch (err) {
+        console.error(err);
+        setStatus(`Processing failed: ${err.message || 'Unknown error'}`, 'bad');
+      } finally {
+        els.processBtn.disabled = false;
+      }
+    }
+
+    function clearAll() {
+      state.jobs.forEach(job => job.outputs.forEach(o => URL.revokeObjectURL(o.url)));
+      state.files = [];
+      state.jobs = [];
+      state.history = [];
+      els.fileInput.value = '';
+      renderJobs();
+      setStatus('Cleared. Waiting for images.', '');
+    }
+
+    function handleFiles(fileList) {
+      const accepted = Array.from(fileList).filter(file => file.type.startsWith('image/'));
+      state.files = accepted;
+      setStatus(`${accepted.length} image(s) loaded. Ready to process.`, accepted.length ? 'good' : 'warn');
+    }
+
+    els.fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+    els.processBtn.addEventListener('click', processBatch);
+    els.clearBtn.addEventListener('click', clearAll);
+    els.downloadAllBtn.addEventListener('click', downloadAllAsZip);
+    els.dropzone.addEventListener('click', () => els.fileInput.click());
+
+    ['dragenter', 'dragover'].forEach(evt => {
+      els.dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.dropzone.classList.add('dragover');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach(evt => {
+      els.dropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.dropzone.classList.remove('dragover');
+      });
+    });
+
+    els.dropzone.addEventListener('drop', (e) => handleFiles(e.dataTransfer.files));
+
+    els.closeEditorBtn.addEventListener('click', closeEditor);
+    els.resetEditorBtn.addEventListener('click', resetEditor);
+    els.undoEditorBtn.addEventListener('click', undoEditor);
+    els.saveEditorBtn.addEventListener('click', saveEditorChanges);
+
+    els.editorModal.addEventListener('click', (e) => {
+      if (e.target === els.editorModal) closeEditor();
+    });
+
+    els.editorStage.addEventListener('pointerdown', onEditorPointerDown);
+    window.addEventListener('pointermove', onEditorPointerMove);
+    window.addEventListener('pointerup', onEditorPointerUp);
+    els.editorStage.addEventListener('wheel', onEditorWheel, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.editor.open) closeEditor();
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+
+        if (state.editor.open) {
+          undoEditor();
+        } else {
+          undoGlobalChange();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

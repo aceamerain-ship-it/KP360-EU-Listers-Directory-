@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Febi Bilstein Product Info &amp; Interchange Processor</title>
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" />
+  <style>
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 30px 10px 30px;
+      background-color: #f2f2f2;
+    }
+    .header2 {
+      display: flex;
+      align-items: center;
+      padding: 0px 20px 0px 20px;
+      background-color: #d6d6d6;
+    }
+    .headerbrand {
+      display: flex;
+      justify-content: space-between;
+      padding: 0px 20px 0px 20px;
+      align-items: center;
+      background-color: #f2f2f2;
+    }
+    .header img {
+      height: 15px;
+      margin-right: 20px;
+    }
+    .header h1 {
+      font-size: 24px;
+      margin: 0;
+      color: #333;
+    }
+    .back-btn {
+      background-color: #ffffff00;
+      color: #5f5f5f;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn2 {
+      background-color: #ffffff00;
+      color: #333;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .back-btn:hover {
+      background-color: #b4800e;
+    }
+    .page-title {
+      text-align: center;
+      font-size: 24px;
+      color: #333;
+      margin: 20px 0;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f2f2f2;
+    }
+    textarea {
+      width: 100%;
+      height: 250px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 14px;
+      margin-bottom: 10px;
+      resize: vertical;
+    }
+    .buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #f7c948;
+      color: black;
+      border: none;
+      padding: 10px 20px;
+      font-size: 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #e6b840;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      text-align: center;
+      padding: 8px;
+    }
+    th {
+      background-color: #f7c948;
+      color: black;
+    }
+    #fullScreenPopup {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      font-size: 60px;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    #fullScreenPopup span {
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="Logo">
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="window.location.href='EU-Dimension Processor.html';">Dimension Processor</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    <button class="back-btn" onclick="window.location.href='EU-Image Processor.html';">Next →</button>
+  </header>
+  <div class="header2">
+    <h4>Other M&D Brands:</h4>
+    <div class="headerbrand">
+      <button class="back-btn2" onclick="window.location.href='Meat&Doria Index.html';">Meat&Doria Index</button>
+    </div>
+    <div class="headerbrand">
+      <button class="back-btn2" onclick="window.location.href='M&D Website Product Information & Interchange.html';">Meat&Doria</button>
+      <button class="back-btn2" onclick="window.location.href='M&D Bosch Product Info & Interchange Processor.html';">Bosch</button>
+      <button class="back-btn2" onclick="window.location.href='M&D Standard Processor.html';">Standard</button>
+      <button class="back-btn2" onclick="window.location.href='M&D Delphi Processor.html';">Delphi</button>
+      <button class="back-btn2" onclick="window.location.href='M&D CarpartsCarID Product Information & Interchange.html';">Carparts/CarID</button>
+    </div>
+  </div>
+
+  <div id="fullScreenPopup">
+    <span>Please Check Supplier Title and Compatibility</span>
+  </div>
+
+  <h1 class="page-title">Febi Bilstein Product Info &amp; Interchange Processor</h1>
+
+  <textarea id="inputTextGeneric" placeholder="Paste your text here..."></textarea>
+  <div class="buttons">
+    <button onclick="convertGeneric()">Convert</button>
+    <button onclick="clearAllGeneric()">Clear</button>
+  </div>
+
+  <h2>Product Info Table</h2>
+  <div class="buttons">
+    <button onclick="copyProductTableGeneric()">Copy Product Info</button>
+  </div>
+  <table id="productTableGeneric" class="display">
+    <thead>
+      <tr>
+        <th>Certification</th>
+        <th>Part</th>
+        <th>Position</th>
+        <th>Material</th>
+        <th>Finish</th>
+        <th>Color</th>
+        <th>Lens Color</th>
+        <th>Housing Color</th>
+        <th>Light Source</th>
+        <th>Housing Material</th>
+        <th>Lens Material</th>
+        <th>Design</th>
+        <th>Classification</th>
+        <th>Type</th>
+        <th>Detail 14</th>
+        <th>Detail 15</th>
+        <th>Detail 16</th>
+        <th>Detail 17</th>
+        <th>Detail 18</th>
+        <th>Detail 19</th>
+        <th>Detail 20</th>
+        <th>Detail 21</th>
+        <th>Detail 22</th>
+        <th>Detail 23</th>
+        <th>Detail 24</th>
+        <th>Detail 25</th>
+        <th>Detail 26</th>
+        <th>Detail 27</th>
+        <th>With Bulbs</th>
+        <th>Content</th>
+        <th>Quantity Sold</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script>
+    let convertClickCount = 0;
+    let popupThreshold = Math.floor(Math.random() * 4) + 7;
+
+    function showPopup() {
+      document.getElementById('fullScreenPopup').style.display = 'flex';
+    }
+    function hidePopup() {
+      document.getElementById('fullScreenPopup').style.display = 'none';
+    }
+
+    document.addEventListener("DOMContentLoaded", function(){
+      showPopup();
+      document.getElementById('fullScreenPopup').addEventListener('click', hidePopup);
+
+      // Excel‐style split on paste (letters→upper, letters→digit)
+      const ta = document.getElementById('inputTextGeneric');
+      ta.addEventListener('paste', e => {
+        e.preventDefault();
+        const clip = (e.clipboardData || window.clipboardData).getData('text/plain');
+        const converted = clip
+          .split(/\r?\n/)
+          .map(line => line
+            .replace(/([a-z])([A-Z])/g, '$1\n$2')
+            .replace(/([A-Za-z])(\d)/g, '$1\n$2')
+          )
+          .join('\n');
+        ta.value = converted;
+      });
+
+      const btn = document.querySelector('button[onclick="convertGeneric()"]');
+      if (btn) {
+        btn.addEventListener('click', function(){
+          convertClickCount++;
+          if (convertClickCount >= popupThreshold) {
+            showPopup();
+            convertClickCount = 0;
+            popupThreshold = Math.floor(Math.random() * 4) + 7;
+          }
+        });
+      }
+
+      $('#productTableGeneric').DataTable();
+    });
+
+    const excludedTitles = [
+      "Brand", "Product Fit", "Recommended Use", "Prop 65 Warning",
+      "Interchange Part Number", "Replaces OE Number", "Replaces Partslink Number",
+      "Warranty", "Returns Policy", "Condition", "Deals", "Series",
+      "Vehicle Body Type", "Oil Type", "Refrigerant Type", "Reusable",
+      "Replaces DPI Number", "Replaces NAGS Number", "Gas Charged",
+      "Hardware included", "Hardware Included",
+      "Length", "Width", "Height", "Weight"
+    ];
+    const blockedParts = [
+      "Pipe", "Exhaust Pipe", "Diverter Valve", "Test Pipe", "Cam Phaser",
+      "Down Pipe", "Internal Parts of TESLA", "Race pipe", "Emblem",
+      "Air Intake System", "Viton", "EGR Cooler", "Blow Off Valve",
+      "Seatbelt", "Cat-Back", "Tuner", "Airbag", "Oxygen Sensor",
+      "Malfunction indicator light eliminators", "Muffler", "Lexus Grille",
+      "Toyota Tacoma Grille", "Rifle", "Flash Hider", "HID Kit", "Underbed Box",
+      "Tire", "Door Lock Opener", "Block-off plates", "Sparkplug non-fouler",
+      "Diesel Particulate Filter", "Conversion Kit", "Refrigerant Oil"
+    ];
+    const includedTitles = [
+      "Certification", "Part", "Position", "Material", "Finish", "Color",
+      "Lens Color", "Housing Color", "Light Source", "Housing Material",
+      "Lens Material", "Design", "Classification", "Type", "Detail 14",
+      "Detail 15", "Detail 16", "Detail 17", "Detail 18", "Detail 19",
+      "Detail 20", "Detail 21", "Detail 22", "Detail 23", "Detail 24",
+      "Detail 25", "Detail 26", "Detail 27", "With Bulbs", "Content",
+      "Quantity Sold", "Notes"
+    ];
+
+    function formatOutputGeneric(title, info) {
+      return title.trim() === info.trim() ? info : title + ": " + info;
+    }
+
+    function handleColorFinishGeneric(title, info, productDict) {
+      const infoFinish = [
+        "Textured", "Primed", "Chrome", "Satin", "Bright", "Glossy", "Gloss",
+        "Matte", "Dull", "Natural", "Oil Painted", "Oil-Painted",
+        "Paint to Match", "Painted", "Plain", "Powder-coated", "Powdercoated",
+        "Phosphate Coated", "Shiny", "Smoked", "Smooth", "Electroplated",
+        "Zinc Plated", "Zinc-Plated", "Zinc Coated", "Zinc-Coated",
+        "Paintable"
+      ];
+      const commonColors = [
+        "Red","Blue","Green","Yellow","Black","White","Gray","Silver",
+        "Orange","Purple","Brown","Beige","Maroon","Navy","Gold","Ivory",
+        "Turquoise","Teal","Lime","Pink","Cyan","Magenta","Charcoal",
+        "Copper","Burgundy","Pearl","Olive","Tan","Mint","Lavender",
+        "Peach","Bronze","Coral","Slate","Rust","Ochre","Aquamarine",
+        "Platinum","Emerald","Amber","Sapphire","Crimson"
+      ];
+      if (commonColors.includes(info)) {
+        productDict["Color"] = formatOutputGeneric("Color", info);
+        return null;
+      }
+      const foundFinish = infoFinish.find(f => info.includes(f));
+      if (foundFinish) {
+        const other = info.replace(foundFinish, "").trim();
+        productDict["Finish"] = formatOutputGeneric("Finish", foundFinish);
+        if (other) {
+          productDict["Color"] = formatOutputGeneric("Color", other);
+        }
+        return null;
+      }
+      return { title, value: info };
+    }
+
+    function processSingleProductInfoGeneric(raw) {
+      // 1) normalize comma-decimals to dots
+      raw = raw.replace(/(\d+),(\d+)/g, '$1.$2');
+      // 2) turn each tab-delimited "Title<TAB>Value" into separate lines
+      raw = raw.replace(/^(.+?)\t(.+)$/gm, '$1\n$2');
+      // 3) Excel-style split on lowercase→Uppercase title boundaries
+      raw = raw.replace(/([a-z])([A-Z][^:\n]+:)/g, "$1\n$2");
+
+      // split into lines, trim & drop empties
+      let lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l !== "");
+
+      // 4) merge duplicate titles into single "Title: v1 / v2", with popup if units match
+      let merged = [];
+      for (let i = 0; i < lines.length; i += 2) {
+        let title = lines[i];
+        let info  = lines[i+1] || "N/A";
+        if (lines[i+2] === title) {
+          let info2 = lines[i+3] || "N/A";
+          // detect identical units
+          const unitRegex = /[\d.]+\s*(mm|inches|in|millimeters)/i;
+          const m1 = info.match(unitRegex);
+          const m2 = info2.match(unitRegex);
+          if (m1 && m2 && m1[1].toLowerCase() === m2[1].toLowerCase()) {
+            alert("Please Check Data From Online Sources. Due to: " + title);
+          }
+          merged.push(title, info + " / " + info2);
+          i += 2;
+        } else {
+          merged.push(title, info);
+        }
+      }
+      lines = merged;
+
+      let pd = {};
+      for (let i = 0; i < lines.length; i += 2) {
+        let title = lines[i].replace(/:$/, "");
+        let info  = lines[i+1].trim();
+
+        if (info.toLowerCase().startsWith(title.toLowerCase() + ":")) {
+          info = info.slice(title.length + 1).trim();
+        }
+
+        if (title.toLowerCase().includes("assembly") &&
+            (info.toLowerCase().includes("with bulb") || info.toLowerCase().includes("without bulb"))) {
+          pd["With Bulbs"] = formatOutputGeneric(title, info);
+          continue;
+        }
+        if (["bulb included","bulbs included"].includes(title.trim().toLowerCase())) {
+          title = "With Bulbs";
+          pd[title] = formatOutputGeneric(title, info);
+          continue;
+        }
+        if (title === "Part" && info.toLowerCase() === "mirror") {
+          info = "Door Mirror";
+        }
+        if (title.toLowerCase() === "numberof lugs") {
+          title = "Number of Lugs";
+        }
+        if (title === "Includes" || title === "Components") {
+          if (!pd["Content"] || pd["Content"] === "N/A") {
+            pd["Content"] = formatOutputGeneric(title, info);
+          } else {
+            pd.additionalData = pd.additionalData || [];
+            pd.additionalData.push(formatOutputGeneric(title, info));
+          }
+          continue;
+        }
+        if (title === "Content") {
+          if (pd["Content"] && pd["Content"] !== "N/A" && !pd.explicitContentAssigned) {
+            pd.additionalData = pd.additionalData || [];
+            pd.additionalData.push(pd["Content"]);
+          }
+          pd["Content"] = formatOutputGeneric(title, info);
+          pd.explicitContentAssigned = true;
+          continue;
+        }
+        if (title === "Bulb Technology") {
+          pd["Light Source"] = formatOutputGeneric(title, info);
+          continue;
+        }
+        if (title === "Location") {
+          title = "Position";
+          const arr = info.split(",").map(w => w.trim().toLowerCase());
+          const MainPosition = ["Front","Rear"];
+          const SidePosition = ["Driver Side","Passenger Side","Driver or Passenger Side","Driver and Passenger Side"];
+          const ExtraPosition = ["Inner","Outer","Lower","Upper","Rearward","Frontward","Forward"];
+          let mp = MainPosition.find(p => arr.includes(p.toLowerCase())) || '';
+          let sp = SidePosition.filter(p => arr.includes(p.toLowerCase()));
+          let ep = ExtraPosition.filter(p => arr.includes(p.toLowerCase()));
+          sp.sort((a,b)=>b.length-a.length);
+          let epStr = '';
+          if (ep.length>1) epStr = ep.slice(0,-1).join(' ') + ', ' + ep[ep.length-1];
+          else if (ep.length===1) epStr = ep[0];
+          let pos = '';
+          if      (mp&&!sp.length&&!ep.length) pos = mp;
+          else if (mp&&sp.length&&!ep.length)   pos = mp + ", " + sp.join(' ');
+          else if (!mp&&sp.length&&!ep.length)  pos = sp.join(' ');
+          else if (mp&&sp.length&&ep.length===1) pos = mp + " " + sp.join(' ') + ", " + epStr;
+          else if (mp&&sp.length&&ep.length>1)  pos = mp + " " + sp.join(' ') + " " + epStr;
+          else if (!mp&&sp.length&&ep.length===1) pos = sp.join(' ') + ", " + epStr;
+          else if (!mp&&sp.length&&ep.length>1) pos = sp.join(' ') + " " + epStr;
+          else if (mp&&!sp.length&&ep.length===1) pos = mp + ", " + epStr;
+          else if (mp&&!sp.length&&ep.length>1)  pos = mp + " " + epStr;
+          if (pos) { pd[title] = formatOutputGeneric(title, pos); continue; }
+        }
+        if (title === "Color Finish") {
+          const result = handleColorFinishGeneric(title, info, pd);
+          if (!result) continue;
+          title = result.title;
+          info = result.value;
+        }
+
+        // unit conversions
+        info = info
+          .replace(/\bNom\. Thickness\b/gi, "Nominal Thickness")
+          .replace(/\bMin\. Thickness\b/gi, "Minimum Thickness")
+          .replace(/\bOD\b/g, "Outside Diameter")
+          .replace(/\bID\b/g, "Inside Diameter")
+          .replace(/(\d+\.?\d*)\s*mm\.?(?!\w)/gi, '$1 millimeters')
+          .replace(/(\d+\.?\d*)\s*in\.?(?!\w)/gi, '$1 inches')
+          .replace(/(\d+)\s*lb\.?(?!\w)/gi, '$1 Pounds')
+          .replace(/(\d+)\s*"/g, '$1 inches')
+          .replace(/(\d+)\s*''/g, '$1 inches')
+          .replace(/\s[xX]\s/g, ' By ');
+
+        if (!excludedTitles.includes(title) && info.trim() !== "0") {
+          pd[title] = formatOutputGeneric(title, info);
+        }
+      }
+
+      if (blockedParts.includes(pd["Part"])) {
+        alert("The Part provided is NOT for listing:\n" + pd["Part"]);
+        return null;
+      }
+
+      let pe = includedTitles.reduce((acc,t)=>(acc[t]="N/A",acc),{});
+      for (let [t,i] of Object.entries(pd)) {
+        if (includedTitles.includes(t)) pe[t] = i;
+      }
+      let rawExtras = [];
+      for (let [t,i] of Object.entries(pd)) {
+        if (!includedTitles.includes(t)) rawExtras.push(i);
+      }
+      if (rawExtras.length > 14) {
+        let toRemove = rawExtras.length - 14, filtered = [], removed = 0;
+        for (let i=0;i<rawExtras.length;i++) {
+          if (removed<toRemove && /:\s*No$/i.test(rawExtras[i])) { removed++; continue; }
+          filtered.push(rawExtras[i]);
+        }
+        rawExtras = filtered;
+      }
+      let extras = Array(14).fill("N/A");
+      for (let j=0;j<rawExtras.length && j<14;j++) extras[j]=rawExtras[j];
+
+      return [
+        pe["Certification"], pe["Part"], pe["Position"], pe["Material"], pe["Finish"], pe["Color"],
+        pe["Lens Color"], pe["Housing Color"], pe["Light Source"], pe["Housing Material"],
+        pe["Lens Material"], pe["Design"], pe["Classification"], pe["Type"],
+        ...extras, pe["With Bulbs"], pe["Content"], pe["Quantity Sold"], pe["Notes"]
+      ];
+    }
+
+    function processProductInfoGeneric() {
+      let raw = document.getElementById("inputTextGeneric").value.trim();
+      if (!raw) {
+        alert("Please enter Product Info.");
+        return;
+      }
+      let lines = raw.split(/\r?\n/).map(l=>l.trim()).filter(l=>l!=="");
+      let entry = processSingleProductInfoGeneric(lines.join("\n"));
+      if (!entry) return;
+      $('#productTableGeneric').DataTable({
+        destroy: true,
+        data: [entry],
+        columns: includedTitles.map(t=>({title:t})),
+        order: []
+      });
+    }
+
+    function copyProductTableGeneric() {
+      let table = $('#productTableGeneric').DataTable();
+      let data = table.rows().data().toArray().map(r=>r.join("\t")).join("\n");
+      navigator.clipboard.writeText(data).then(()=>alert("Product Info table data copied to clipboard!"))
+        .catch(()=>alert("Failed to copy product table data to clipboard."));
+    }
+
+    function convertGeneric() { processProductInfoGeneric(); }
+    function clearAllGeneric() {
+      document.getElementById("inputTextGeneric").value = "";
+      $('#productTableGeneric').DataTable().clear().draw();
+    }
+  </script>
+
+  <footer style="text-align:center; font-size:8px; color:#e8e8e8; margin:20px 0 10px 0;">
+    Created by: Justin Perez 2025.
+  </footer>
+</body>
+</html>

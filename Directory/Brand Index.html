@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Karparts360 Index</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f0f0f0 url('../EU.png') center/cover no-repeat fixed;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0 10px 0;
+            background-color: #d3d3d300;
+        }
+        .logo {
+            height: 50px;
+        }
+
+        .sku-checker-wrap {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 10px 20px 0 20px;
+        }
+        .sku-checker-card {
+            background: #ffffffcc;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            padding: 16px;
+            backdrop-filter: blur(4px);
+        }
+        .sku-checker-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #474747;
+            margin: 0 0 8px 0;
+        }
+        .sku-checker-subtitle {
+            font-size: 12px;
+            color: #666;
+            margin: 0 0 10px 0;
+            line-height: 1.35;
+        }
+        .sku-textarea {
+            width: 100%;
+            min-height: 80px;
+            resize: vertical;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            outline: none;
+            box-sizing: border-box;
+        }
+        .sku-textarea:focus {
+            border-color: #de9b14;
+            box-shadow: 0 0 0 2px rgba(222,155,20,0.15);
+        }
+        .sku-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .sku-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .sku-btn-check {
+            background: #de9b14;
+            color: #fff;
+        }
+        .sku-btn-clear {
+            background: #efefef;
+            color: #444;
+        }
+        .sku-status {
+            font-size: 12px;
+            color: #555;
+        }
+        .sku-alert {
+            display: none;
+            margin-top: 10px;
+            border-radius: 8px;
+            padding: 10px 12px;
+            border: 1px solid #ffb3b3;
+            background: #ffe9e9;
+            color: #8a1f1f;
+            font-size: 13px;
+            line-height: 1.35;
+            white-space: pre-line;
+        }
+
+        .processor-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            flex-wrap: wrap;
+            flex: 1;
+            padding: 40px;
+            min-height: 70vh;
+        }
+        .processor-card {
+            display: block;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            width: 400px;
+            padding: 40px 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            background: #fff;
+            background-repeat: no-repeat;
+            background-size: contain;
+            position: relative;
+            cursor: pointer;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: rgb(71, 71, 71);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin: 10px 0;
+            text-decoration: none;
+        }
+        .processor-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+            border-color: #de9b14;
+        }
+        .processor-card.is-disabled {
+            pointer-events: none;
+            opacity: 0.45;
+            filter: grayscale(1);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .card-note {
+            display: block;
+            font-size: 12px;
+            font-weight: normal;
+            color: #666;
+            margin-top: 6px;
+            line-height: 1.3;
+        }
+        @media (max-width: 900px) {
+            .processor-section {
+                flex-direction: column;
+                gap: 24px;
+                padding: 20px;
+            }
+            .processor-card {
+                width: 90vw;
+                padding: 28px 8px;
+            }
+            .sku-checker-wrap {
+                padding: 10px 14px 0 14px;
+            }
+        }
+        .back-btn {
+            background-color: #ffffff00;
+            color: #5f5f5f;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <img class="logo" src="../logo.png" alt="Karparts360 Logo">
+        <button class="back-btn" onclick="history.back();">← Back</button>
+    </div>
+
+    <div class="sku-checker-wrap">
+        <div class="sku-checker-card">
+            <div class="sku-checker-title">Restricted SKU Checker</div>
+            <div class="sku-checker-subtitle">
+                Paste SKUs from Excel (multiple cells). Separate SKUs with commas. Pasting rows/columns is OK.
+                If any pasted SKU matches <b>RestrictedSKU</b>, all processor cards will be disabled and you’ll see the restriction message(s).
+                If there are no matches, all processor cards will be enabled.
+            </div>
+
+            <textarea id="skuInput" class="sku-textarea" placeholder="Example: 22803730, 12345678, ABC123"></textarea>
+
+            <div class="sku-actions">
+                <button id="checkBtn" class="sku-btn sku-btn-check" type="button">Check</button>
+                <button id="clearBtn" class="sku-btn sku-btn-clear" type="button">Clear</button>
+                <div id="skuStatus" class="sku-status"></div>
+            </div>
+
+            <div id="skuAlert" class="sku-alert"></div>
+        </div>
+    </div>
+
+    <div class="processor-section" id="processorSection">
+        <a class="processor-card" href="../index.html">Home</a>
+        <a class="processor-card" href="EU-ACDelco Product Info Processor.html">ACDelco</a>
+        <a class="processor-card" href="EU-Carparts Product Info & Interchange Generic Format Processor.html">CarParts</a>
+        <a class="processor-card" href="EU-Pair Description Processor.html">Pair</a>
+        <a class="processor-card" href="EU-TYC Processors.html">TYC</a>
+        <a class="processor-card" href="LKQ Product Info & Interchange Processor.html">LKQ</a>
+        <a class="processor-card" href="Dorman Product Information & Interchange.html">Dorman</a>
+        <a class="processor-card" href="Standard Processor.html">Standard</a>
+        <a class="processor-card" href="M&D Website Product Information & Interchange.html">Meat & Doria</a>
+        <a class="processor-card" href="Dynamic Friction Product Information & Interchange.html">Dynamic Friction</a>
+        <a class="processor-card" href="Genuine Product Info & Interchange Processor.html">Genuine</a>
+        <a class="processor-card" href="IMC-Processor v1.html">IMC</a>
+        <a class="processor-card" href="Summit Racing.html">Summit Racing</a>
+        <a class="processor-card" href="IMC-Processor v1.html">PA Collision</a>
+    </div>
+
+    <footer style="text-align:center; font-size:8px; color:#fdb819; margin:20px 0 10px 0;">
+        Created by: Justin Perez 2025.<br>
+    </footer>
+
+    <script>
+        const RestrictedSKU = [
+            "REPC020301", "REPC020302", "STYCV1417MC02", "STYCV1417MC01", "STYCV1417MC06", "STYCV1417MC05",
+            "RC47170004", "RC47170003", "RG01530004", "RG01530004Q", "RB01530075", "REPG130106Q", "RG47170002",
+            "RG47170001", "RG01030019", "JC47170011", "JC47170012", "JC47170010", "REPC220192", "REPC220191",
+            "RC01590012", "RC01590012Q", "RC01030048Q", "RC10010032", "RC10010046", "RC10010046Q", "RC10010045",
+            "RC10010045Q", "RC01750039", "RC01590039", "RB22010015", "RC01030047P", "RC01750023", "RC76010098P",
+            "RC76010097P", "RC10010065Q", "RC10010066Q", "RC22010043", "RC22010044", "RC76420002", "RC76420001",
+            "RC76430017", "RC01030093P", "RC01030094P", "RB76430033", "RC05010009", "RC01530050Q", "RC76490018",
+            "RC76490017", "RC01530075", "RC07010099", "RC07010106", "JBK48EL-S", "RC01030082P", "RC01030083P",
+            "RC01030081P", "RC07010120", "RC76010102", "RC76010101", "RG05010007", "RC01030081P", "RG01030020",
+            "RG01530003", "RG01530003Q", "RC22010040", "RC22010039", "GC01030095Q", "RC01030095", "GC01030096Q",
+            "RC01030096", "RC01030076P", "RC01030076PQ", "RC01030075P", "RC01030075PQ", "RC13370001", "GG01750011Q",
+            "RG01750011", "RG01030016P", "RC73010131A", "RC73010132A", "RG01030025P", "RC01030049", "RC01030049Q",
+            "RG22010016", "RG22010015", "RC01590013", "GG01590021", "RG76010001", "RG76010002", "RG76430005", "RG13210001",
+            "RG13210003", "RG13210002", "RC73010133AQ", "RC01590031", "RG22010014", "RG22010014Q", "RG22010013", "RG22010013Q",
+            "RC22010028", "RC22010028Q", "RC22010027", "RC22010027Q", "GG01590022", "RG01030022P", "RG01030022PQ",
+            "RG01030023PQ", "RC01530068", "GG05010013", "GG05010012", "RC22010022", "RC22010021", "RC01530048", "MHG730126",
+            "RC01030054P", "RC01030054PQ", "RC01030053P", "RC01030053PQ", "RC10810016", "RC10810015", "RC10810014", "RC10810013",
+            "RC10810006", "RC10810005", "GG01030033P", "RC01030080P", "RC01030079P", "RC07010107", "RC22010038", "RC22010037",
+            "GG22010001", "RC01030074P", "RC76010070P", "RC01010058", "RC22010036", "RC22010035", "RC07010031Q", "RC05010015",
+            "RC05010016", "GC01010062", "RC10790004", "RC10790003", "RC01030063P", "RC01030073P", "GC01110010Q", "RC01110010",
+            "GC01110009Q", "RC01110009", "RC22010024", "RC22010023", "JG01590001", "RG73010008", "RC13010016", "RG13210006",
+            "RG13210005", "RC76010099", "RC76010100", "RC22010006Q", "RC22010005Q", "RG22010011", "RC01530071", "GG13210002",
+            "RC01530070", "RC01530069", "RC01010053", "RC01530026", "RC76010094P", "RG76690009", "RG76690010", "RC10010160AQ",
+            "RC01590014", "RG01750009", "RG01740001", "RG01740002", "RC11150018AQ", "RC05010013", "RC05010011", "RG10770006",
+            "RG10770005", "RG10810003", "RG10810004", "RG10810001", "GC01030099P", "GC01030098P", "RC13010030", "RC01030091P",
+            "RC01030092P", "RC13010028", "RC01530063", "RC01530060", "JB22010002", "JB22010001", "RC01030044P", "RC01030044PQ",
+            "RC01030043P", "RC01030043PQ", "RC01010055", "RC01010056", "RC01010057", "RC01010054", "RC13010026", "RG01530010",
+            "RC76690012", "RC76690012Q", "RC76010063P", "RC76010063PQ", "RC76010062P", "RC01030090P", "GM116ER", "JGM116ER", "GM116EL",
+            "JGM116EL", "JBK61EL-S", "JBK61ER-S", "JBK62ER-S", "JBK62EL-S", "STYGM1618MC02", "STYGM1618MC01", "STYGM1618MC04", "STYGM1618MC03"
+        ];
+
+        const restrictedSet = new Set(RestrictedSKU.map(v => String(v).trim()).filter(Boolean));
+        const MIN_SKU_LENGTH = 4;
+        const MIN_EXCEL_ROWS = 10;
+
+        const skuInput = document.getElementById("skuInput");
+        const checkBtn = document.getElementById("checkBtn");
+        const clearBtn = document.getElementById("clearBtn");
+        const skuAlert = document.getElementById("skuAlert");
+        const skuStatus = document.getElementById("skuStatus");
+        const cards = Array.from(document.querySelectorAll(".processor-card"));
+
+        function parseSkus(raw) {
+            const text = String(raw || "")
+                .replace(/\u00A0/g, " ")
+                .trim();
+
+            if (!text) return [];
+
+            const parts = text.split(/[, \t\r\n]+/g)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const seen = new Set();
+            const out = [];
+            for (const p of parts) {
+                if (!seen.has(p)) {
+                    seen.add(p);
+                    out.push(p);
+                }
+            }
+            return out;
+        }
+
+        function countExcelRows(raw) {
+            const text = String(raw || "")
+                .replace(/\u00A0/g, " ")
+                .trim();
+
+            if (!text) return 0;
+
+            return text.split(/\r?\n/g)
+                .map(line => line.trim())
+                .filter(Boolean)
+                .length;
+        }
+
+        function disableAllCards() {
+            for (const c of cards) {
+                c.classList.add("is-disabled");
+                c.setAttribute("aria-disabled", "true");
+                c.setAttribute("tabindex", "-1");
+            }
+        }
+
+        function enableAllCards() {
+            for (const c of cards) {
+                c.classList.remove("is-disabled");
+                c.removeAttribute("aria-disabled");
+                c.removeAttribute("tabindex");
+            }
+        }
+
+        function showAlerts(matches) {
+            if (!matches.length) {
+                skuAlert.style.display = "none";
+                skuAlert.textContent = "";
+                return;
+            }
+            const lines = matches.map(s => `SKU "${s}" is restricted do not list.`);
+            skuAlert.textContent = lines.join("\n");
+            skuAlert.style.display = "block";
+            alert(lines.join("\n"));
+        }
+
+        function runCheck() {
+            const entered = parseSkus(skuInput.value);
+            const validEntered = entered.filter(s => s.length >= MIN_SKU_LENGTH);
+            const rowCount = countExcelRows(skuInput.value);
+
+            if (!skuInput.value.trim()) {
+                skuStatus.textContent = "";
+                disableAllCards();
+                skuAlert.style.display = "none";
+                skuAlert.textContent = "";
+                return;
+            }
+
+            if (rowCount < MIN_EXCEL_ROWS) {
+                skuStatus.textContent = `Detected ${rowCount} row(s).`;
+                disableAllCards();
+                skuAlert.style.display = "none";
+                skuAlert.textContent = "";
+                return;
+            }
+
+            if (!validEntered.length) {
+                skuStatus.textContent = `Invalid SKU`;
+                disableAllCards();
+                skuAlert.style.display = "block";
+                skuAlert.textContent = `Invalid SKU`;
+                return;
+            }
+
+            skuStatus.textContent = `Detected ${rowCount} row(s) and ${validEntered.length} valid SKU(s).`;
+
+            const matches = validEntered.filter(s => restrictedSet.has(s));
+
+            if (matches.length) {
+                disableAllCards();
+                showAlerts(matches);
+            } else {
+                enableAllCards();
+                skuAlert.style.display = "none";
+                skuAlert.textContent = "";
+            }
+        }
+
+        checkBtn.addEventListener("click", runCheck);
+
+        clearBtn.addEventListener("click", () => {
+            skuInput.value = "";
+            skuStatus.textContent = "";
+            disableAllCards();
+            skuAlert.style.display = "none";
+            skuAlert.textContent = "";
+        });
+
+        skuInput.addEventListener("input", () => {
+            runCheck();
+        });
+
+        for (const c of cards) {
+            c.addEventListener("click", (e) => {
+                if (c.classList.contains("is-disabled")) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }, true);
+        }
+
+        disableAllCards();
+    </script>
+</body>
+</html>

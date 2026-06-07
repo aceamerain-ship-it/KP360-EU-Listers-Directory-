@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>USAUTO Position Extractor</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; color: #000; position: relative; min-height: 100vh; }
+    .header { background: #1c2533; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .header-left { display: flex; align-items: center; }
+    .header-left img { height: 30px; margin-right: 10px; }
+    .header-left h2 { color: white; margin: 0; font-size: 20px; }
+    .toggle-btn { background: #32415b; color: #fff; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px; font-size: 12px; }
+    textarea { width: 100%; height: 150px; margin: 20px 0; font-family: monospace; }
+    button { padding: 10px 20px; margin: 5px 5px 5px 0; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; background: white; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #eee; }
+    .hidden-column { display: none; }
+    .dark-mode { background: #121212; color: #ccc; }
+    .dark-mode table { background: #1e1e1e; }
+    .dark-mode th { background: #333; }
+    .footer { position: absolute; bottom: 5px; left: 10px; font-size: 8px; color: #ccc; opacity: 0.3; }
+    .watermark { position: fixed; bottom: 0; left: 0; font-size: 10px; color: #aaa; opacity: 0.4; padding: 5px; }
+    .back-btn {
+            background-color: #ffffff00;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 22px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .back-btn:hover {
+            background-color: #b4800e;
+        }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      
+      <img src="https://i.pinimg.com/280x280_RS/7c/d6/68/7cd66866200aec7fc9a7ef5e739ba00d.jpg" alt="Logo">
+      <h2>USAUTO Position Extractor</h2>
+    </div>
+        <div class="header-left">
+    <button class="toggle-btn" onclick="toggleDarkMode()">Toggle Dark Mode</button>
+    <button class="back-btn" onclick="window.location.href='../index.html';">Home</button>
+    <button class="back-btn" onclick="window.location.href='Image index.html';">Image Index</button>
+    <button class="back-btn" onclick="window.location.href='Checker index.html';">Checker Index</button>
+    <button class="back-btn" onclick="window.location.href='Utility index.html';">Utility Index</button>
+    <button class="back-btn" onclick="history.back();">← Back</button>
+    </div>
+  </div>
+
+  <div style="padding: 20px;">
+    <p>Paste your data below (Tab-separated columns):</p>
+    <textarea id="inputData" placeholder="Owner\tSKU\tMPN\tSupplier Title\n..."></textarea><br>
+    <button onclick="processData()">Process Data</button>
+    <button onclick="copyFinalOutput()">Copy Final Output</button>
+    <h3>Processed Output:</h3>
+    <div id="output"></div>
+  </div>
+
+  <div class="footer">
+    created by: Lanz Aquino 04182025
+  </div>
+  <div class="watermark">Code Created by: Lanz Aquino 04182025</div>
+
+<script>
+const columnLayout = {
+  "front or rear": 0,
+  "front and rear": 0,
+  "front": 0,
+  "rear": 0,
+  "driver and passenger side": 1,
+  "driver side": 1,
+  "passenger side": 1,
+  "driver or passenger side": 1,
+  "inner and outer": 2,
+  "inner": 2,
+  "outer": 2,
+  "upper and lower": 3,
+  "lower": 3,
+  "upper": 3,
+  "front section": 4,
+  "rear section": 4,
+  "frontward": 4,
+  "rearward": 4,
+  "center": 4,
+  "in-tank": 4
+};
+
+function titleCaseCustom(str) {
+  return str
+    .split(" ")
+    .map(word => (word === "and" || word === "or") ? word : word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
+function getPositionFromTitle(title) {
+  const cleanedTitle = title
+    .normalize("NFKD")
+    .replace(/[\u200B-\u200D\uFEFF\u00A0]/g, "") // Remove invisible characters
+    .replace(/[^\x20-\x7E]/g, "")                // Remove non-ASCII
+    .replace(/\s+/g, " ")                        // Normalize spaces
+    .trim();
+
+  const lowerTitle = (cleanedTitle + " ").toLowerCase(); // <== KEY FIX HERE
+
+  const found = new Set();
+  const exclusions = new Set();
+
+  if (lowerTitle.includes("center console")) exclusions.add("center");
+  if (lowerTitle.includes("front section")) exclusions.add("front");
+  if (lowerTitle.includes("outer banks")) exclusions.add("outer");
+  if (lowerTitle.includes("outer grille")) exclusions.add("outer");
+  if (lowerTitle.includes("outer cover bracket")) exclusions.add("outer");
+  if (lowerTitle.includes("lower fascia")) exclusions.add("lower");
+  if (lowerTitle.includes("center tank")) exclusions.add("center");
+  if (lowerTitle.includes("center molding")) exclusions.add("center");
+  if (lowerTitle.includes("wo/ lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("wo/ lower")) exclusions.add("lower");
+  if (lowerTitle.includes("wo/ upper")) exclusions.add("upper");
+  if (lowerTitle.includes("wo/ fr;")) exclusions.add("front");
+  if (lowerTitle.includes("wo/ front")) exclusions.add("front");
+  if (lowerTitle.includes("wo/ rear")) exclusions.add("rear");
+  if (lowerTitle.includes("wo/ inner")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/ inr")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/ in;")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/ outer")) exclusions.add("outer");
+  if (lowerTitle.includes("wo/ inner")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/ inr")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/ in;")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/ outer")) exclusions.add("outer");
+  if (lowerTitle.includes("wo/ center")) exclusions.add("center");
+  if (lowerTitle.includes("w/o lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("w/o lower")) exclusions.add("lower");
+  if (lowerTitle.includes("w/o upper")) exclusions.add("upper");
+  if (lowerTitle.includes("w/o fr;")) exclusions.add("front");
+  if (lowerTitle.includes("w/o front")) exclusions.add("front");
+  if (lowerTitle.includes("w/o rear")) exclusions.add("rear");
+  if (lowerTitle.includes("w/oinr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/oinner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/oouter")) exclusions.add("outer");
+  if (lowerTitle.includes("w/o in;")) exclusions.add("inner");
+  if (lowerTitle.includes("w/o inr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/o inner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/o outer")) exclusions.add("outer");
+  if (lowerTitle.includes("w/o center")) exclusions.add("center");
+  if (lowerTitle.includes("without lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("without lower")) exclusions.add("lower");
+  if (lowerTitle.includes("without upper")) exclusions.add("upper");
+  if (lowerTitle.includes("without fr;")) exclusions.add("front");
+  if (lowerTitle.includes("without front")) exclusions.add("front");
+  if (lowerTitle.includes("without rear")) exclusions.add("rear");
+  if (lowerTitle.includes("wo/lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("wo/lower")) exclusions.add("lower");
+  if (lowerTitle.includes("wo/upper")) exclusions.add("upper");
+  if (lowerTitle.includes("wo/fr;")) exclusions.add("front");
+  if (lowerTitle.includes("wo/front")) exclusions.add("front");
+  if (lowerTitle.includes("wo/rear")) exclusions.add("rear");
+  if (lowerTitle.includes("wo/in;")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/inr")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/inner")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/outer")) exclusions.add("outer");
+  if (lowerTitle.includes("wo/in;")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/inr")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/inr")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/inner")) exclusions.add("inner");
+  if (lowerTitle.includes("wo/outer")) exclusions.add("outer");
+  if (lowerTitle.includes("wo/center")) exclusions.add("center");
+  if (lowerTitle.includes("w/olower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("w/olower")) exclusions.add("lower");
+  if (lowerTitle.includes("w/oupper")) exclusions.add("upper");
+  if (lowerTitle.includes("w/ofr;")) exclusions.add("front");
+  if (lowerTitle.includes("w/ofront")) exclusions.add("front");
+  if (lowerTitle.includes("w/orear")) exclusions.add("rear");
+  if (lowerTitle.includes("w/oin;")) exclusions.add("inner");
+  if (lowerTitle.includes("w/oinr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/oinner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/oouter")) exclusions.add("outer");
+  if (lowerTitle.includes("w/ocenter")) exclusions.add("center");
+  if (lowerTitle.includes("w/ lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("w/ lower")) exclusions.add("lower");
+  if (lowerTitle.includes("w/ upper")) exclusions.add("upper");
+  if (lowerTitle.includes("w/ fr;")) exclusions.add("front");
+  if (lowerTitle.includes("w/ front")) exclusions.add("front");
+  if (lowerTitle.includes("w/ rear")) exclusions.add("rear");
+  if (lowerTitle.includes("w/in;")) exclusions.add("inner");
+  if (lowerTitle.includes("w/inr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/inner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/outer")) exclusions.add("outer");
+  if (lowerTitle.includes("w/ inr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/ inner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/ outer")) exclusions.add("outer");
+  if (lowerTitle.includes("w/ center")) exclusions.add("center");
+  if (lowerTitle.includes("with lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("with lower")) exclusions.add("lower");
+  if (lowerTitle.includes("with upper")) exclusions.add("upper");
+  if (lowerTitle.includes("with fr;")) exclusions.add("front");
+  if (lowerTitle.includes("with front")) exclusions.add("front");
+  if (lowerTitle.includes("with rear")) exclusions.add("rear");
+  if (lowerTitle.includes("with center")) exclusions.add("center");
+  if (lowerTitle.includes("frontier")) exclusions.add("front");
+  if (lowerTitle.includes("lift")) exclusions.add("front");
+  if (lowerTitle.includes("left")) exclusions.add("front");
+  if (lowerTitle.includes("mirror")) exclusions.add("rear")
+  if (lowerTitle.includes("w/lower and upper")) exclusions.add("lower and upper");
+  if (lowerTitle.includes("w/lower")) exclusions.add("lower");
+  if (lowerTitle.includes("w/upper")) exclusions.add("upper");
+  if (lowerTitle.includes("w/front")) exclusions.add("front");
+  if (lowerTitle.includes("w/rear")) exclusions.add("rear");
+  if (lowerTitle.includes("w/inner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/inr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/outer")) exclusions.add("outer");
+  if (lowerTitle.includes("w/in;")) exclusions.add("inner");
+  if (lowerTitle.includes("w/inr")) exclusions.add("inner");
+  if (lowerTitle.includes("w/inner")) exclusions.add("inner");
+  if (lowerTitle.includes("w/outer")) exclusions.add("outer");
+  if (lowerTitle.includes("w/center")) exclusions.add("center");
+  if (lowerTitle.includes("ft.")) exclusions.add("front");
+
+
+  if (/\brh\s*=\s*lh\b|\blh\s*=\s*rh\b/i.test(cleanedTitle)) {
+    found.add("driver or passenger side");
+    exclusions.add("rh");
+    exclusions.add("lh");
+    exclusions.add(" l ");
+    exclusions.add(" r ");
+    exclusions.add("rt");
+    exclusions.add("lt");
+  }
+
+  if (lowerTitle.includes("driver and passenger side") || lowerTitle.includes("rh and lh")) {
+    found.add("driver and passenger side");
+    exclusions.add("driver side");
+    exclusions.add("passenger side");
+    exclusions.add(" l ");
+    exclusions.add(" r ");
+    exclusions.add("rh");
+    exclusions.add("lh");
+    exclusions.add("rt");
+    exclusions.add("lt");
+  }
+
+  if (lowerTitle.includes("front or rear")) {
+    found.add("front or rear");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("ft;");
+    exclusions.add("frt");
+    exclusions.add("rear");
+    exclusions.add("rr");
+    exclusions.add("front and rear");
+  }
+
+  if (lowerTitle.includes("front and rear")) {
+    found.add("front and rear");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("frt;");
+    exclusions.add("frt");
+    exclusions.add("rear");
+    exclusions.add("front or rear");
+  }
+
+  if (lowerTitle.includes("inner and outer")) {
+    found.add("inner and outer");
+    exclusions.add("inner");
+    exclusions.add(" in;");
+    exclusions.add("outer");
+  }
+
+  if (lowerTitle.includes("upper and lower")) {
+    found.add("upper and lower");
+    exclusions.add("upper");
+    exclusions.add("lower");
+  }
+
+  if (lowerTitle.includes("ft section")) {
+    found.add("front section");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("frt;");
+    exclusions.add("frt");
+    exclusions.add("ft");
+  }
+
+  if (lowerTitle.includes("rear section")) {
+    found.add("rear section");
+    exclusions.add("rear");
+    exclusions.add("rr");
+
+  }
+
+  if (lowerTitle.includes(" out ")) {
+    found.add("outer");
+    exclusions.add("out;");
+  }
+
+  if (lowerTitle.includes("out;")) {
+    found.add("outer");
+    exclusions.add(" out ");
+  }
+
+  if (lowerTitle.includes("in;")) {
+    found.add("inner");
+    exclusions.add("in");
+  }
+
+  if (lowerTitle.includes("inr")) {
+    found.add("inner");
+    exclusions.add("in");
+    exclusions.add("in;");
+  }
+
+  if (lowerTitle.includes(" l ")) {
+    found.add("driver side");
+    exclusions.add("lh");
+    exclusions.add("left");
+    exclusions.add("lt");
+  }
+
+  if (lowerTitle.includes(" r ")) {
+    found.add("passenger side");
+    exclusions.add("rh");
+    exclusions.add("right");
+    exclusions.add("rt");
+  }
+
+  if (lowerTitle.includes("ctr;")) {
+    found.add("center");
+  }
+
+  if (lowerTitle.includes(" up;")) {
+    found.add("upper");
+  }
+
+  if (lowerTitle.includes("lw;")) {
+    found.add("lower");
+    exclusions.add("lwr");
+  }
+
+if (lowerTitle.includes("fr;")) {
+    found.add("front");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("frt;");
+    exclusions.add("frt");
+    exclusions.add("ft.");
+  }
+
+if (lowerTitle.includes("fr;")) {
+    found.add("front");
+    exclusions.add("front");
+    exclusions.add("ft.");
+    exclusions.add("frt;");
+    exclusions.add("frt");
+    exclusions.add("ft.");
+  }
+
+  if (lowerTitle.includes("front") && lowerTitle.includes("=rear")) {
+    found.add("front or rear");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("frt;");
+    exclusions.add("frt");
+    exclusions.add("rear");
+    exclusions.add("ft.");
+  }
+
+  if (lowerTitle.includes("rear") && lowerTitle.includes("=front")) {
+    found.add("front or rear");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("frt;");
+    exclusions.add("frt");
+    exclusions.add("ft.");
+    exclusions.add("rear");
+    exclusions.add("rr");
+  }
+
+  if (lowerTitle.includes("front") && lowerTitle.includes("rear")) {
+  if (!exclusions.has("front") && !exclusions.has("rear")) {
+    found.add("front or rear");
+    exclusions.add("front");
+    exclusions.add("fr;");
+    exclusions.add("frt;");
+    exclusions.add("ft.");
+    exclusions.add("frt");
+    exclusions.add("rear");;
+    exclusions.add("rr");
+  }
+}
+
+  const rules = [
+    { keyword: "driver side", label: "driver side" },
+    { keyword: "passenger side", label: "passenger side" },
+    { keyword: " l ", label: "driver side" },
+    { keyword: " r ", label: "passenger side" },
+    { keyword: "left", label: "driver side" },
+    { keyword: "right", label: "passenger side" },
+    { keyword: "rh", label: "passenger side" },
+    { keyword: "lh", label: "driver side" },
+    { keyword: "front section", label: "front section" },
+    { keyword: "rear section", label: "rear section" },
+    { keyword: "front", label: "front" },
+    { keyword: "rear", label: "rear" },
+    { keyword: "inner", label: "inner" },
+    { keyword: "outer", label: "outer" },
+    { keyword: "lower", label: "lower" },
+    { keyword: "upper", label: "upper" },
+    { keyword: "center", label: "center" },
+    { keyword: "upr", label: "upper" },
+    { keyword: "lwr", label: "lower" },
+    { keyword: "out;", label: "outer" },
+    { keyword: " out ", label: "outer" },
+    { keyword: "ctr;", label: "center" },
+    { keyword: "frontward", label: "frontward" },
+    { keyword: "rearward", label: "rearward" },
+    { keyword: "in-tank", label: "in-tank" },
+    { keyword: "in tank", label: "in-tank" },
+    { keyword: "ft section", label: "front section" },
+    { keyword: "rr section", label: "rear section" },
+    { keyword: "fr;", label: "front" },
+    { keyword: "ft", label: "front" },
+    { keyword: "frt", label: "front" },
+    { keyword: "frt;", label: "front" },
+    { keyword: "rr", label: "rear" },
+    { keyword: " up;", label: "upper" },
+    { keyword: " in;", label: "inner" },
+    { keyword: "inr", label: "inner" },
+    { keyword: "lt", label: "driver side" },
+    { keyword: "rt", label: "passenger side" },
+    { keyword: "lw;", label: "lower" }
+
+  ];
+
+  for (const rule of rules) {
+    if (exclusions.has(rule.keyword)) continue;
+    const regex = new RegExp("\\b" + rule.keyword + "(?=\\s|[^a-zA-Z0-9]|$)", "i");
+    if (regex.test(lowerTitle)) {
+      found.add(rule.label);
+    }
+  }
+
+  return Array.from(found);
+}
+
+function processData() {
+  const raw = document.getElementById("inputData").value.trim();
+  const lines = raw.split(/\r?\n/);
+  if (lines.length === 0) return;
+
+  const headers = lines[0].split("\t");
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  headers.concat(["Column 1", "Column 2", "Column 3", "Column 4", "Column 5", "Final Output"]).forEach((h, idx) => {
+    const th = document.createElement("th");
+    th.textContent = h;
+    if (idx >= headers.length && idx < headers.length + 5) th.classList.add("hidden-column");
+    headerRow.appendChild(th);
+  });
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split("\t");
+    const title = cols[3] || "";
+    const matches = getPositionFromTitle(title);
+
+    const columnOutputs = ["", "", "", "", ""];
+    matches.forEach(label => {
+      const colIndex = columnLayout[label];
+      if (colIndex !== undefined && columnOutputs[colIndex] === "") {
+        columnOutputs[colIndex] = label;
+      }
+    });
+
+    const finalParts = columnOutputs.filter(x => x).map(titleCaseCustom);
+    let finalPosition = "";
+    if (finalParts.length > 1) {
+      const last = finalParts.pop();
+      finalPosition = "Position: " + finalParts.join(" ") + ", " + last;
+    } else if (finalParts.length === 1) {
+      finalPosition = "Position: " + finalParts[0];
+    }
+
+    const row = document.createElement("tr");
+    cols.concat(columnOutputs).concat([finalPosition]).forEach((cell, idx) => {
+      const td = document.createElement("td");
+      td.textContent = cell;
+      if (idx >= cols.length && idx < cols.length + 5) td.classList.add("hidden-column");
+      row.appendChild(td);
+    });
+
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+
+  const outputDiv = document.getElementById("output");
+  outputDiv.innerHTML = "";
+  outputDiv.appendChild(table);
+}
+
+function copyFinalOutput() {
+  const table = document.querySelector("#output table");
+  if (!table) return;
+  const rows = table.querySelectorAll("tbody tr");
+  const finalOutputs = ["Final Output"];
+  rows.forEach(row => {
+    const cell = row.lastElementChild.textContent.trim();
+    finalOutputs.push(cell);
+  });
+  const textarea = document.createElement("textarea");
+  textarea.value = finalOutputs.join("\n");
+  document.body.appendChild(textarea);
+  textarea.select();
+  document.execCommand("copy");
+  document.body.removeChild(textarea);
+  alert("Final Output (with header) copied to clipboard!");
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle("dark-mode");
+}
+</script>
+
+</body>
+</html>

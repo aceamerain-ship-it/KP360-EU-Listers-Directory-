@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitment Year Range Checker</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #2e2e2e; /* Dark grey background */
+            color: #e0e0e0; /* Light grey text for readability */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        h1 {
+            color: #ff7043; /* Warm orange for the header */
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            background-color: #424242; /* Darker background for the text area */
+            color: #fff; /* White text in the text area */
+            border: 1px solid #888; /* Light border */
+            padding: 15px;
+            width: 80%;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+
+        button {
+            background-color: #ff7043; /* Matching orange button */
+            color: white;
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #ff5722; /* Slightly darker orange when hovered */
+        }
+
+        h2 {
+            color: #ff7043; /* Same color as the header for section titles */
+            margin-top: 40px;
+        }
+
+        #filteredFitments {
+            margin-top: 20px;
+            background-color: #333; /* Darker background for the output */
+            color: #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            width: 80%;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap; /* Preserve newlines */
+        }
+
+        /* For smaller screens */
+        @media (max-width: 768px) {
+            textarea {
+                width: 95%;
+            }
+
+            button {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Date Range Validator: Detect Reverse Year Order</h1>
+    
+    <!-- Text area for input -->
+    <textarea id="fitmentInput" rows="10" placeholder="Enter your fitment data here, separated by '^^'"></textarea>
+    <br>
+    
+    <!-- Button to process the input -->
+    <button onclick="checkYearRanges()">Check Year Ranges</button>
+
+    <h2>Invalid Year Ranges Detected</h2>
+    <div id="filteredFitments"></div>
+
+    <script>
+        function checkYearRanges() {
+            // Get the value from the textarea
+            const inputData = document.getElementById('fitmentInput').value;
+            
+            // Split the input data by '^^' to create an array of fitments
+            const fitmentArray = inputData.split('^^');
+            
+            // Filter the fitments to detect year ranges where the start year is greater than the end year
+            const invalidRanges = fitmentArray.filter(fitment => {
+                // Extract the year range (first part before '|')
+                const yearRange = fitment.split('|')[0];
+                
+                // Match the year range in the format "startYear-endYear" (e.g., "2010-2005")
+                const yearMatch = yearRange.match(/^(\d{4})-(\d{4})$/);
+                
+                if (yearMatch) {
+                    const startYear = parseInt(yearMatch[1]);
+                    const endYear = parseInt(yearMatch[2]);
+                    
+                    // If the start year is greater than the end year, it's an invalid range
+                    return startYear > endYear;
+                }
+                
+                // If no valid year range is found, return false (no error)
+                return false;
+            });
+
+            // Display the invalid ranges in the 'filteredFitments' div, line by line
+            if (invalidRanges.length > 0) {
+                document.getElementById('filteredFitments').innerHTML = invalidRanges.join('<br>');
+            } else {
+                document.getElementById('filteredFitments').innerHTML = 'No invalid year ranges detected.';
+            }
+        }
+    </script>
+</body>
+</html>

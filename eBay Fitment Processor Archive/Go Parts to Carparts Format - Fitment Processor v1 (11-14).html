@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Data Transformer</title>
+    <style>
+        body {
+            background-color: #d3d3d3;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        h1 {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-shadow: 2px 2px #000;
+            color: #000;
+            margin-bottom: 20px;
+        }
+        label {
+            font-size: 1.2em;
+            color: #000;
+        }
+        textarea {
+            width: 80%;
+            max-width: 700px;
+            height: 100px;
+            padding: 10px;
+            font-size: 1em;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            margin-top: 10px;
+            background-color: #fff;
+        }
+        button {
+            font-size: 1em;
+            margin: 10px;
+            padding: 10px 20px;
+            background-color: #ffa500;
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 5px #555;
+        }
+        button:hover {
+            background-color: #ff8c00;
+        }
+        #output {
+            width: 80%;
+            max-width: 700px;
+            height: 150px;
+            padding: 10px;
+            font-size: 1em;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            background-color: #fff;
+            margin-top: 10px;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>VEHICLE DATA TRANSFORMER</h1>
+    <label for="dataInput">Enter Vehicle Data (One Entry per Line):</label>
+    <textarea id="dataInput" placeholder="Enter multiple lines of vehicle data, each line starting with the Year"></textarea>
+    
+    <button onclick="transformData()">Transform Data</button>
+    <button onclick="copyData()">Copy Data</button>
+    
+    <pre id="output"></pre> <!-- Using <pre> to preserve formatting -->
+
+    <script>
+        // List of valid bodies
+        const validBodies = ["Sport Utility", "Targa", "Convertible", "Sedan", "Hatchback", "Wagon", "Coupe", "Hardtop", "Extended Cargo Van", "Standard Cargo Van", "Mini Passenger Van", "Standard Cab Pickup", "Extended Cab Pickup", "Limousine", "Cab & Chassis", "Crew Cab Pickup", "Standard Passenger Van", "Extended Passenger Van", "Cutaway Van", "Stripped Chassis", "Mini Cargo Van", "U/K", "Van Camper", "Delivery Van", "Extended Crew Cab Pickup", "Hearse", "Tractor Truck - Long Conventional", "Straight Truck - Medium Conventional", "Tractor Truck - Medium Conventional", "Straight Truck - Long Conventional", "Gliders - Long Conventional", "Straight Truck - Low Tilt", "Straight Truck - High Tilt", "Tractor Truck - Low Tilt", "Gliders - Medium Conventional", "Bus (Non School) - Cab Forward", "Gliders - Unknown", "Tractor Truck - High Tilt", "Fire Truck - Cab Forward", "Fire Truck - Low Tilt", "Tractor Truck - Half Cab", "Fire Truck - High Tilt", "Motorhome - Stripped Chassis", "Straight Truck - Short Conventional", "Straight Truck - Cab Forward", "Fire Truck - Unknown", "Straight Truck - Half Cab", "Bus (School) - Cab Forward", "Tractor Truck - Short Conventional", "Gliders - Half Cab", "Stripped Chassis - Incomplete", "Straight Truck - Special", "Straight Truck - Unknown", "Stripped Chassis - Cab Forward", "Bus (Non School) - Stripped Chassis", "Gliders - High Tilt", "Gliders - Cab Forward", "Bus (Non School) - Unknown", "Bus (School) - Stripped Chassis", "Cab & Chassis - Cutaway", "Cab & Chassis - Crew Cab", "Motorhome - Cutaway", "Cutaway", "Straight Truck - Low Crew Cab", "Step Van - Stripped Chassis", "Gliders - Low Tilt", "Cab & Chassis - Extended Cab", "Cab & Chassis - Low Tilt", "Step Van - Cab Forward", "Gliders - Short Conventional", "Straight Truck - Stripped Chassis", "Straight Truck - Low Tilt Crew Cab", "Cab & Chassis - Low Crew Cab", "Fastback", "Sedan Delivery", "Cab & Chassis - Conventional", "Fire Truck - Long Conventional", "Motorhome - Class A", "Motorhome - Class C", "Motorhome - Class B", "Straight Truck - Crew Cab", "Bus (School) - Medium Conventional", "Cab & Chassis - Long Conventional", "Straight Truck - Extended Cab", "Bus (Non School) - Medium Conventional", "Crew Van", "Step Van - Van", "Tractor Truck - Extended Cab", "Light Tactical Vehicle", "Cutaway - Cab Forward", "Extended Crew Van", "Fire Truck - Stripped Chassis", "Sport Utility Coupe", "Tractor Truck - Crew Cab", "Step Van - Unknown", "Tractor Truck - Unknown", "Fire Truck - Medium Conventional", "Fire Truck - Special", "Cab & Chassis - Cab Forward", "Bus (Non School) - Articulated", "Straight Truck - Cutaway", "Bus (Non School) - Bi-Articulated", "Tractor Truck - Cab Forward"];
+
+        // List of valid drive types
+        const validDriveTypes = [
+            "AWD", // All-Wheel Drive
+            "FWD", // Front-Wheel Drive
+            "RWD", // Rear-Wheel Drive
+            "4WD"  // Four-Wheel Drive
+        ];
+
+        function transformData() {
+            const input = document.getElementById('dataInput').value.trim();
+            const lines = input.split("\n"); // Split input by lines for multiple entries
+            const transformedEntries = [];
+
+            for (let line of lines) {
+                const dataParts = line.trim().split(/\t+/); // Splits based on tab character(s)
+
+                // Check if we have the expected number of columns
+                if (dataParts.length < 6) {
+                    transformedEntries.push("Error: Please ensure each line follows the correct format.");
+                    continue;
+                }
+
+                // Extract each part based on the column order
+                let yearMakeModel = dataParts[0].replace(/\s-\s/, "-") + " " + dataParts[1] + " " + dataParts[2];
+                let trim = dataParts[3];
+
+                // Remove "Model" from "Base Model" if it appears
+                if (trim === "Base Model") {
+                    trim = "Base";
+                }
+                
+                // Process engine: keep only the liter value, add a pipe, and handle special cases
+                let engine = dataParts[4].replace(/(\d\.\dL)\s*\w*\s*/, "$1|");
+
+                // Further process the engine to handle "GAS Turbocharged" case
+                if (/\|.+\sTurbocharged/.test(engine)) {
+                    engine = engine.replace(/\|.+\s(Turbocharged)/, "|$1");
+                }
+
+                // Remove "|ELECTRIC/GAS" if it appears in the engine description
+                engine = engine.replace(/\|ELECTRIC\/GAS/, "|");
+
+                // Extract and separate Drive Type and Body from the 6th column
+                let driveType = "";
+                let body = dataParts[5];
+
+                // Replace "SUV" with "Sport Utility"
+                body = body.replace(/\bSUV\b/, "Sport Utility");
+
+                // Check for multiple drive types in the body
+                let matchedDriveTypes = validDriveTypes.filter(type => body.includes(type));
+                if (matchedDriveTypes.length > 1) {
+                    driveType = ""; // Leave drive type blank if there are multiple
+                } else if (matchedDriveTypes.length === 1) {
+                    driveType = matchedDriveTypes[0];
+                    body = body.replace(matchedDriveTypes[0], "").trim(); // Remove the drive type from the body
+                }
+
+                // Only keep valid bodies from the list
+                body = validBodies.find(validBody => body.includes(validBody)) || body;
+
+                // Combine the transformed parts and add to the list of entries, omitting any "N/A" or blank values
+                const transformedData = `${yearMakeModel}\t${trim}\t${engine}\t${body}${driveType ? `\t${driveType}` : ""}`;
+                transformedEntries.push(transformedData);
+            }
+
+            // Display the result, joining all entries with line breaks
+            document.getElementById('output').innerText = transformedEntries.join("\n");
+        }
+
+        function copyData() {
+            const output = document.getElementById("output");
+            navigator.clipboard.writeText(output.innerText)
+                .then(() => alert("Data copied to clipboard!"))
+                .catch(err => alert("Failed to copy data: " + err));
+        }
+    </script>
+</body>
+</html>

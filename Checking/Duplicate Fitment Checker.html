@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duplicate Fitment Checker</title>
+    <style>
+        /* Dark mode styles */
+        body {
+            background-color: #121212; /* Dark background */
+            color: #E0E0E0; /* Light gray text for dark mode */
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #2C2C2C; /* Darker background for the container */
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            text-align: center; /* Center content inside container */
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-section textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #444;
+            border-radius: 8px;
+            background-color: #3E3E3E;
+            color: #E0E0E0;
+            resize: vertical;
+        }
+
+        button {
+            background-color: #FF8C00; /* Orange button */
+            color: #FFF; /* White text on buttons */
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #FF7F00; /* Slightly darker orange on hover */
+        }
+
+        .result-message {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .duplicates-detail {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #FF6347; /* Red color for duplicate details */
+        }
+
+        /* Styling the detailed duplicates message */
+        .duplicates-detail p {
+            margin: 10px 0;
+            text-align: left; /* Align duplicate message to the left */
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            button {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Duplicate Fitment Checker</h1>
+        <p>Paste your data below and check for duplicates within each line:</p>
+
+        <div class="input-section">
+            <textarea id="fitmentData" placeholder="Paste your fitment data here..."></textarea>
+        </div>
+        
+        <button onclick="checkDuplicates()">Check for Duplicates</button>
+
+        <span class="result-message" id="resultMessage"></span> <!-- Result message displayed here -->
+
+        <div class="duplicates-detail" id="duplicatesDetail"></div> <!-- Detailed duplicate information -->
+    </div>
+
+    <script>
+        function checkDuplicates() {
+            const data = document.getElementById('fitmentData').value;
+            const lines = data.split('\n');
+            let duplicatesFound = false;
+            let resultMessage = "No duplicates found."; // Default message when no duplicates are found
+            let duplicateDetails = ""; // String to store detailed information about duplicates
+
+            lines.forEach((line, index) => {
+                const fitments = line.split('^^');
+                let seenFitments = new Set();
+                let lineHasDuplicate = false;
+                
+                fitments.forEach(fitment => {
+                    if (seenFitments.has(fitment.trim())) {
+                        lineHasDuplicate = true;
+                        duplicateDetails += `<p><strong>Duplicate Found:</strong> Line ${index + 1}: ${fitment.trim()}</p>`;
+                    } else {
+                        seenFitments.add(fitment.trim());
+                    }
+                });
+
+                if (lineHasDuplicate) {
+                    duplicatesFound = true;
+                    resultMessage = "Duplicates detected!";
+                }
+            });
+
+            // Display result message beside the button
+            document.getElementById('resultMessage').textContent = resultMessage;
+            if (duplicatesFound) {
+                document.getElementById('resultMessage').style.color = "red";
+            } else {
+                document.getElementById('resultMessage').style.color = "green";
+            }
+
+            // Display detailed information about duplicates below if found
+            if (duplicatesFound) {
+                document.getElementById('duplicatesDetail').innerHTML = duplicateDetails;
+            } else {
+                document.getElementById('duplicatesDetail').innerHTML = ""; // Clear details if no duplicates
+            }
+        }
+    </script>
+</body>
+</html>

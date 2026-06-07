@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year Range Validator: Detect Repetitive Years</title>
+    <style>
+        /* Dark mode styles */
+        body {
+            background-color: #121212; /* Dark background */
+            color: #E0E0E0; /* Light gray text */
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #2C2C2C; /* Darker background for the container */
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            text-align: center; /* Center content inside container */
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 2rem;
+            color: #E1E1E1;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background-color: #3E3E3E; /* Darker background for textarea */
+            color: #E0E0E0; /* Light text in textarea */
+            border: 1px solid #444;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 14px;
+            padding: 15px;
+            resize: none;
+            box-sizing: border-box; /* Ensures padding and border are included in the total width */
+        }
+
+        .output {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .error {
+            color: #FF6347; /* Red for error messages */
+            font-weight: bold;
+        }
+
+        .invalid-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .invalid-list li {
+            background-color: #4F4F4F;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 5px solid #FF6347;
+        }
+
+        .empty-message {
+            color: #999999;
+            font-style: italic;
+        }
+
+        button {
+            background-color: #FF8C00; /* Orange button */
+            color: #FFF; /* White text */
+            border: none;
+            padding: 12px 25px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-top: 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #FF7F00; /* Slightly darker orange on hover */
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            button {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Detect Repetitive Year Range</h1>
+
+        <textarea id="dataInput" placeholder="Paste your data here, 80 entries per line..."></textarea><br><br>
+
+        <button onclick="validateData()">Validate Data</button>
+
+        <div id="output" class="output"></div>
+    </div>
+
+    <script>
+        function validateData() {
+            const inputData = document.getElementById("dataInput").value.trim();
+            const lines = inputData.split("\n");
+            const invalidEntries = [];
+
+            // Regular expression to match year ranges (e.g., 1990-1991 or 1995-1995)
+            const yearRangePattern = /^(\d{4})-(\d{4})$/;
+
+            lines.forEach(line => {
+                const entries = line.split("^^");
+                entries.forEach(entry => {
+                    const parts = entry.split("|");
+                    if (parts.length > 0) {
+                        const yearRange = parts[0].trim();
+                        if (yearRangePattern.test(yearRange)) {
+                            const [startYear, endYear] = yearRange.split("-").map(num => parseInt(num));
+
+                            // Check if it's a valid range (start year should not equal end year)
+                            if (startYear === endYear) {
+                                invalidEntries.push(entry);
+                            }
+                        }
+                    }
+                });
+            });
+
+            let outputHTML = "";
+
+            if (invalidEntries.length > 0) {
+                outputHTML += `<p class="error">Invalid Entries:</p><ul class="invalid-list">`;
+                invalidEntries.forEach(entry => {
+                    outputHTML += `<li>${entry}</li>`;
+                });
+                outputHTML += `</ul>`;
+            } else {
+                outputHTML = "<p class='empty-message'>No invalid year ranges found. Paste more data or check your entries.</p>";
+            }
+
+            document.getElementById("output").innerHTML = outputHTML;
+        }
+    </script>
+
+</body>
+</html>

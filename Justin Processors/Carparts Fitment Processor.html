@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Carparts Fitment Processor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      text-align: center;
+      background-color: #f2f2f2;
+    }
+    /* Custom header with specified colors and centered logo/text */
+    .custom-header {
+      background-color: #4a4a4a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 20px;
+      margin-bottom: 20px;
+    }
+    .custom-header img {
+      height: 20px;
+      margin-right: 20px;
+    }
+    .custom-header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .instruction {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    textarea {
+      width: 100%;
+      max-width: 900px;
+      height: 300px;
+      font-family: monospace;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    button {
+      background-color: #f7c948;
+      color: black;
+      padding: 10px 20px;
+      font-size: 16px;
+      margin: 5px;
+      cursor: pointer;
+      border: none;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      max-width: 900px;
+      margin: 20px auto 0 auto;
+    }
+    th, td {
+      border: 1px solid #aaa;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+    caption {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+    .button-container {
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header with centered logo and title -->
+  <header class="custom-header">
+    <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="LKQ Logo">
+    <h1>Carparts Fitment Processor</h1>
+  </header>
+
+  <!-- Copy JS Script Section (button only) -->
+  <div class="button-container">
+    <button id="copyScriptBtn">
+      Copy JS Script and paste it in console in carparts website(press f12)
+    </button>
+  </div>
+
+  <!-- Render Table Section -->
+  <div class="instruction">
+    Paste your entire extracted data (including the mapping line) into the textarea below and click “Render Table.”
+  </div>
+  <textarea id="inputText" placeholder="Paste your data here..."></textarea>
+  <div class="button-container">
+    <button id="renderBtn">Render Table</button>
+    <button id="copyTableBtn">Copy Table Data</button>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <div id="tableContainer"></div>
+
+  <script>
+    // --- Copy JS Script functionality ---
+    const jsScript = `(async function() {
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+  function extractTableData() {
+    const heading = Array.from(document.querySelectorAll('h2, h3, h4'))
+      .find(el => el.textContent.includes('This Part Also Fits These Vehicles'));
+    if (!heading) {
+      console.error("Heading 'This Part Also Fits These Vehicles' not found.");
+      return null;
+    }
+    let container = heading.nextElementSibling;
+    while (container && container.tagName.toLowerCase() !== 'table' && !container.querySelector('table')) {
+      container = container.nextElementSibling;
+    }
+    let table;
+    if (container && container.tagName.toLowerCase() === 'table') {
+      table = container;
+    } else if (container && container.querySelector('table')) {
+      table = container.querySelector('table');
+    }
+    if (!table) {
+      console.error("Table with vehicle details not found.");
+      return null;
+    }
+    table.querySelectorAll('*').forEach(el => {
+      if (el.hasAttribute('hidden')) el.removeAttribute('hidden');
+      if (el.style && el.style.display === 'none') el.style.display = '';
+      el.classList.remove('hidden', 'collapse', 'collapsed');
+    });
+    const rows = table.querySelectorAll('tr');
+    const data = [];
+    rows.forEach(row => {
+      const cells = row.querySelectorAll('th, td');
+      const rowData = [];
+      cells.forEach(cell => {
+        rowData.push(cell.innerText.trim());
+      });
+      if (rowData.length) {
+        data.push(rowData);
+      }
+    });
+    return data;
+  }
+
+  let pageInfoEl = Array.from(document.querySelectorAll('*'))
+    .find(el => el.textContent.includes('Page') && el.textContent.includes('of') && /Page\\s+\\d+\\s+of\\s+\\d+/i.test(el.textContent));
+  if (!pageInfoEl) {
+    console.warn("Could not find 'Page X of Y' text. Extracting only current table data.");
+    const currentData = extractTableData();
+    console.log("Extracted Table Data:", currentData);
+    return;
+  }
+  const match = pageInfoEl.textContent.match(/Page\\s+(\\d+)\\s+of\\s+(\\d+)/i);
+  if (!match) {
+    console.warn("Could not parse total pages from 'Page X of Y' text. Extracting only current table data.");
+    const currentData = extractTableData();
+    console.log("Extracted Table Data:", currentData);
+    return;
+  }
+  const totalPages = parseInt(match[2], 10);
+  console.log("Detected total pages:", totalPages);
+  const allPagesData = {};
+  allPagesData[\`page_1\`] = extractTableData();
+  console.log("Extracted data for page 1:", allPagesData[\`page_1\`]);
+  for (let i = 2; i <= totalPages; i++) {
+    const nextBtn = document.querySelector('button[aria-label="Next Page"]');
+    if (!nextBtn) {
+      console.warn("No Next button found while trying to go to page " + i);
+      break;
+    }
+    nextBtn.click();
+    await delay(2500);
+    const data = extractTableData();
+    allPagesData[\`page_\${i}\`] = data;
+    console.log(\`Extracted data for page \${i}:\`, data);
+  }
+  console.log("Extracted Pagination Data (by Next arrow clicks):", allPagesData);
+})();`;
+
+    document.getElementById("copyScriptBtn").addEventListener("click", function() {
+      navigator.clipboard.writeText(jsScript)
+        .then(() => {
+          alert("JS Script copied to clipboard!");
+        })
+        .catch(err => {
+          alert("Error copying JS Script: " + err);
+        });
+    });
+
+    // --- Render Table functionality ---
+    function parseInput(input) {
+      let continuous = input.replace(/\n/g, " ").replace(/\s+/g, " ");
+      console.log("Continuous:", continuous);
+      const mappingMatch = continuous.match(/Extracted Pagination Data.*?:\s*{([^}]+)}/);
+      if (!mappingMatch) {
+        alert("Mapping line not found or not in the expected format.");
+        return null;
+      }
+      const mappingStr = mappingMatch[1];
+      let mapping = {};
+      mappingStr.split(",").forEach(part => {
+        let trimmed = part.trim();
+        let parts = trimmed.split(":");
+        if (parts.length >= 2) {
+          let key = parts[0].trim();
+          let countMatch = parts[1].match(/Array\((\d+)\)/);
+          if (countMatch) {
+            mapping[key] = parseInt(countMatch[1], 10);
+          }
+        }
+      });
+      const pageOrder = Object.keys(mapping).sort((a, b) => {
+        return parseInt(a.replace("page_", "")) - parseInt(b.replace("page_", ""));
+      });
+      if (pageOrder.length === 0) {
+        alert("No page mapping found.");
+        return null;
+      }
+      console.log("Mapping:", mapping, "Page Order:", pageOrder);
+      continuous = continuous.replace(/Extracted Pagination Data.*?:\s*{[^}]+}/, "");
+      console.log("After removing mapping:", continuous);
+      const tokenRegex = /([\w_]+\s*:\s*(Array\(\d+\)|"(?:\\.|[^"])*"))/g;
+      const tokens = continuous.match(tokenRegex);
+      if (!tokens || tokens.length === 0) {
+        alert("No tokens found in input.");
+        return null;
+      }
+      console.log("Tokens:", tokens);
+      const result = {};
+      let currentPage = null;
+      let i = 0;
+      while (i < tokens.length) {
+        const token = tokens[i];
+        const headerMatch = token.match(/^([\w_]+)\s*:\s*Array\((\d+)\)$/);
+        if (headerMatch) {
+          const tokenKey = headerMatch[1];
+          const arrCount = parseInt(headerMatch[2], 10);
+          if (arrCount !== 4) {
+            if (mapping.hasOwnProperty(tokenKey)) {
+              currentPage = tokenKey;
+              result[currentPage] = [];
+            }
+            i++;
+            continue;
+          } else {
+            if (currentPage === null) {
+              i++;
+              continue;
+            }
+            let row = [];
+            i++;
+            for (let j = 0; j < 4 && i < tokens.length; j++, i++) {
+              const cellToken = tokens[i];
+              const cellMatch = cellToken.match(/^[\w_]+\s*:\s*"(.*?)"$/);
+              if (cellMatch) {
+                row.push(cellMatch[1]);
+              }
+            }
+            // Only remove duplicate header rows from data (if the row exactly equals the forced header later)
+            result[currentPage].push(row);
+            continue;
+          }
+        }
+        i++;
+      }
+      console.log("Parsed Data:", result);
+      return { mapping, pageOrder, data: result };
+    }
+
+    function mergePages(parsed) {
+      const { data, pageOrder } = parsed;
+      let merged = [];
+      // Forced header row
+      const header = ["Vehicle Type", "Submodel", "Engine", "Fitment Notes"];
+      merged.push(header);
+      pageOrder.forEach(page => {
+        if (data[page]) {
+          data[page].forEach((row, idx) => {
+            // Skip rows that exactly match the forced header (to remove duplicate header rows)
+            if (row.join("|") === header.join("|")) return;
+            merged.push(row);
+          });
+        }
+      });
+      return merged;
+    }
+
+    function cleanRows(rows) {
+      return rows.map((row, idx) => {
+        if (idx > 0) { // only process data rows (skip header)
+          if (row[1].trim() === "All Submodels") row[1] = "";
+          
+          // Remove any occurrence of a number followed by "Cyl" (e.g., "4 Cyl", "8 Cyl") from the engine column
+          row[2] = row[2].replace(/\d+\s*Cyl\s*/gi, '').trim();
+          
+          if (row[2] === "All Engines") row[2] = "";
+        }
+        return row;
+      });
+    }
+
+    // Add numbering column to all rows
+    function addNumbering(rows) {
+      return rows.map((row, idx) => {
+        if (idx === 0) {
+          return ["No."].concat(row);
+        } else {
+          return [idx].concat(row);
+        }
+      });
+    }
+
+    function renderTable(rows) {
+      const container = document.getElementById("tableContainer");
+      container.innerHTML = "";
+      if (!rows || rows.length === 0) {
+        container.innerHTML = "<p>No table data to display.</p>";
+        return;
+      }
+      // Clean rows: replace "All Submodels", "All Engines", "0-99 Cyl" in data rows
+      const cleanedRows = cleanRows(rows);
+      const numberedRows = addNumbering(cleanedRows);
+      let html = "<table><thead><tr>";
+      numberedRows[0].forEach(cell => {
+        html += "<th>" + cell + "</th>";
+      });
+      html += "</tr></thead><tbody>";
+      for (let i = 1; i < numberedRows.length; i++) {
+        html += "<tr>";
+        numberedRows[i].forEach(cell => {
+          html += "<td>" + cell + "</td>";
+        });
+        html += "</tr>";
+      }
+      html += "</tbody></table>";
+      container.innerHTML = html;
+    }
+
+    document.getElementById("renderBtn").addEventListener("click", function() {
+      const input = document.getElementById("inputText").value;
+      const parsed = parseInput(input);
+      if (!parsed) {
+        document.getElementById("tableContainer").innerHTML = "<p>Error parsing input.</p>";
+        return;
+      }
+      const mergedRows = mergePages(parsed);
+      console.log("Merged Rows:", mergedRows);
+      renderTable(mergedRows);
+    });
+
+    // --- Copy Table Data (copy entire table without caption) functionality ---
+    document.getElementById("copyTableBtn").addEventListener("click", function() {
+      const container = document.getElementById("tableContainer");
+      const table = container.querySelector("table");
+      if (!table) {
+        alert("No table to copy.");
+        return;
+      }
+      const clone = table.cloneNode(true);
+      const caption = clone.querySelector("caption");
+      if (caption) {
+        caption.remove();
+      }
+      const copyContent = clone.outerHTML;
+      navigator.clipboard.writeText(copyContent)
+        .then(() => {
+          alert("Entire table (without caption) copied to clipboard!");
+        })
+        .catch(err => {
+          alert("Error copying table data: " + err);
+        });
+    });
+
+    // --- Clear Button functionality ---
+    document.getElementById("clearBtn").addEventListener("click", function() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("tableContainer").innerHTML = "";
+    });
+  </script>
+</body>
+</html>

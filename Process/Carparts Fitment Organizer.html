@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarParts Fitment Organizer</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #d3d3d3; /* Light gray background */
+            color: black; /* Text color */
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            margin-bottom: 10px;
+        }
+        pre {
+            background-color: #f4f4f4;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            margin-right: 10px;
+            background-color: orange; /* Button color */
+            color: black; /* Text color in buttons */
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: darkorange; /* Darker orange on hover */
+        }
+    </style>
+</head>
+<body>
+    <h1>CarParts Fitment Organizer</h1>
+    
+    <h2>Paste Your Data Here</h2>
+    <textarea id="input-data"></textarea>
+    <button id="copy-button">Copy to Clipboard</button>
+    
+    <h2>Updated Data</h2>
+    <pre id="updated-data"></pre>
+    
+    <h2>Removed Lines</h2>
+    <pre id="removed-data"></pre>
+
+    <script>
+        function processData() {
+            const inputData = document.getElementById("input-data").value.trim().split('\n');
+            const updatedData = [];
+            const removedData = [];
+
+            inputData.forEach(entry => {
+                // Remove any empty lines (lines with only spaces or completely empty)
+                if (entry.trim() === "") {
+                    return; // Skip this line
+                }
+
+                // Replace "Infiniti" with "INFINITI"
+                entry = entry.replace(/\bInfiniti\b/g, "INFINITI");
+
+                // Replace "Mercedes Benz" with "Mercedes-Benz"
+                entry = entry.replace(/\bMercedes Benz\b/g, "Mercedes-Benz");
+
+                const yearMatch = entry.match(/(\d{4})(?:-(\d{4}))?/); // Match year range
+                if (yearMatch) {
+                    let startYear = parseInt(yearMatch[1]);
+                    let endYear = yearMatch[2] ? parseInt(yearMatch[2]) : startYear; // Handle single year case
+                    
+                    // Modify years as required
+                    if (endYear < 1990) {
+                        removedData.push(entry); // Add to removed data
+                    } else {
+                        startYear = (startYear < 1990) ? 1990 : startYear;
+                        endYear = (endYear < 1990) ? 1990 : endYear;
+
+                        // Simplify if start and end year are the same
+                        if (startYear === endYear) {
+                            entry = entry.replace(yearMatch[0], startYear);
+                        } else {
+                            entry = entry.replace(yearMatch[0], `${startYear}-${endYear}`);
+                        }
+
+                        // Remove "X Cyl" but keep spacing
+                        entry = entry.replace(/\s*\d+\s*Cyl\s*/, '\t'); // Replace "X Cyl" with a tab
+
+                        // Remove "All Engines"
+                        entry = entry.replace(/\s*All Engines\s*/, ''); // Remove "All Engines"
+
+                        // Split by tabs and ensure proper spacing
+                        const parts = entry.split(/\s{2,}/); // Split by two or more spaces
+                        let formattedEntry = parts.map(part => part.trim()).join('\t'); // Join with tabs
+
+                        // Remove any trailing " -" or " -" with optional spaces
+                        formattedEntry = formattedEntry.replace(/\s*-$/, '').trim(); // Remove trailing dash with spaces
+
+                        // Add the processed entry to updated data
+                        updatedData.push(formattedEntry);
+                    }
+                } else {
+                    updatedData.push(entry); // Keep lines without a year range
+                }
+            });
+
+            // Output the updated data and removed data
+            document.getElementById("updated-data").textContent = updatedData.join('\n');
+            document.getElementById("removed-data").textContent = removedData.join('\n');
+        }
+
+        // Add event listener to process data as user types or pastes
+        document.getElementById("input-data").addEventListener("input", processData);
+
+        // Add functionality to copy the updated data to clipboard
+        document.getElementById("copy-button").addEventListener("click", function() {
+            const updatedData = document.getElementById("updated-data").textContent;
+            navigator.clipboard.writeText(updatedData).then(() => {
+                alert("Updated data copied to clipboard!");
+            }).catch(err => {
+                alert("Failed to copy data: " + err);
+            });
+        });
+    </script>
+</body>
+</html>

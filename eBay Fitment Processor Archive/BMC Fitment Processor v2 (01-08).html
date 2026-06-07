@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMC Fitment Processor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+        }
+
+        .header {
+            background-color: #555;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        .header img {
+            height: 20px;
+            margin-right: 15px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .container {
+            padding: 20px;
+            text-align: center;
+        }
+
+        textarea {
+            width: 80%;
+            height: 100px;
+            margin: 10px 0;
+            font-size: 16px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            resize: none;
+        }
+
+        .buttons {
+            margin: 15px 0;
+        }
+
+        button, input[type="file"] {
+            background-color: #f1c40f;
+            color: #333;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover, input[type="file"]:hover {
+            background-color: #d4ac0d;
+        }
+
+        table {
+            width: 90%;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #f1c40f;
+            color: #333;
+            padding: 10px;
+        }
+
+        td {
+            background-color: #fff;
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let uploadedModels = []; // To store make and model pairs from the uploaded file
+
+        function loadExcelFile(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const sheetName = workbook.SheetNames[0]; // Use the first sheet
+                    const sheet = workbook.Sheets[sheetName];
+                    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                    // Extract make and model from columns E and F
+                    uploadedModels = rows.slice(1).map(row => {
+                        const make = row[4]; // Column E (0-based index 4)
+                        const model = row[5]; // Column F (0-based index 5)
+                        if (make && model) {
+                            return { make: make.trim(), model: model.trim() };
+                        }
+                        return null;
+                    }).filter(row => row !== null); // Remove null entries
+
+                    alert("Excel file uploaded successfully! Makes and models loaded for comparison.");
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        }
+function processInput() {
+    const input = document.getElementById("inputText").value;
+    const lines = input.split("\n").filter(line => line.trim() !== "");
+    const tableBody = document.getElementById("outputTableBody");
+
+    // Clear existing table rows
+    tableBody.innerHTML = "";
+
+    let currentMake = ""; // To track the current make
+
+    lines.forEach(line => {
+        line = line.replace(/\s+/g, " ").trim(); // Normalize spaces
+        const parts = line.split("\t");
+        if (parts.length > 1) {
+            line = parts[0] + (parts[1].match(/\d{4}\s*>\s*\d{4}?|\d{4}\s*>\s*/) ? "\t" + parts[1] : "");
+        }
+
+        if (line.trim() && /^[A-Z]+$/.test(line.trim())) {
+            // Line is a make (all uppercase letters)
+            currentMake = line.trim();
+        } else if (line.trim()) {
+            const yearRangeMatch = line.match(/\d{4}\s*>\s*\d{4}/);
+            const oneYearRangeMatch = line.match(/\d{4}\s*>\s*$/);
+            let yearRange = "N/A";
+
+            if (yearRangeMatch) {
+                const years = yearRangeMatch[0].split(">").map(year => year.trim());
+                if (years.length === 2 && years[1]) {
+                    yearRange = `${years[0]}-${years[1]}`;
+                }
+            } else if (oneYearRangeMatch) {
+                const years = oneYearRangeMatch[0].split(">").map(year => year.trim());
+                yearRange = years[0];
+            }
+
+            const modelFull = line.replace(/\d{4}\s*>\s*\d{4}?/, "").replace(/\d{4}\s*>\s*/, "").trim();
+            const modelParts = modelFull.split(/\s+/); // Split by space
+            let baseModel = modelParts[0].toLowerCase(); // Default to first word
+            let matchingEntry = null;
+
+            // Step 1: Check if base model matches
+            matchingEntry = uploadedModels.find(entry =>
+                entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                entry.model.toLowerCase() === baseModel
+            );
+
+            if (!matchingEntry && modelParts.length > 1) {
+                // Step 2: Combine first and second word (with space) and check
+                baseModel = `${modelParts[0]} ${modelParts[1]}`.toLowerCase();
+                matchingEntry = uploadedModels.find(entry =>
+                    entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                    entry.model.toLowerCase() === baseModel
+                );
+            }
+
+            if (!matchingEntry && modelParts.length > 1) {
+                // Step 3: Combine first and second word (without space) and check
+                baseModel = `${modelParts[0]}${modelParts[1]}`.toLowerCase();
+                matchingEntry = uploadedModels.find(entry =>
+                    entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                    entry.model.toLowerCase() === baseModel
+                );
+            }
+
+            // Step 4: Final validation with first, second, and third words
+            if (modelParts.length > 2) {
+                const thirdWord = modelParts[2];
+                if (/^[a-zA-Z]+$/.test(thirdWord)) { // Ensure third word is text
+                    const threeWordModel = `${modelParts[0]} ${modelParts[1]} ${thirdWord}`.toLowerCase();
+                    const threeWordMatch = uploadedModels.find(entry =>
+                        entry.make.toLowerCase() === currentMake.toLowerCase() &&
+                        entry.model.toLowerCase() === threeWordModel
+                    );
+
+                    if (!threeWordMatch) {
+                        // Skip if the three-word combination doesn't match, regardless of previous matches
+                        return;
+                    }
+                }
+            }
+
+            // Skip if no match is found in Step 4
+            if (!matchingEntry) {
+                return;
+            }
+
+            const formattedYearMakeModel = `${yearRange} ${matchingEntry.make} ${matchingEntry.model}`;
+
+            const engineMatch = modelFull.match(/\b\d(\.\d)?\b/g)?.[0] || "N/A";
+            const engine = engineMatch.includes(".") ? `${engineMatch}L` : `${engineMatch}.0L`;
+
+            const row = document.createElement("tr");
+            const cells = [
+                formattedYearMakeModel,
+                "N/A", // Submodel/Trim
+                engine,
+                "N/A", // Fitment Notes
+                "N/A"  // Drive Type
+            ];
+
+            cells.forEach(cellText => {
+                const cell = document.createElement("td");
+                cell.textContent = cellText;
+                row.appendChild(cell);
+            });
+
+            tableBody.appendChild(row);
+        }
+    });
+}
+
+function clearAll() {
+    // Clear the input textarea
+    document.getElementById("inputText").value = "";
+
+    // Clear the table body
+    document.getElementById("outputTableBody").innerHTML = "";
+}
+
+function copyTableToClipboard() {
+    const table = document.getElementById("outputTableBody");
+    const rows = table.getElementsByTagName("tr");
+    let clipboardText = "";
+
+    for (let row of rows) {
+        const cells = row.getElementsByTagName("td");
+        let rowText = Array.from(cells).map(cell => cell.textContent).join("\t");
+        clipboardText += rowText + "\n";
+    }
+
+    navigator.clipboard.writeText(clipboardText)
+        .then(() => alert("Table contents copied to clipboard!"))
+        .catch(err => console.error("Could not copy text: ", err));
+}
+
+    </script>
+</head>
+<body>
+    <div class="header">
+        <img src="https://www.karparts360.com/var/images/logo/163.30/public/images/simplecms/logo_Company_logo_desktop_version_2.png" alt="KarParts360 Logo">
+        <h1>BMC Fitment Processor</h1>
+    </div>
+    <div class="container">
+        <label for="fileUpload">Upload Compatibility.xlsx here:</label>
+        <input type="file" id="fileUpload" accept=".xlsx, .xls" onchange="loadExcelFile(event)">
+        <textarea id="inputText" placeholder="Paste your text here..."></textarea>
+        <div class="buttons">
+            <button onclick="processInput()">Convert to Table</button>
+            <button onclick="copyTableToClipboard()">Copy to Clipboard</button>
+            <button onclick="clearAll()">Clear</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>YEAR/MAKE/MODEL</th>
+                    <th>SUBMODEL/TRIM</th>
+                    <th>ENGINE</th>
+                    <th>FITMENT NOTES/BODY TYPE</th>
+                    <th>DRIVE TYPE</th>
+                </tr>
+            </thead>
+            <tbody id="outputTableBody"></tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Filter and Copy</title>
+    <style>
+        /* Light gray tone aesthetic */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+            padding: 20px;
+        }
+        h1 {
+            color: #333;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 14px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            background-color: #fff;
+            color: #333;
+        }
+        textarea:focus, input[type="text"]:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+        button {
+            padding: 12px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #output {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            font-size: 14px;
+            background-color: #f4f4f4;
+            color: #333;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Filter Data and Copy Results</h1>
+    
+    <label for="dataInput">Paste your data here:</label>
+    <textarea id="dataInput" placeholder="Paste your data here"></textarea>
+    
+    <label for="filterInput">Enter words to filter by (line-separated):</label>
+    <textarea id="filterInput" placeholder="Enter words to filter by, one per line" oninput="processData()"></textarea>
+
+    <button id="copyButton" onclick="copyData()">Copy Filtered Data</button>
+
+    <div id="output"></div>
+
+    <script>
+        // Function to process the input data based on filter words
+        function processData() {
+            const dataInput = document.getElementById('dataInput').value;
+            const filterInput = document.getElementById('filterInput').value.trim();
+            
+            if (!dataInput || !filterInput) {
+                document.getElementById('output').textContent = '';
+                return;
+            }
+
+            const filterLines = filterInput.split('\n'); // Split filter input by line breaks
+            const dataLines = dataInput.split('\n');
+            const filteredData = dataLines.filter(line => {
+                return filterLines.some(word => line.toLowerCase().includes(word.toLowerCase()));
+            }).join('\n');
+
+            document.getElementById('output').textContent = filteredData;
+        }
+
+        // Function to copy filtered data to clipboard
+        function copyData() {
+            const outputText = document.getElementById('output').textContent;
+            const textarea = document.createElement('textarea');
+            textarea.value = outputText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            alert('Filtered data copied to clipboard!');
+        }
+    </script>
+
+</body>
+</html>
